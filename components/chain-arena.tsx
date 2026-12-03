@@ -101,13 +101,13 @@ export function ChainArena({
       <div className="section-heading">
         <div>
           <div className="eyebrow accent">PREDICT · ACTUAL SOLANA DEVNET</div>
-          <h2>Put conviction on chain.</h2>
+          <h2>Trade with test USDC</h2>
         </div>
         <Layers3 size={25} />
       </div>
       <p className="muted">
-        This is a separate test-USDC market. Group points, LP ownership, and
-        outcome tokens use separate records.
+        This optional market uses test USDC on Solana devnet. It has no real
+        money value and is separate from your group’s points competition.
       </p>
       {!user.wallet ? (
         <div className="notice">
@@ -123,11 +123,11 @@ export function ChainArena({
               disabled={busy || Date.parse(arena.commitDeadline) <= Date.now()}
               onClick={() => run("create-vault")}
             >
-              Create and attach a commitment vault
+              Set up test-USDC market
             </button>
           ) : (
             <p className="muted">
-              The creator can attach a PREDICT commitment vault.
+              The arena creator needs to set up the test-USDC market first.
             </p>
           )}
         </>
@@ -155,7 +155,7 @@ export function ChainArena({
                 </strong>
               </div>
               <div className="data-row">
-                <span>Commitment closes</span>
+                <span>Predictions close</span>
                 <strong>
                   {new Date(chain.commitEndTs * 1000).toLocaleString()}
                 </strong>

@@ -5,13 +5,21 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await db.prepare("SELECT 1").get();
-  } catch {
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "storage_unavailable",
+        code:
+          typeof error === "object" && error && "code" in error
+            ? String(error.code)
+            : "unknown",
+      }),
+    );
     return NextResponse.json(
       {
         ok: false,
         storage: storageKind,
-        error:
-          "Storage is unavailable. Check the configured database connection and network access.",
+        error: "We’re having trouble connecting. Please try again shortly.",
       },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );

@@ -75,9 +75,9 @@ export function Leagues({
               />
             </label>
             <label className="field">
-              Your collective
+              Your group
               <select name="groupId" required>
-                <option value="">Select a collective</option>
+                <option value="">Select a group</option>
                 {state.groups
                   .filter((g) => g.members.includes(user?.id || ""))
                   .map((g) => (
@@ -122,7 +122,7 @@ export function Leagues({
       {!state.leagues.length && !creating && (
         <div className="empty">
           <Trophy size={38} />
-          <h3>Your circle’s next tradition.</h3>
+          <h3>Group name’s next tradition.</h3>
           <p>
             Create a group season, choose its questions, and compare forecasting
             quality across multiple rounds.
@@ -157,7 +157,7 @@ export function Leagues({
                 <thead>
                   <tr>
                     <th>Forecaster</th>
-                    <th>Mean Brier</th>
+                    <th>Forecast score</th>
                     <th>Resolved coverage</th>
                     <th>Standing</th>
                   </tr>

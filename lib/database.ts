@@ -45,7 +45,8 @@ async function initialize() {
         max: process.env.VERCEL ? 1 : 5,
         ssl: process.env.DATABASE_SSL === "disable" ? false : "require",
         connect_timeout: 15,
-        idle_timeout: 20,
+        idle_timeout: process.env.VERCEL ? 5 : 20,
+        max_lifetime: process.env.VERCEL ? 300 : 1800,
         prepare: false,
       });
       await storage.pg.begin(async (tx) => {

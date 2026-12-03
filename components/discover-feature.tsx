@@ -24,7 +24,7 @@ export function DiscoverFeature({
         <div className="feature-story">
           <div className="feature-overline">
             <span className="feature-index">01</span>
-            <span>IN THE SPOTLIGHT</span>
+            <span>FEATURED QUESTION</span>
             <span className="feature-kind">{arena.category}</span>
           </div>
           <h2>{arena.title}</h2>
@@ -49,7 +49,7 @@ export function DiscoverFeature({
           </div>
           <div className="feature-estimates">
             <div>
-              <span>Group conviction</span>
+              <span>Group prediction</span>
               <strong>
                 {group === undefined ? <Lock size={30} /> : Math.round(group)}
                 {group !== undefined && <sup>%</sup>}
@@ -57,7 +57,7 @@ export function DiscoverFeature({
             </div>
             <span className="feature-versus">/</span>
             <div>
-              <span>Crowd reference</span>
+              <span>Market prediction</span>
               <strong>
                 {crowd === undefined ? "—" : Math.round(crowd)}
                 {crowd !== undefined && <sup>%</sup>}

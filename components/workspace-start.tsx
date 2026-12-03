@@ -123,18 +123,16 @@ export function WorkspaceStart({
     <section className="workspace-welcome" aria-label="Get started with Sophia">
       <div className="workspace-welcome-story">
         <div className="eyebrow">
-          {user
-            ? `YOUR WORKSPACE IS READY`
-            : "THINK INDEPENDENTLY. LEARN TOGETHER."}
+          {user ? `YOUR WORKSPACE IS READY` : "PREDICT WITH FRIENDS"}
         </div>
         <h2>
           {user ? (
-            "Make your first call count."
+            "Start your first prediction."
           ) : (
             <>
-              A sharper perspective
+              Make predictions.
               <br />
-              starts with a question.
+              Build a track record.
             </>
           )}
         </h2>
@@ -145,7 +143,7 @@ export function WorkspaceStart({
         </p>
         <div className="workspace-welcome-actions">
           <button className="button" onClick={create}>
-            Start your first arena
+            Create your first arena
             <ArrowUpRight size={17} />
           </button>
           <button className="text-link" onClick={explore}>
@@ -160,21 +158,21 @@ export function WorkspaceStart({
         </div>
       </div>
       <div className="workspace-method">
-        <span className="eyebrow">FROM QUESTION TO CONVICTION</span>
+        <span className="eyebrow">HOW IT WORKS</span>
         {[
           {
             icon: Users,
-            title: "Bring a question",
+            title: "Choose a question",
             body: "Define an outcome and a source everyone can verify.",
           },
           {
             icon: LockKeyhole,
-            title: "Keep your own perspective",
-            body: "Independent forecasts stay sealed until the room reveals.",
+            title: "Make your own prediction",
+            body: "Answers stay hidden until everyone is ready or predictions close.",
           },
           {
             icon: Target,
-            title: "Let the outcome teach you",
+            title: "See how you did",
             body: "Review your original thinking against the result.",
           },
         ].map((step, i) => (

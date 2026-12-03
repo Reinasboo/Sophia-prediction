@@ -53,7 +53,7 @@ export function ArenaAnnouncements({
         </p>
       )}
       <label className="field">
-        Destination collective
+        Share with a group
         <select value={selected} onChange={(e) => setSelected(e.target.value)}>
           <option value="">Sharing disabled</option>
           {records.groups.map((g) => (

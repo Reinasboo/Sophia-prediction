@@ -38,13 +38,13 @@ export function BattleScore({
               </strong>
             </div>
             <div className="data-row">
-              <span>Mean individual Brier</span>
+              <span>Average forecast score</span>
               <strong>
                 {r.brier === null ? "Awaiting outcome" : r.brier.toFixed(4)}
               </strong>
             </div>
             <div className="data-row">
-              <span>Group consensus Brier</span>
+              <span>Group forecast score</span>
               <strong>
                 {r.consensusBrier === null
                   ? "Awaiting outcome"

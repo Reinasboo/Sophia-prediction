@@ -16,6 +16,7 @@ import {
 import { z } from "zod";
 import { dispatchAnnouncements } from "@/lib/announcements";
 import { recordMarketObservation } from "@/lib/market-observations";
+import { apiError } from "@/lib/api-error";
 export const runtime = "nodejs";
 function respond(result: unknown, reminders = false) {
   after(async () => {
@@ -143,17 +144,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     return NextResponse.json(
       {
-        error:
-          e instanceof z.ZodError
-            ? e.issues
-                .map(
-                  (issue) =>
-                    `${issue.path.join(" ") || "Request"}: ${issue.message}`,
-                )
-                .join(". ")
-            : e instanceof Error
-              ? e.message
-              : "Request failed",
+        error: apiError(e),
       },
       { status: 400 },
     );

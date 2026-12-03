@@ -29,7 +29,7 @@ export function MarketHistory({
           <span className="eyebrow">OBSERVED MARKET PRICING</span>
           <h2>The crowd’s changing view.</h2>
         </div>
-        <Activity size={21} />
+        <Activity size={20} className="market-history-heading-icon" />
       </div>
       <p className="muted">
         Timestamped source observations. The original group forecast stays
@@ -37,6 +37,7 @@ export function MarketHistory({
       </p>
       {observations.length > 1 ? (
         <svg
+          className="market-history-chart"
           viewBox="0 0 680 210"
           role="img"
           aria-label={`${observations.length} recorded market observations from ${first.yes.toFixed(1)} to ${last!.yes.toFixed(1)} percent YES`}
@@ -144,13 +145,13 @@ export function MarketHistory({
           disabled={busy}
           onClick={refresh}
         >
-          <RefreshCw size={14} />
+          <RefreshCw size={14} className="market-history-refresh-icon" />
           {busy ? "Refreshing…" : "Refresh market reference"}
         </button>
       )}
       {arena.crowdClosing && (
         <p className="fine-print">
-          Scoring benchmark frozen at{" "}
+          Market prediction saved for scoring at{" "}
           {new Date(arena.crowdClosing.at).toLocaleString()} ·{" "}
           {arena.crowdClosing.yes.toFixed(2)}% YES. This is the last recorded
           eligible observation, not a guaranteed closing quote.

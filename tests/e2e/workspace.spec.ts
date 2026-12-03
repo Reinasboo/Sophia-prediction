@@ -1,5 +1,18 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+test("broken page links show a useful recovery screen", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "This link doesn’t lead anywhere." }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Go to workspace", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /your prediction/ }),
+  ).toBeVisible();
+});
 
 test("real workspace starts without fictional participation and examples require an explicit choice", async ({
   page,
@@ -12,7 +25,7 @@ test("real workspace starts without fictional participation and examples require
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: "A sharper perspective starts with a question.",
+      name: "Make predictions. Build a track record.",
     }),
   ).toBeVisible();
   await expect(
@@ -154,7 +167,7 @@ test("members discuss evidence, manage invitations and create independently scor
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await page
     .getByRole("button", {
-      name: "Create arena & invite your circle",
+      name: "Create and get invite link",
       exact: true,
     })
     .click();
@@ -185,7 +198,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
   await page
     .getByLabel("Context", { exact: true })
     .fill("An independently verifiable launch milestone for our product team.");
-  await page.getByLabel("Your circle", { exact: true }).fill("Product team");
+  await page.getByLabel("Group name", { exact: true }).fill("Product team");
   await page
     .getByLabel("YES means")
     .fill("The official production release is published by the deadline.");
@@ -205,16 +218,16 @@ test("arena drafts survive reopening, validate the agreement and review without 
     "Draft saved on this device",
   );
   await page
-    .getByLabel("Event resolves", { exact: true })
+    .getByLabel("Event deadline", { exact: true })
     .fill("2020-01-01T10:00");
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await expect(
-    page.getByText("The event must resolve after commitment closes.", {
+    page.getByText("The event deadline must be after predictions close.", {
       exact: true,
     }),
   ).toBeVisible();
   await page
-    .getByLabel("Event resolves", { exact: true })
+    .getByLabel("Event deadline", { exact: true })
     .fill("2030-01-01T10:00");
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await expect(page.locator(".composer-review")).toContainText(

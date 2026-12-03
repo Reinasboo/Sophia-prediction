@@ -1,5 +1,6 @@
 import Sophia from "@/components/sophia";
 import { routeMetadata } from "@/lib/site-metadata";
+import { notFound } from "next/navigation";
 export async function generateMetadata({
   params,
 }: {
@@ -8,6 +9,29 @@ export async function generateMetadata({
   const { path } = await params;
   return routeMetadata("/" + path.map(encodeURIComponent).join("/"));
 }
-export default function Page() {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ path: string[] }>;
+}) {
+  const { path } = await params;
+  const pages = [
+    "my-arenas",
+    "paths",
+    "sophia",
+    "leaderboard",
+    "activity",
+    "groups",
+    "leagues",
+    "battles",
+    "radar",
+    "profile",
+    "integrations",
+  ];
+  if (
+    !(path.length === 1 && pages.includes(path[0])) &&
+    !(path.length === 2 && path[0] === "arena" && path[1].length <= 100)
+  )
+    notFound();
   return <Sophia />;
 }

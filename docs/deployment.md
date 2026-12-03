@@ -73,6 +73,11 @@ Event Radar includes a read-only upcoming Polymarket source feed (filtered to su
 
 ## IPv4-only local networks
 
-The supplied Supabase direct database hostname resolves to IPv6 only (AAAA record); this workstation cannot open that direct connection. Use the exact Session Pooler connection URI from the Supabase dashboard when IPv4 is required. Preserve the database password locally and do not paste it into chat. The PostgreSQL driver already disables prepared statements for pooler compatibility. See [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres).
+The supplied Supabase direct database hostname resolves to IPv6 only (AAAA record); this workstation cannot open that direct connection. Use an IPv4-compatible pooler URI from the Supabase dashboard. For Vercel, select Transaction mode on port 6543. Preserve the database password locally and do not paste it into chat. The PostgreSQL driver already disables prepared statements for pooler compatibility. See [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
 `npm run preview:local` explicitly uses local SQLite for a working preview, overriding DATABASE_URL only in that process. It does not edit `.env.local`, migrate data, or silently fail over from a hosted database. `npm start` continues to honor the configured hosted URL.
+
+
+## Serverless database connections
+
+Vercel production uses the Supabase **Transaction Pooler** on port 6543, with prepared statements disabled, one connection per function instance, a five-second idle timeout and a bounded connection lifetime. Session mode exhausted its 15 reserved backend connections under concurrent serverless traffic. Switching the verified endpoint restored service; 24 simultaneous production health/state requests returned HTTP 200. Use Session mode for persistent clients when needed, not for the serverless deployment. See [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres).

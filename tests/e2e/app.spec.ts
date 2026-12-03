@@ -5,7 +5,7 @@ test("all primary screens render and discovery is accessible", async ({
 }, info) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /your conviction/ }),
+    page.getByRole("heading", { name: /your prediction/ }),
   ).toBeVisible();
   await page.screenshot({
     path: `test-results/${info.project.name}-discover.png`,
@@ -21,15 +21,15 @@ test("all primary screens render and discovery is accessible", async ({
     })),
   ).toEqual([]);
   for (const [route, heading] of [
-    ["/paths", "The future has branches."],
-    ["/sophia", "The second chapter."],
-    ["/leaderboard", "Great calls leave a record."],
-    ["/activity", "Inside the arena."],
-    ["/groups", "Find your circle."],
+    ["/paths", "Explore possible outcomes"],
+    ["/sophia", "What happens next?"],
+    ["/leaderboard", "Forecasting leaderboard"],
+    ["/activity", "Recent activity"],
+    ["/groups", "Your groups"],
     ["/leagues", "Make it a season."],
-    ["/battles", "Conviction meets competition."],
-    ["/radar", "Keep tomorrow in view."],
-    ["/integrations", "The engine behind the arena."],
+    ["/battles", "Group challenges"],
+    ["/radar", "Upcoming events"],
+    ["/integrations", "Connected services"],
   ]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(
@@ -53,7 +53,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   );
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /your conviction/ }),
+    page.getByRole("heading", { name: /your prediction/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Technology", exact: true }).click();
   await expect(
@@ -76,7 +76,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
     })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Two convictions. One outcome." }),
+    page.getByRole("heading", { name: "Your group and the market." }),
   ).toBeVisible();
   await page.getByRole("button", { name: /^Path \d/ }).click();
   await expect(
@@ -84,7 +84,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Evidence", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Defend your conviction." }),
+    page.getByRole("heading", { name: "Evidence and discussion" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Oracle", exact: true }).click();
   await expect(
@@ -113,7 +113,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   ).toEqual([]);
   await page.getByRole("button", { name: "Rules", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "The rules of this arena." }),
+    page.getByRole("heading", { name: "Arena rules" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
   expect(
@@ -134,9 +134,7 @@ test("onboarding and a persistent private arena with invitation", async ({
   await page
     .getByLabel("Your display name")
     .fill(`Test forecaster ${Date.now()}`);
-  await page
-    .getByRole("button", { name: "Enter the arena", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Get started", exact: true }).click();
   await page
     .getByLabel("The question", { exact: true })
     .fill("Will BTC/USD close above $150,000 at the stated deadline?");
@@ -144,7 +142,7 @@ test("onboarding and a persistent private arena with invitation", async ({
     .getByLabel("Context", { exact: true })
     .fill("A private group forecast with verifiable outcomes and evidence.");
   await page
-    .getByLabel("Your circle", { exact: true })
+    .getByLabel("Group name", { exact: true })
     .fill("Independent test circle");
   await page
     .getByLabel("YES means")
@@ -157,7 +155,7 @@ test("onboarding and a persistent private arena with invitation", async ({
     .fill("Official published BTC/USD price observation.");
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await page
-    .getByRole("button", { name: "Create arena & invite your circle" })
+    .getByRole("button", { name: "Create and get invite link" })
     .click();
   await expect(page).toHaveURL(/arena\//);
   await expect(
@@ -167,17 +165,17 @@ test("onboarding and a persistent private arena with invitation", async ({
     }),
   ).toBeVisible();
   await page
-    .getByLabel("What is your thesis?")
+    .getByLabel("Why do you think so?")
     .fill(
       "My original prediction is based on objectively testable market evidence.",
     );
-  await page.getByRole("button", { name: "Seal my prediction" }).click();
+  await page.getByRole("button", { name: "Submit prediction" }).click();
   await expect(
-    page.getByRole("heading", { name: "Sealed. Independent. Yours." }),
+    page.getByRole("heading", { name: "Your prediction is saved." }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Sealed. Independent. Yours." }),
+    page.getByRole("heading", { name: "Your prediction is saved." }),
   ).toBeVisible();
   await expect(page.locator(".proof code")).toBeVisible();
   await page.screenshot({

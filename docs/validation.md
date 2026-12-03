@@ -38,3 +38,12 @@ Service suite: 42 passed. Browser suite: 27 passed, one mobile-only case skipped
 The default `/api/state` excludes illustrative arenas, profiles, groups, battles and activity. `?examples=1` explicitly includes learning examples; server mutations reject joining or participating in them, while bookmarks/remixes remain supported. Consequence rooms preserve privacy and independent original forecasts. Evidence discussions append signed-in member contributions without changing source text. Recorded market observations retain the opening benchmark and freeze the last eligible pre-resolution observation for scoring; this is not represented as continuous price coverage.
 
 Live Pyth verification still returns HTTP 429. Telegram `getMe` succeeds. The signed wallet and native platform lifecycle checks remain open in `pdf-acceptance.md`; unit/browser tests do not replace them. `pdf-page-map.json` covers all 103 source pages and identifies implementation references without automatically marking pages accepted.
+
+
+## Usability, recovery and market icon correction
+
+The market-history rule previously applied `width: 100%` to every descendant SVG, unintentionally scaling the Activity and Refresh icons. The rule now targets only the chart; explicit fixed sizes keep the header icon at 20 x 20 CSS pixels and the refresh icon at 14 x 14. Desktop/mobile geometry tests pass, chart width remains responsive, refresh-button height stays compact, and both panel screenshots were visually inspected.
+
+Frontend labels now use direct terms such as ?Why do you think so??, ?Submit prediction?, ?Predictions close? and ?Forecast score?, with contextual explanations for confidence, points and scoring. Reveal eligibility is explained before the action is available; closed prediction windows stop showing the submission form. Journey markers reflect actual completion, and unknown routes return a useful 404 screen. Server validation uses readable field names and database failures do not expose connection internals.
+
+Service suite: 43 passed. Browser verification: 25 cases passed initially and all six heading-dependent cases passed after correcting the remaining old discovery headline; one mobile-only case is intentionally skipped on desktop (31 passing cases across the final verification). Production build and TypeScript passed. The production database was switched from the exhausted Session pool to the verified Transaction pool on port 6543; 24 concurrent health/state requests returned HTTP 200 afterward.

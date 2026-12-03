@@ -58,8 +58,8 @@ export function GroupConnections({ groupId }: { groupId: string }) {
       {opened && (
         <div className="connection-details">
           <p className="fine-print">
-            Both a platform administrator and this collective’s owner must
-            approve a connection.
+            Both a chat administrator and this group’s owner must approve a
+            connection.
           </p>
           {error && (
             <p role="alert" className="error-banner">

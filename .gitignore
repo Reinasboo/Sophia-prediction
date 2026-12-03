@@ -12,3 +12,4 @@ Sophia.pdf
 requirements-source.txt
 
 .vercel
+supabase/.temp/

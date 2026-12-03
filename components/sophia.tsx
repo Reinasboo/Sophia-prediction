@@ -95,14 +95,29 @@ const categories = [
   "Politics",
 ];
 const stageLabels: Record<string, string> = {
-  COMMITMENT_OPEN: "Sealing predictions",
-  LIVE: "Crowd challenge",
+  COMMITMENT_OPEN: "Predictions open",
+  LIVE: "Predictions revealed",
   EVENT_PENDING_RESOLUTION: "Awaiting resolution",
   SOPHIA_OPEN: "Sophia round",
   COMPLETED: "Completed",
   DISPUTED: "Under dispute",
   VOIDED: "Voided",
 };
+function stageLabel(arena: Arena, now: number) {
+  if (
+    !arena.resolution &&
+    arena.stage !== "VOIDED" &&
+    Date.parse(arena.deadline) <= now
+  )
+    return "Awaiting result";
+  if (
+    arena.stage === "COMMITMENT_OPEN" &&
+    Date.parse(arena.commitDeadline) <= now
+  )
+    return "Ready for review";
+  if (arena.stage === "LIVE" && arena.marketAddress) return "Market open";
+  return stageLabels[arena.stage];
+}
 const nav = [
   { label: "Discover", path: "/", icon: Compass },
   { label: "My arenas", path: "/my-arenas", icon: Layers3 },
@@ -204,14 +219,14 @@ function Conviction({ a, compact = false }: { a: Arena; compact?: boolean }) {
     <div className={`conviction ${compact ? "compact" : ""}`}>
       <div className="conviction-labels">
         <span>
-          Group conviction{" "}
+          Group prediction{" "}
           <strong>
             {share === undefined ? "Sealed" : `${Math.round(share)}%`}{" "}
             {share === undefined ? <Lock size={11} /> : <small>YES</small>}
           </strong>
         </span>
         <span>
-          Crowd reference{" "}
+          Market prediction{" "}
           <strong>
             {a.crowd === undefined ? "—" : `${Math.round(a.crowd)}%`}{" "}
             {a.crowd !== undefined && <small>YES</small>}
@@ -229,7 +244,7 @@ function Conviction({ a, compact = false }: { a: Arena; compact?: boolean }) {
           </span>
           <span>
             <b />{" "}
-            {a.sample ? "Illustrative crowd reference" : "Market-implied price"}
+            {a.sample ? "Illustrative crowd reference" : "Market YES price"}
           </span>
         </div>
       )}
@@ -256,6 +271,11 @@ export default function Sophia() {
       { name: string; icon: string; connect: () => Promise<void> }[]
     >([]);
   const [services, setServices] = useState<Record<string, boolean>>({});
+  const [clock, setClock] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
   const [storage, setStorage] = useState("sqlite");
   const [examples, setExamples] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -589,7 +609,7 @@ export default function Sophia() {
               ) : (
                 <Radio size={10} />
               )}{" "}
-              {stageLabels[a.stage]}
+              {stageLabel(a, clock)}
             </Badge>
             <button
               className={`card-bookmark ${data?.templates.some((t) => t.arena.id === a.id) ? "saved" : ""}`}
@@ -692,8 +712,8 @@ export default function Sophia() {
               stake: Number(f.get("stake") || 100),
             },
             mindshift
-              ? "Mindshift recorded. Your original prediction is preserved."
-              : "Prediction sealed. Your original conviction is now locked.",
+              ? "Updated view saved. Your first prediction stays on your record."
+              : "Prediction saved. Your answer stays hidden until the reveal.",
           );
           if (result) setTab("Conviction");
         }}
@@ -701,11 +721,11 @@ export default function Sophia() {
         <h3>
           {mindshift
             ? "Change your mind. Keep your history."
-            : "Your conviction starts here."}
+            : "Make your prediction."}
         </h3>
         <p>
           {mindshift
-            ? "Explain what evidence changed your view. Original predictions remain the scoring benchmark."
+            ? "Tell your group what changed your mind. Your first prediction is still used for your original score."
             : "Submit independently. Nobody sees your answer until the group reveal."}
         </p>
         <div className="side-selector">
@@ -737,19 +757,42 @@ export default function Sophia() {
           />
           <output>75% confident</output>
         </label>
+        <p className="fine-print">
+          Confidence is how likely you think your chosen answer is. For example,
+          75% means about three chances out of four.
+        </p>
         {!mindshift && (
           <label className="field">
-            Points commitment
-            <select name="stake">
-              <option value="100">100 points</option>
-              <option value="50">50 points</option>
-              <option value="10">10 points</option>
-              <option value="250">250 points</option>
+            Points to use
+            <select
+              name="stake"
+              defaultValue={
+                (me?.points || 0) >= 100
+                  ? "100"
+                  : (me?.points || 0) >= 50
+                    ? "50"
+                    : "10"
+              }
+            >
+              {[100, 50, 10, 250].map((value) => (
+                <option
+                  key={value}
+                  value={value}
+                  disabled={value > (me?.points || 0)}
+                >
+                  {value} points
+                </option>
+              ))}
             </select>
+            <small>
+              You have {me?.points.toLocaleString() || 0} points available. A
+              correct original prediction returns your points plus 100; an
+              incorrect answer does not return them.
+            </small>
           </label>
         )}
         <label className="field">
-          {mindshift ? "What changed your mind?" : "What is your thesis?"}
+          {mindshift ? "What changed your mind?" : "Why do you think so?"}
           <textarea
             name="reason"
             minLength={mindshift ? 20 : 10}
@@ -759,18 +802,21 @@ export default function Sophia() {
             rows={3}
           />
         </label>
-        <button className="button full" disabled={busy}>
+        <button
+          className="button full"
+          disabled={busy || (!mindshift && (me?.points || 0) < 10)}
+        >
           {busy ? (
             <LoaderCircle className="spin" size={16} />
           ) : (
             <Lock size={15} />
           )}{" "}
-          {mindshift ? "Record mindshift" : "Seal my prediction"}
+          {mindshift ? "Save updated view" : "Submit prediction"}
         </button>
         <small className="muted">
           {mindshift
             ? "Updates are timestamped and never overwrite the original."
-            : "Points have no cash value. A SHA-256 receipt protects the original record."}
+            : "Points cannot be exchanged for money. Your original answer is saved and cannot be edited."}
         </small>
       </form>
     );
@@ -780,6 +826,12 @@ export default function Sophia() {
       (p) => p.userId === me?.id && p.arenaId === a.id,
     );
     const joined = a.members.includes(me?.id || "");
+    const predictionCount =
+      data?.predictions.filter((p) => p.arenaId === a.id).length || 0;
+    const canReveal =
+      predictionCount >= a.minimum &&
+      (clock >= Date.parse(a.commitDeadline) ||
+        (a.creatorId === me?.id && predictionCount >= a.members.length));
     return (
       <>
         <div className="breadcrumbs">
@@ -790,7 +842,7 @@ export default function Sophia() {
         <div className="detail-heading">
           <div className="detail-kicker">
             <Badge tone="orange">{a.category}</Badge>
-            <Badge tone="green">{stageLabels[a.stage]}</Badge>
+            <Badge tone="green">{stageLabel(a, clock)}</Badge>
             {a.sample && <Badge>Illustrative arena</Badge>}
             {a.source === "polymarket" && <Badge>Imported reference</Badge>}
           </div>
@@ -804,7 +856,11 @@ export default function Sophia() {
             <span>{a.members.length} minds</span>
             <span>·</span>
             <Clock size={14} />
-            <span>{time(a.deadline)} remaining</span>
+            <span>
+              {clock >= Date.parse(a.deadline)
+                ? "Event deadline passed"
+                : `${time(a.deadline)} remaining`}
+            </span>
           </div>
         </div>
         <div className="detail-toolbar">
@@ -883,7 +939,7 @@ export default function Sophia() {
                   <div className="section-heading">
                     <div>
                       <div className="eyebrow">THE GROUP VS. THE CROWD</div>
-                      <h2>Two convictions. One outcome.</h2>
+                      <h2>Your group and the market.</h2>
                     </div>
                     <ShieldCheck size={23} className="accent" />
                   </div>
@@ -905,7 +961,7 @@ export default function Sophia() {
                       <span className="muted">
                         {a.source === "polymarket"
                           ? "Polymarket reference"
-                          : "Crowd reference"}
+                          : "Market prediction"}
                       </span>
                       <strong>
                         {a.crowd !== undefined ? Math.round(a.crowd) : "—"}
@@ -920,7 +976,7 @@ export default function Sophia() {
                     <span>
                       {a.snapshot && a.crowd !== undefined
                         ? `Your group is ${Math.abs(Math.round(a.snapshot.share - a.crowd))} percentage points ${a.snapshot.share >= a.crowd ? "more" : "less"} convinced than the crowd.`
-                        : "Independent thinking first. The group’s conviction is revealed after the commitment window closes."}
+                        : "Your group’s answers stay hidden until predictions are revealed."}
                     </span>
                   </div>
                   {a.sample && (
@@ -958,7 +1014,7 @@ export default function Sophia() {
                   )}
                 <section className="panel">
                   <div className="section-heading">
-                    <h2>The minds behind the conviction</h2>
+                    <h2>Who?s in this arena</h2>
                     <span className="muted">{a.members.length} members</span>
                   </div>
                   {a.members.map((id, i) => {
@@ -1012,7 +1068,7 @@ export default function Sophia() {
                 {mine?.revealed && (
                   <section className="panel">
                     <div className="section-heading">
-                      <h2>Your conviction timeline</h2>
+                      <h2>How your view has changed</h2>
                       <Badge tone="orange">Mindshift</Badge>
                     </div>
                     <div className="timeline-entry">
@@ -1140,7 +1196,7 @@ export default function Sophia() {
                         <option value="consequence">Consequence</option>
                       </select>
                       <select name="parentId">
-                        <option value="">Starting thesis</option>
+                        <option value="">Original question</option>
                         {a.path.map((n) => (
                           <option key={n.id} value={n.id}>
                             {n.title}
@@ -1156,10 +1212,20 @@ export default function Sophia() {
                         defaultValue="65"
                       />
                     </div>
-                    <button className="button secondary" disabled={busy}>
+                    <button
+                      className="button secondary"
+                      disabled={busy || !!a.sample || !joined}
+                    >
                       <Plus size={15} />
                       Add branch
                     </button>
+                    {(a.sample || !joined) && (
+                      <p className="fine-print">
+                        {a.sample
+                          ? "This is a read-only example. Create your own room to add scenarios."
+                          : "Join this arena to add a scenario."}
+                      </p>
+                    )}
                   </form>
                 </section>
               </>
@@ -1169,7 +1235,7 @@ export default function Sophia() {
                 <div className="section-heading">
                   <div>
                     <div className="eyebrow accent">THESIS / ANTITHESIS</div>
-                    <h2>Defend your conviction.</h2>
+                    <h2>Evidence and discussion</h2>
                   </div>
                 </div>
                 {a.evidence.map((e) => (
@@ -1256,11 +1322,11 @@ export default function Sophia() {
                       form.reset();
                   }}
                 >
-                  <h3>Bring something to the table.</h3>
+                  <h3>Add evidence</h3>
                   <div className="form-grid">
                     <input
                       name="title"
-                      placeholder="Your argument in one line"
+                      placeholder="Give your evidence a title"
                       minLength={5}
                       maxLength={160}
                       required
@@ -1282,9 +1348,19 @@ export default function Sophia() {
                     type="url"
                     placeholder="https://source-of-your-evidence.com (optional)"
                   />
-                  <button className="button" disabled={busy}>
+                  <button
+                    className="button"
+                    disabled={busy || !!a.sample || !joined}
+                  >
                     Publish evidence
                   </button>
+                  {(a.sample || !joined) && (
+                    <p className="fine-print">
+                      {a.sample
+                        ? "This is a read-only example. Create your own room to share evidence."
+                        : "Join this arena to share evidence."}
+                    </p>
+                  )}
                 </form>
               </>
             )}
@@ -1463,7 +1539,7 @@ export default function Sophia() {
                 <div className="eyebrow accent">
                   A RECORD OF WHAT YOU BELIEVED
                 </div>
-                <h2>Different skills. Separate scores.</h2>
+                <h2>Your results</h2>
                 {a.resolution ? (
                   <>
                     <div className="result-banner">
@@ -1476,7 +1552,7 @@ export default function Sophia() {
                     </div>
                     <div className="result-grid">
                       <div>
-                        <small>Group Brier score</small>
+                        <small>Group forecast score</small>
                         <strong>
                           {a.snapshot
                             ? brier(
@@ -1485,10 +1561,12 @@ export default function Sophia() {
                               ).toFixed(4)
                             : "—"}
                         </strong>
-                        <span>Original weighted conviction</span>
+                        <span>
+                          Group?s original prediction, weighted by points
+                        </span>
                       </div>
                       <div>
-                        <small>Crowd Brier score</small>
+                        <small>Market forecast score</small>
                         <strong>
                           {(a.sample ? a.crowd : a.crowdClosing?.yes) !==
                           undefined
@@ -1578,7 +1656,8 @@ export default function Sophia() {
                       Download prediction receipt
                     </button>
                     <p className="fine-print">
-                      Lower Brier scores are better. Forecast accuracy and
+                      A lower forecast score is better: 0 is perfect, and 1 is
+                      the largest possible error. Prediction accuracy and
                       trading profitability are separate measurements.
                     </p>
                   </>
@@ -1593,7 +1672,7 @@ export default function Sophia() {
             {tab === "Rules" && (
               <section className="panel rules-panel">
                 <div className="eyebrow accent">CLEAR BEFORE YOU COMMIT</div>
-                <h2>The rules of this arena.</h2>
+                <h2>Arena rules</h2>
                 {me?.id === a.creatorId && !a.sample && (
                   <>
                     <ArenaInvitation arena={a} busy={busy} act={perform} />
@@ -1833,7 +1912,9 @@ export default function Sophia() {
                   Join this arena
                 </button>
               </section>
-            ) : a.stage === "COMMITMENT_OPEN" && !mine ? (
+            ) : a.stage === "COMMITMENT_OPEN" &&
+              clock < Date.parse(a.commitDeadline) &&
+              !mine ? (
               predictionForm(a)
             ) : (
               <section className="panel">
@@ -1842,12 +1923,12 @@ export default function Sophia() {
                   {mine
                     ? mine.revealed
                       ? `${mine.revealed.side} · ${mine.revealed.confidence}% confidence`
-                      : "Sealed. Independent. Yours."
+                      : "Your prediction is saved."
                     : "You’re part of this circle."}
                 </h3>
                 <p className="muted">
                   {mine
-                    ? "Your original conviction is preserved. Evidence can evolve. History stays."
+                    ? "Your first answer is saved. You can add evidence or update your view after the reveal."
                     : "Explore the Path and share your evidence while this event unfolds."}
                 </p>
                 {mine && (
@@ -1859,7 +1940,7 @@ export default function Sophia() {
                     <div className="proof">
                       <ShieldCheck size={16} />
                       <span>
-                        SHA-256 commitment<code>{mine.hash}</code>
+                        Prediction verification code<code>{mine.hash}</code>
                         {mine.proofSignature ? (
                           <a
                             className="text-link"
@@ -1927,19 +2008,30 @@ export default function Sophia() {
                   </>
                 )}
                 {a.stage === "COMMITMENT_OPEN" && !a.sample && (
-                  <button
-                    className="button secondary full"
-                    disabled={busy}
-                    onClick={() =>
-                      perform(
-                        "reveal",
-                        { arenaId: a.id },
-                        "Group conviction revealed",
-                      )
-                    }
-                  >
-                    Reveal eligible predictions
-                  </button>
+                  <>
+                    <p className="fine-print">
+                      {predictionCount} of {a.members.length} members have
+                      submitted.{" "}
+                      {predictionCount < a.minimum
+                        ? `At least ${a.minimum} predictions are needed to reveal.`
+                        : canReveal
+                          ? "The predictions are ready to reveal."
+                          : "The creator can reveal once everyone submits, or any member can reveal after predictions close."}
+                    </p>
+                    <button
+                      className="button secondary full"
+                      disabled={busy || !canReveal}
+                      onClick={() =>
+                        perform(
+                          "reveal",
+                          { arenaId: a.id },
+                          "Predictions revealed",
+                        )
+                      }
+                    >
+                      Reveal predictions
+                    </button>
+                  </>
                 )}
               </section>
             )}
@@ -1947,14 +2039,23 @@ export default function Sophia() {
               <h3>The arena journey</h3>
               <div className="journey">
                 {[
-                  ["Group conviction", "Independent answers. Shared reveal."],
+                  ["Group prediction", "Independent answers. Shared reveal."],
                   ["Crowd challenge", "Compare your circle with the market."],
                   ["Path", "Explore how the future unfolds."],
                   ["Sophia", "Predict what happens next."],
                 ].map(([title, desc], i) => (
                   <div
                     key={title}
-                    className={i === 0 || a.snapshot ? "complete" : ""}
+                    className={
+                      [
+                        !!a.snapshot,
+                        !!a.snapshot && a.crowd !== undefined,
+                        a.path.length > 0,
+                        !!a.sophia?.result,
+                      ][i]
+                        ? "complete"
+                        : ""
+                    }
                   >
                     <span>
                       {i === 0 ? (
@@ -1978,8 +2079,8 @@ export default function Sophia() {
             <section className="panel compact-panel">
               <h3>Make it your own.</h3>
               <p className="muted">
-                Same question. A different circle. Fork this arena and start a
-                fresh conviction.
+                Keep this question and create a new room for your group. Start a
+                fresh prediction.
               </p>
               <button
                 className="button secondary full"
@@ -2132,11 +2233,9 @@ export default function Sophia() {
           >
             <Avatar name={me?.name || "Your name"} size={33} />
             <div>
-              <strong>{me?.name || "Your next great call"}</strong>
+              <strong>{me?.name || "Create your profile"}</strong>
               <small>
-                {me
-                  ? `${me.points.toLocaleString()} points`
-                  : "Join the collective"}
+                {me ? `${me.points.toLocaleString()} points` : "Join the group"}
               </small>
             </div>
             <Settings size={15} />
@@ -2163,7 +2262,7 @@ export default function Sophia() {
                 ? "Arena room"
                 : nav.find((n) => n.path === path)?.label ||
                   {
-                    "/groups": "Your collective",
+                    "/groups": "Your group",
                     "/battles": "Group battles",
                     "/radar": "Event radar",
                     "/profile": "Prediction DNA",
@@ -2265,12 +2364,14 @@ export default function Sophia() {
                   <div className="discover-heading">
                     <div>
                       <div className="eyebrow">
-                        INDEPENDENT THINKING, ON RECORD.
+                        MAKE YOUR CALL. KEEP YOUR RECORD.
                       </div>
                       <h1>
-                        What’s your <em>conviction?</em>
+                        What’s your <em>prediction?</em>
                       </h1>
-                      <p>Forecast together. Keep your own perspective.</p>
+                      <p>
+                        Make predictions with friends. See what you get right.
+                      </p>
                     </div>
                     <div className="heading-actions">
                       <button
@@ -2443,7 +2544,7 @@ export default function Sophia() {
                       </section>
                       <section className="aside-section">
                         <div className="section-heading">
-                          <h3>Meet the collectives</h3>
+                          <h3>Meet the groups</h3>
                           <Users size={15} />
                         </div>
                         {data.groups.slice(0, 3).map((g, i) => (
@@ -2591,8 +2692,8 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "EXPLORE THE POSSIBLE",
-                    "The future has branches.",
-                    "Follow the catalysts, challenge assumptions, and build a better thesis.",
+                    "Explore possible outcomes",
+                    "Explore what could happen, what needs to happen first, and where your group disagrees.",
                   )}
                   <div className="path-explorer-grid">
                     {data.arenas
@@ -2626,7 +2727,7 @@ export default function Sophia() {
                   </div>
                   {!data.arenas.some((a) => a.path.length) && (
                     <Empty
-                      title="A thesis starts with a question."
+                      title="Start with a question."
                       action={button("Create a question", () => open("create"))}
                     >
                       Create or join an arena, then map the catalysts and
@@ -2639,7 +2740,7 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "PREDICT BEYOND THE OUTCOME",
-                    "The second chapter.",
+                    "What happens next?",
                     "Being right about an event is only half the story. Anticipate its consequences.",
                   )}
                   <div className="sophia-intro panel">
@@ -2670,8 +2771,8 @@ export default function Sophia() {
               {path === "/leaderboard" && (
                 <>
                   {pageHead(
-                    "REPUTATION, EARNED",
-                    "Great calls leave a record.",
+                    "YOUR TRACK RECORD",
+                    "Forecasting leaderboard",
                     "Ranked by forecasting quality. Never by how much someone spends.",
                   )}
                   <div className="tab-bar roomy">
@@ -2697,17 +2798,31 @@ export default function Sophia() {
                       : "Rankings use resolved forecasts from real participants."}{" "}
                     Your ranking appears after your first resolved prediction.
                   </div>
+                  <details className="score-explainer">
+                    <summary>How do the scores work?</summary>
+                    <p>
+                      Accuracy is the share of your resolved predictions you got
+                      right. Forecast score also considers how confident you
+                      were: a lower score is better, with 0 for a perfect
+                      forecast and 1 for the largest possible error. This is
+                      called a Brier score.
+                    </p>
+                    <p>
+                      Event and Sophia results are counted separately. The
+                      number of resolved predictions is always shown, and
+                      spending more points does not improve your individual
+                      ranking.
+                    </p>
+                  </details>
                   <div className="panel table-wrap">
                     <table className="leaderboard-table">
                       <thead>
                         <tr>
                           <th>Rank</th>
-                          <th>
-                            {rank === "Groups" ? "Collective" : "Forecaster"}
-                          </th>
+                          <th>{rank === "Groups" ? "Group" : "Forecaster"}</th>
                           <th>Event accuracy</th>
                           <th>Sophia accuracy</th>
-                          <th>Brier score</th>
+                          <th>Forecast score</th>
                           <th>Sample size</th>
                         </tr>
                       </thead>
@@ -2807,7 +2922,7 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "THE COLLECTIVE, UNFOLDING",
-                    "Inside the arena.",
+                    "Recent activity",
                     "The calls, challenges, and changes that move your circle forward.",
                   )}
                   <div className="panel activity-list">
@@ -2830,7 +2945,7 @@ export default function Sophia() {
                           </p>
                           <span>
                             {data.arenas.find((a) => a.id === e.arenaId)
-                              ?.title || "Your collective"}
+                              ?.title || "Your group"}
                           </span>
                           <small>
                             {ago(e.created)}
@@ -2846,7 +2961,7 @@ export default function Sophia() {
                   </div>
                   {!data.activity.length && (
                     <Empty
-                      title="Your collective’s story starts here."
+                      title="Your group’s story starts here."
                       action={button("Start an arena", () => open("create"))}
                     >
                       New rooms, sealed forecasts, evidence, and results will
@@ -2862,8 +2977,8 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "INDEPENDENT MINDS. SHARED CONVICTION.",
-                    "Find your circle.",
-                    "A group is more than a chat. Build a collective forecasting record.",
+                    "Your groups",
+                    "Create a group, invite friends, and track your predictions together.",
                     button("Create a group", () => open("group")),
                   )}
                   <div className="group-grid">
@@ -2904,14 +3019,14 @@ export default function Sophia() {
                             {data.profiles.find(
                               (p) => p.id === (g.ownerId || g.members[0]),
                             )?.sample ? (
-                              "Example collective"
+                              "Example group"
                             ) : g.members.includes(me?.id || "") ? (
                               <>
                                 <Check size={15} />
-                                Your collective
+                                Your group
                               </>
                             ) : (
-                              "Join the collective"
+                              "Join the group"
                             )}
                           </button>
                         </div>
@@ -2921,7 +3036,7 @@ export default function Sophia() {
                   {!data.groups.length && (
                     <Empty
                       title="Bring the people whose thinking you trust."
-                      action={button("Start a collective", () => open("group"))}
+                      action={button("Create a group", () => open("group"))}
                     >
                       Create a group to build a shared forecasting record,
                       connect your chat, and challenge another circle.
@@ -2950,7 +3065,7 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "THE CIRCLE VS. THE CIRCLE",
-                    "Conviction meets competition.",
+                    "Group challenges",
                     "Challenge another group on the same question. Compare original forecasts after resolution.",
                     button("Issue a challenge", () => open("battle")),
                   )}
@@ -3018,8 +3133,8 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "THE NEXT CATALYST IS ALREADY COMING",
-                    "Keep tomorrow in view.",
-                    "Explore upcoming deadlines and turn an event into a shared conviction.",
+                    "Upcoming events",
+                    "Find upcoming events and start a prediction with your group.",
                     button("Create an arena", () => open("create")),
                   )}
                   <SourceRadar
@@ -3068,7 +3183,7 @@ export default function Sophia() {
               {path === "/profile" &&
                 (!me ? (
                   <Empty
-                    title="Your conviction has a signature."
+                    title="Your prediction history"
                     action={button("Create your profile", () =>
                       open("onboard"),
                     )}
@@ -3302,32 +3417,32 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "CONNECTED WITH INTENTION",
-                    "The engine behind the arena.",
-                    "Clear boundaries between social predictions, reference markets, and actual on-chain actions.",
+                    "Connected services",
+                    "Use points with friends, import a market, or choose an optional wallet action.",
                   )}
                   <div className="integration-grid">
                     {[
                       {
                         name: "Points engine",
                         status: "Available",
-                        desc: "Persistent rooms, sealed predictions, evidence, Path, independent scoring, groups and reputation.",
+                        desc: "Create rooms, make private predictions, discuss evidence, and track results with your group.",
                       },
                       {
                         name: "PREDICT pm-AMM",
                         status: "Devnet · wallet required",
-                        desc: "SDK 0.2.0. Actual commitment vaults, market reads, wallet-signed transactions, and protocol settlement. Points never pretend to represent LP ownership.",
+                        desc: "Trade YES and NO with test USDC on Solana. You review and sign each transaction in your wallet. This is separate from points.",
                       },
                       {
                         name: "Polymarket",
                         status: "Public market import",
-                        desc: "Import original rules and current reference odds through the Gamma API. Imported markets remain external instruments.",
+                        desc: "Bring a Polymarket question and its published rules into your group. Your group?s predictions stay separate from trading on Polymarket.",
                       },
                       {
                         name: "Pyth price observations",
                         status: services.pyth
                           ? "API key configured"
                           : "Server API key required",
-                        desc: "Timestamped prices, confidence checks, freshness validation, and deterministic settlement. Missing data never becomes an invented outcome.",
+                        desc: "Checks asset prices at the round?s published start and end times. Results wait if a valid price is unavailable.",
                       },
                       {
                         name: "Jupiter Perps",
@@ -3380,8 +3495,8 @@ export default function Sophia() {
                         <MessageSquare size={24} />
                         <h3>Telegram Mini App</h3>
                         <p>
-                          Server-verified initData. Shared conviction rooms. Bot
-                          deep links and room invitations.
+                          Open an arena inside Telegram, make predictions, and
+                          share the same invitation with your group.
                         </p>
                         {process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME ? (
                           <a
@@ -3473,13 +3588,11 @@ export default function Sophia() {
             {modal === "onboard" && (
               <>
                 <Mark size={42} />
-                <div className="eyebrow accent">
-                  YOUR FIRST GREAT CALL STARTS HERE
-                </div>
-                <h2>Welcome to the collective.</h2>
+                <div className="eyebrow accent">YOUR FIRST PREDICTION</div>
+                <h2>Welcome to Sophia</h2>
                 <p>
-                  Pick a name. Bring an independent mind. Your first 1,000
-                  points are on us.
+                  Choose a display name to save your predictions. You start with
+                  1,000 points to play with. They have no cash value.
                 </p>
                 <form
                   onSubmit={async (e) => {
@@ -3504,14 +3617,14 @@ export default function Sophia() {
                     <input
                       name="name"
                       autoFocus
-                      placeholder="What should your circle call you?"
+                      placeholder="What should we call you?"
                       minLength={2}
                       maxLength={40}
                       required
                     />
                   </label>
                   <button className="button full" disabled={busy}>
-                    Enter the arena
+                    Get started
                   </button>
                 </form>
                 <p className="fine-print">
@@ -3548,7 +3661,7 @@ export default function Sophia() {
                 <h2>
                   Same question.
                   <br />
-                  Your own conviction.
+                  Your group?s prediction.
                 </h2>
                 <p>
                   Import a real Polymarket market. Preserve the source rules and
@@ -3581,7 +3694,7 @@ export default function Sophia() {
                     />
                   </label>
                   <label className="field">
-                    Your circle
+                    Group name
                     <input
                       name="group"
                       placeholder="The Contrarians"
@@ -3651,7 +3764,7 @@ export default function Sophia() {
                     />
                   </label>
                   <button className="button full" disabled={busy}>
-                    Create collective
+                    Create group
                   </button>
                 </form>
               </>
@@ -3684,7 +3797,7 @@ export default function Sophia() {
                   }}
                 >
                   <label className="field">
-                    Your collective
+                    Your group
                     <select name="groupA" required>
                       <option value="">Select your group</option>
                       {data?.groups
@@ -3699,7 +3812,7 @@ export default function Sophia() {
                   <label className="field">
                     Your opponent
                     <select name="groupB" required>
-                      <option value="">Choose a collective</option>
+                      <option value="">Choose a group</option>
                       {data?.groups.map((g) => (
                         <option key={g.id} value={g.id}>
                           {g.name}

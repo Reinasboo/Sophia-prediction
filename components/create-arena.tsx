@@ -156,12 +156,12 @@ export function CreateArena({
       !Number.isFinite(Date.parse(draft.commitDeadline)) ||
       Date.parse(draft.commitDeadline) <= Date.now()
     )
-      return "Choose a commitment deadline in the future.";
+      return "Choose a prediction closing time in the future.";
     if (
       !Number.isFinite(Date.parse(draft.deadline)) ||
       Date.parse(draft.deadline) <= Date.parse(draft.commitDeadline)
     )
-      return "The event must resolve after commitment closes.";
+      return "The event deadline must be after predictions close.";
     if (
       draft.yesCondition.trim().toLowerCase() ===
       draft.noCondition.trim().toLowerCase()
@@ -186,14 +186,12 @@ export function CreateArena({
         </div>
       )}
       <h2 ref={heading} tabIndex={-1}>
-        {review
-          ? "Everything starts with clear rules."
-          : "A question worth thinking about."}
+        {review ? "Review your arena" : "Create an arena"}
       </h2>
       <p>
         {review
-          ? "Review what your circle will agree to before the first forecast is sealed."
-          : "Make the outcome specific, choose a reliable source, and give everyone time to make their own call."}
+          ? "Check the question, rules, and deadlines before inviting your group."
+          : "Ask a question with a clear YES or NO answer. Add the rules your group will use to check the result."}
       </p>
       <div className="composer-progress" aria-label="Creation progress">
         <span className={!review ? "current" : ""}>01 Define the arena</span>
@@ -244,7 +242,7 @@ export function CreateArena({
               3000,
             )}
             <div className="form-grid">
-              {field("group", "Your circle", {
+              {field("group", "Group name", {
                 minLength: 2,
                 maxLength: 60,
                 placeholder: "Your group or community name",
@@ -297,10 +295,10 @@ export function CreateArena({
               {Intl.DateTimeFormat().resolvedOptions().timeZone}).
             </p>
             <div className="form-grid">
-              {field("commitDeadline", "Commitment closes", {
+              {field("commitDeadline", "Predictions close", {
                 type: "datetime-local",
               })}
-              {field("deadline", "Event resolves", { type: "datetime-local" })}
+              {field("deadline", "Event deadline", { type: "datetime-local" })}
             </div>
             <div className="form-grid">
               {field("minimum", "Minimum forecasters", {
@@ -397,10 +395,10 @@ export function CreateArena({
               ["NO", draft.noCondition],
               ["Source", draft.resolutionSource],
               [
-                "Commitment closes",
+                "Predictions close",
                 new Date(draft.commitDeadline).toLocaleString(),
               ],
-              ["Event resolves", new Date(draft.deadline).toLocaleString()],
+              ["Event deadline", new Date(draft.deadline).toLocaleString()],
               ["Minimum forecasters", draft.minimum],
               [
                 "Sophia round",
@@ -462,7 +460,7 @@ export function CreateArena({
                   Creating arena…
                 </>
               ) : (
-                "Create arena & invite your circle"
+                "Create and get invite link"
               )}
             </button>
           </div>

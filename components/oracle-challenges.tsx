@@ -40,7 +40,7 @@ export function OracleChallenges({
               act(
                 "refresh-reference",
                 { arenaId: arena.id },
-                "External benchmark refreshed",
+                "Market prediction refreshed",
               )
             }
           >
@@ -48,9 +48,9 @@ export function OracleChallenges({
           </button>
         )}
       <p className="muted">
-        Challenge the group, the crowd, or another forecaster. The exact
-        benchmark is frozen with your reasoning and scored against the same
-        outcome.
+        Think the group, the market, or another person has it wrong? Save your
+        prediction and explain why. Both predictions are checked against the
+        same result.
       </p>
       {records.map((c) => {
         const result = oracleResult(state, c);
@@ -97,7 +97,7 @@ export function OracleChallenges({
             )}
             {result && (
               <div className="data-row">
-                <span>Your Brier / benchmark Brier</span>
+                <span>Your score / comparison score</span>
                 <strong>
                   {result.score.toFixed(4)} / {result.benchmark.toFixed(4)}
                 </strong>
@@ -138,9 +138,9 @@ export function OracleChallenges({
             }}
           >
             <label className="field">
-              The benchmark
+              Prediction to challenge
               <select name="target" required defaultValue="">
-                <option value="">Choose the conviction you challenge</option>
+                <option value="">Choose a prediction to challenge</option>
                 {arena.snapshot && (
                   <option value="group">
                     Original group · {Math.round(arena.snapshot.share)}% YES
@@ -148,7 +148,7 @@ export function OracleChallenges({
                 )}
                 {arena.crowd !== undefined && (
                   <option value="crowd">
-                    Crowd reference · {Math.round(arena.crowd)}% YES
+                    Market prediction · {Math.round(arena.crowd)}% YES
                   </option>
                 )}
                 {state.predictions
@@ -167,7 +167,7 @@ export function OracleChallenges({
               </select>
             </label>
             <label className="field">
-              Your independent YES estimate · {probability}%
+              Your chance of YES · {probability}%
               <input
                 type="range"
                 min="1"
@@ -177,7 +177,7 @@ export function OracleChallenges({
               />
             </label>
             <label className="field">
-              Why is the benchmark wrong?
+              Why do you disagree?
               <textarea
                 name="reason"
                 minLength={20}
@@ -196,7 +196,7 @@ export function OracleChallenges({
             </label>
             <button className="button secondary" disabled={busy}>
               <ShieldCheck size={15} />
-              Record an immutable challenge
+              Save challenge
             </button>
           </form>
         )}
@@ -205,7 +205,7 @@ export function OracleChallenges({
           <ShieldCheck size={19} />
           <div>
             <strong>Your forecast, on the record.</strong>
-            <p>Join this arena to challenge a revealed benchmark.</p>
+            <p>Join this arena to challenge a prediction after the reveal.</p>
           </div>
         </div>
       )}

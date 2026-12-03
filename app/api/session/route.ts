@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomUUID } from "node:crypto";
 import { db, mutate, hash, rateLimit } from "@/lib/store";
 import { z } from "zod";
+import { apiError } from "@/lib/api-error";
 export const runtime = "nodejs";
 import { sessionUser, sameOrigin } from "@/lib/auth";
 export async function POST(req: NextRequest) {
@@ -39,10 +40,7 @@ export async function POST(req: NextRequest) {
     });
     return res;
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Invalid request" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: apiError(e) }, { status: 400 });
   }
 }
 export async function DELETE(req: NextRequest) {
