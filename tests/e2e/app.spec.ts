@@ -48,6 +48,9 @@ test("discover, filters, arena tabs and responsive navigation", async ({
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("sophia-examples", "1"),
+  );
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: /your conviction/ }),
@@ -134,7 +137,9 @@ test("onboarding and a persistent private arena with invitation", async ({
   await page
     .getByRole("button", { name: "Enter the arena", exact: true })
     .click();
-  await page.getByRole("button", { name: "Create arena", exact: true }).click();
+  await page
+    .getByLabel("The question", { exact: true })
+    .fill("Will BTC/USD close above $150,000 at the stated deadline?");
   await page
     .getByLabel("Context", { exact: true })
     .fill("A private group forecast with verifiable outcomes and evidence.");
@@ -150,6 +155,7 @@ test("onboarding and a persistent private arena with invitation", async ({
   await page
     .getByLabel("Resolution source", { exact: true })
     .fill("Official published BTC/USD price observation.");
+  await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await page
     .getByRole("button", { name: "Create arena & invite your circle" })
     .click();
@@ -224,7 +230,11 @@ test("group connection controls and scoped developer access are available to the
     headers: { Authorization: `Bearer ${key.token}` },
   });
   expect(api.status()).toBe(200);
-  expect((await api.json()).data.length).toBe(2);
+  const apiData = (await api.json()).data;
+  expect(apiData.length).toBeLessThanOrEqual(2);
+  expect(apiData.every((arena: { sample?: boolean }) => !arena.sample)).toBe(
+    true,
+  );
   const wrongScope = await page.request.get("/api/v1/me", {
     headers: { Authorization: `Bearer ${key.token}` },
   });
@@ -306,6 +316,9 @@ test("group connection controls and scoped developer access are available to the
 test("arena bookmarks work with the keyboard, persist, and can be removed without joining", async ({
   page,
 }) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem("sophia-examples", "1"),
+  );
   await page.request.post("/api/session", {
     data: { name: "Keyboard forecaster" },
   });

@@ -38,6 +38,109 @@ const definition = {
   noCondition: "The official record disproves the stated event.",
   resolutionSource: "Official test event source",
 };
+test("consequence forecasts keep separate membership, originals and scores and cannot expose a private parent", async () => {
+  await mutate((s) => {
+    for (const id of ["consequence-owner", "consequence-outsider"])
+      s.profiles.push({
+        id,
+        name: id,
+        bio: "",
+        points: 1000,
+        joined: new Date().toISOString(),
+      });
+  });
+  const parent = (await act("consequence-owner", "create", definition)) as {
+    id: string;
+  };
+  await assert.rejects(
+    () =>
+      act("consequence-outsider", "create", {
+        ...definition,
+        parentArenaId: parent.id,
+      }),
+    /invitation required/,
+  );
+  await assert.rejects(
+    () =>
+      act("consequence-owner", "create", {
+        ...definition,
+        parentArenaId: parent.id,
+        visibility: "public",
+      }),
+    /remain private/,
+  );
+  const child = (await act("consequence-owner", "create", {
+    ...definition,
+    parentArenaId: parent.id,
+    title: "Will the independently verified consequence follow this outcome?",
+  })) as { id: string; parentArenaId: string };
+  assert.equal(child.parentArenaId, parent.id);
+  assert.equal(
+    (await publicState("consequence-outsider")).arenas.some(
+      (a) => a.id === child.id,
+    ),
+    false,
+  );
+  await act("consequence-owner", "predict", {
+    arenaId: child.id,
+    side: "YES",
+    confidence: 80,
+    reason: "Independent evidence for this separately resolved consequence.",
+    stake: 100,
+  });
+  const state = await readState();
+  assert.equal(
+    state.predictions.filter((p) => p.arenaId === parent.id).length,
+    0,
+  );
+  assert.equal(
+    state.predictions.filter((p) => p.arenaId === child.id).length,
+    1,
+  );
+});
+test("evidence discussions retain questions, counter-evidence, assumptions and outdated flags with room permissions", async () => {
+  const room = (await act(alice, "create", definition)) as { id: string };
+  const evidence = (await act(alice, "evidence", {
+    arenaId: room.id,
+    side: "YES",
+    title: "Official source evidence",
+    body: "This independently verifiable observation supports the stated outcome.",
+    url: "https://example.com/source",
+  })) as { id: string }[];
+  for (const kind of ["question", "counter", "assumption", "outdated"])
+    await act(alice, "evidence-discuss", {
+      arenaId: room.id,
+      id: evidence[0].id,
+      kind,
+      body: `A recorded ${kind} contribution with its own supporting reasoning.`,
+      url: "https://example.com/context",
+    });
+  await assert.rejects(
+    () =>
+      act(bob, "evidence-discuss", {
+        arenaId: room.id,
+        id: evidence[0].id,
+        kind: "question",
+        body: "An outsider must not be allowed to post.",
+        url: "",
+      }),
+    /invitation required/,
+  );
+  const stored = (await readState()).arenas.find((a) => a.id === room.id)!
+    .evidence[0];
+  assert.deepEqual(
+    stored.discussion!.map((e) => e.kind),
+    ["question", "counter", "assumption", "outdated"],
+  );
+  assert.equal(
+    stored.body,
+    "This independently verifiable observation supports the stated outcome.",
+  );
+  assert.equal(
+    (await publicState(bob)).arenas.some((a) => a.id === room.id),
+    false,
+  );
+});
 test("group challenges lock membership on acceptance and seasons preserve their chosen questions", async () => {
   const ga = (await act(alice, "group-create", {
     name: "Alice original group",
@@ -390,4 +493,63 @@ test("saved arenas do not require participation, toggle independently, and respe
     id: string;
   };
   await assert.rejects(() => act(bob, "template", { arenaId: privateRoom.id }));
+});
+
+test("invitation rotation enforces owner, expiry, usage limits and duplicate-join idempotency", async () => {
+  const room = (await act(alice, "create", definition)) as {
+    id: string;
+    invite: string;
+  };
+  await assert.rejects(
+    () =>
+      act(bob, "invitation-rotate", {
+        arenaId: room.id,
+        hours: 24,
+        maxUses: 1,
+      }),
+    /invitation required/,
+  );
+  const link = (await act(alice, "invitation-rotate", {
+    arenaId: room.id,
+    hours: 24,
+    maxUses: 1,
+  })) as { invite: string };
+  assert.notEqual(link.invite, room.invite);
+  await assert.rejects(
+    () => act(bob, "join-invite", { code: room.invite }),
+    /not found/,
+  );
+  await act(bob, "join-invite", { code: link.invite });
+  await act(bob, "join-invite", { code: link.invite });
+  assert.equal(
+    (await readState()).arenas.find((a) => a.id === room.id)!.invitation!.uses,
+    1,
+  );
+  await assert.rejects(
+    () =>
+      act(bob, "invitation-rotate", {
+        arenaId: room.id,
+        hours: 24,
+        maxUses: 1,
+      }),
+    /Only the arena creator/,
+  );
+  const next = (await act(alice, "invitation-rotate", {
+    arenaId: room.id,
+    hours: 1,
+    maxUses: 25,
+  })) as { invite: string };
+  await mutate((s) => {
+    s.arenas.find((a) => a.id === room.id)!.invitation!.expires = new Date(
+      Date.now() - 1000,
+    ).toISOString();
+  });
+  await assert.rejects(
+    () => act("consequence-outsider", "join-invite", { code: next.invite }),
+    /expired/,
+  );
+  assert.equal(
+    (await readState()).arenas.find((a) => a.id === room.id)!.members.length,
+    2,
+  );
 });

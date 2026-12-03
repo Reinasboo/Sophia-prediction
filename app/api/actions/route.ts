@@ -15,6 +15,7 @@ import {
 } from "@/lib/integrations";
 import { z } from "zod";
 import { dispatchAnnouncements } from "@/lib/announcements";
+import { recordMarketObservation } from "@/lib/market-observations";
 export const runtime = "nodejs";
 function respond(result: unknown, reminders = false) {
   after(async () => {
@@ -130,7 +131,8 @@ export async function POST(req: NextRequest) {
             current.marketAddress !== arena.marketAddress
           )
             throw Error("Source changed; retry");
-          Object.assign(current, reference);
+          recordMarketObservation(current, reference);
+          current.referenceClosed = reference.referenceClosed;
         });
       } else if (action === "refresh-reference")
         throw Error("This room has no live external reference");
@@ -140,7 +142,19 @@ export async function POST(req: NextRequest) {
     return respond(await act(userId, action, data));
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Request failed" },
+      {
+        error:
+          e instanceof z.ZodError
+            ? e.issues
+                .map(
+                  (issue) =>
+                    `${issue.path.join(" ") || "Request"}: ${issue.message}`,
+                )
+                .join(". ")
+            : e instanceof Error
+              ? e.message
+              : "Request failed",
+      },
       { status: 400 },
     );
   }

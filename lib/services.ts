@@ -1,6 +1,11 @@
 import { randomUUID, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { enqueueAnnouncement } from "./announcements";
+import { workspaceView, exampleGroup } from "./workspace-view";
+import {
+  recordMarketObservation,
+  freezeCrowdBenchmark,
+} from "./market-observations";
 import { mutate, readState, seal, unseal, hash } from "./store";
 import {
   brier,
@@ -82,8 +87,8 @@ function reveal(s: State, a: Arena) {
     a.id,
   );
 }
-export async function publicState(userId?: string) {
-  const s = await readState();
+export async function publicState(userId?: string, examples = false) {
+  const s = workspaceView(await readState(), examples);
   const permitted = s.arenas.filter(
     (a) =>
       a.visibility === "public" || a.sample || a.members.includes(userId || ""),
@@ -130,31 +135,37 @@ export async function publicState(userId?: string) {
       .map((p) => ({ profile: p, ...stats(s, p.id) })),
   };
 }
-export const createSchema = z.object({
-  title: text(12, 160),
-  description: text(10, 3000),
-  category: z.enum([
-    "Crypto",
-    "Sports",
-    "Economics",
-    "Technology",
-    "Gaming",
-    "Culture",
-    "Politics",
-    "Other",
-  ]),
-  group: text(2, 60),
-  visibility: z.enum(["public", "private"]),
-  deadline: date,
-  commitDeadline: date,
-  minimum: z.number().int().min(2).max(100),
-  asset: z.enum(["BTC", "ETH", "SOL"]),
-  window: z.number().int().min(60).max(86400),
-  yesCondition: text(10, 2000),
-  noCondition: text(10, 2000),
-  resolutionSource: text(5, 2000),
-  source: z.enum(["original", "private"]).default("original"),
-});
+export const createSchema = z
+  .object({
+    title: text(12, 160),
+    description: text(10, 3000),
+    category: z.enum([
+      "Crypto",
+      "Sports",
+      "Economics",
+      "Technology",
+      "Gaming",
+      "Culture",
+      "Politics",
+      "Other",
+    ]),
+    group: text(2, 60),
+    visibility: z.enum(["public", "private"]),
+    deadline: date,
+    commitDeadline: date,
+    minimum: z.number().int().min(2).max(100),
+    asset: z.enum(["BTC", "ETH", "SOL"]),
+    window: z.number().int().min(60).max(86400),
+    yesCondition: text(10, 2000),
+    noCondition: text(10, 2000),
+    resolutionSource: text(5, 2000),
+    source: z.enum(["original", "private"]).default("original"),
+    parentArenaId: id.optional(),
+  })
+  .refine((p) => p.yesCondition.toLowerCase() !== p.noCondition.toLowerCase(), {
+    message: "YES and NO must have different, mutually exclusive conditions",
+    path: ["noCondition"],
+  });
 export async function act(userId: string, action: string, input: unknown) {
   return await mutate((s) => {
     const user = s.profiles.find((p) => p.id === userId);
@@ -169,6 +180,16 @@ export async function act(userId: string, action: string, input: unknown) {
     }
     if (action === "create") {
       const p = createSchema.parse(data);
+      if (p.parentArenaId) {
+        const parent = getArena(s, p.parentArenaId, userId);
+        if (parent.sample || !parent.members.includes(userId))
+          throw Error("Join the original arena before creating a consequence");
+        if (
+          p.visibility !== parent.visibility &&
+          parent.visibility === "private"
+        )
+          throw Error("A private arena’s consequence must remain private");
+      }
       if (
         Date.parse(p.commitDeadline) <= Date.now() ||
         Date.parse(p.deadline) <= Date.parse(p.commitDeadline)
@@ -205,8 +226,21 @@ export async function act(userId: string, action: string, input: unknown) {
       const code = text(5, 100).parse(data.code);
       const a = s.arenas.find((a) => a.invite === code);
       if (!a) throw Error("Invitation not found");
+      if (a.sample)
+        throw Error(
+          "Example arenas are read-only. Remix one to start your own room.",
+        );
       if (!a.members.includes(userId)) {
+        if (
+          a.invitation &&
+          (Date.parse(a.invitation.expires) <= Date.now() ||
+            a.invitation.uses >= a.invitation.maxUses)
+        )
+          throw Error(
+            "This invitation has expired or reached its use limit. Ask the creator for a new link.",
+          );
         a.members.push(userId);
+        if (a.invitation) a.invitation.uses++;
         addActivity(s, userId, "join", "joined the room", a.id);
       }
       return a;
@@ -229,6 +263,10 @@ export async function act(userId: string, action: string, input: unknown) {
     if (action === "group-join") {
       const g = s.groups.find((g) => g.id === id.parse(data.id));
       if (!g) throw Error("Group not found");
+      if (exampleGroup(s, g))
+        throw Error(
+          "Example collectives are read-only. Create a group for your own circle.",
+        );
       if (!g.members.includes(userId)) g.members.push(userId);
       return g;
     }
@@ -240,6 +278,8 @@ export async function act(userId: string, action: string, input: unknown) {
       if (!s.groups.some((g) => g.id === p.groupB))
         throw Error("Opponent group not found");
       const battleArena = getArena(s, p.arenaId, userId);
+      if (battleArena.sample)
+        throw Error("Choose a real arena for a group battle");
       if (
         battleArena.resolution ||
         battleArena.snapshot ||
@@ -285,7 +325,9 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("Join this collective before creating its season");
       if (Date.parse(p.ends) <= Math.max(Date.now(), Date.parse(p.starts)))
         throw Error("The season must end in the future and after its start");
-      for (const arenaId of p.arenaIds) getArena(s, arenaId, userId);
+      for (const arenaId of p.arenaIds)
+        if (getArena(s, arenaId, userId).sample)
+          throw Error("Choose real arenas for a season");
       const league = {
         ...p,
         arenaIds: [...new Set(p.arenaIds)],
@@ -315,12 +357,40 @@ export async function act(userId: string, action: string, input: unknown) {
     }
     const arenaId = id.parse(data.arenaId);
     const a = getArena(s, arenaId, userId);
+    if (a.sample && !["template", "template-remove", "fork"].includes(action))
+      throw Error(
+        "Example arenas are read-only. Remix one to start your own room.",
+      );
     if (action === "join") {
       if (!a.members.includes(userId)) {
         a.members.push(userId);
         addActivity(s, userId, "join", "joined the room", a.id);
       }
       return a;
+    }
+    if (action === "invitation-rotate") {
+      if (a.creatorId !== userId)
+        throw Error("Only the arena creator can manage invitations");
+      const p = z
+        .object({
+          hours: z.number().int().min(1).max(720),
+          maxUses: z.number().int().min(1).max(1000),
+        })
+        .parse(data);
+      a.invite = randomBytes(18).toString("hex");
+      a.invitation = {
+        expires: new Date(Date.now() + p.hours * 3600000).toISOString(),
+        maxUses: p.maxUses,
+        uses: 0,
+      };
+      addActivity(
+        s,
+        userId,
+        "invitation",
+        "replaced the arena invitation link",
+        a.id,
+      );
+      return { invite: a.invite, invitation: a.invitation };
     }
     if (action === "template-remove") {
       s.templates = s.templates.filter(
@@ -333,7 +403,8 @@ export async function act(userId: string, action: string, input: unknown) {
         s.templates.push({ userId, arena: a });
       return { saved: true };
     }
-    if (!a.members.includes(userId)) throw Error("Join this room first");
+    if (!a.members.includes(userId) && !(a.sample && action === "fork"))
+      throw Error("Join this room first");
     if (action === "arena-announcements") {
       if (a.sample || a.creatorId !== userId)
         throw Error("Only this room’s creator can change its sharing settings");
@@ -599,6 +670,42 @@ export async function act(userId: string, action: string, input: unknown) {
       else arr.push(userId);
       return e;
     }
+    if (action === "evidence-discuss") {
+      const p = z
+        .object({
+          id,
+          kind: z.enum(["question", "counter", "assumption", "outdated"]),
+          body: text(10, 2000),
+          url: safeUrl,
+        })
+        .parse(data);
+      const evidence = a.evidence.find((e) => e.id === p.id);
+      if (!evidence) throw Error("Evidence not found");
+      evidence.discussion ??= [];
+      if (evidence.discussion.length >= 200)
+        throw Error(
+          "This discussion has reached its limit. Add a new evidence record.",
+        );
+      const entry = {
+        id: randomUUID(),
+        userId,
+        kind: p.kind,
+        body: p.body,
+        url: p.url,
+        created: now(),
+      };
+      evidence.discussion.push(entry);
+      addActivity(
+        s,
+        userId,
+        "evidence",
+        p.kind === "outdated"
+          ? "flagged potentially outdated evidence"
+          : "contributed to an evidence discussion",
+        a.id,
+      );
+      return entry;
+    }
     if (action === "path") {
       const p = z
         .object({
@@ -730,6 +837,7 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("The event deadline has not passed");
       if (!a.snapshot)
         throw Error("Reveal or void the group commitments first");
+      freezeCrowdBenchmark(a);
       a.resolution = { ...p, at: now(), by: userId };
       a.stage = "SOPHIA_OPEN";
       const referenceTime = Math.floor(Date.now() / 1000);
@@ -798,6 +906,7 @@ export async function act(userId: string, action: string, input: unknown) {
         source: "private",
         visibility: "private",
         invite: randomBytes(18).toString("hex"),
+        invitation: undefined,
         created: now(),
         deadline: new Date(Date.now() + 86400000).toISOString(),
         commitDeadline: new Date(Date.now() + 3600000).toISOString(),
@@ -806,6 +915,11 @@ export async function act(userId: string, action: string, input: unknown) {
         sample: false,
         snapshot: undefined,
         crowd: undefined,
+        crowdAt: undefined,
+        marketObservations: [],
+        crowdOpening: undefined,
+        crowdClosing: undefined,
+        parentArenaId: undefined,
         resolution: undefined,
         sophia: undefined,
         marketAddress: undefined,
@@ -893,6 +1007,11 @@ export async function createImportedArena(
       transactions: [],
       disputes: [],
     };
+    recordMarketObservation(arena, {
+      crowd: market.crowd,
+      crowdAt: arena.crowdAt!,
+      volume: market.volume,
+    });
     s.arenas.unshift(arena);
     addActivity(
       s,

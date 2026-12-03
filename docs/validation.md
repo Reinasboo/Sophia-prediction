@@ -29,3 +29,12 @@ Final local preview verification: `/api/health`, `/api/state`, and `/radar` retu
 UI refinement: replaced the promotional hero with an actual featured-arena comparison, moved the side rail below the feed, unified neutral surface/typography/form styles, introduced compact mobile cards, and grouped profile integration controls behind accessible disclosures. Bookmark controls are standalone buttons with persistent save/unsave state; saving does not join a room or bypass private-room permissions. Research and Oracle controls explain participation requirements before accepting input. The mobile drawer confines keyboard focus and supports Escape.
 
 Brand validation: the four lockups contain outlined vectors rather than external font dependencies. Tests verify PNG dimensions, favicon ICO sizes, manifest references, token consistency and bundled OFL notices. The six-page PDF was rendered and visually inspected; all six page contents clear their footer, with no detected overlap. The wordmark derives from Manrope 600 with custom spacing and a clipped i-dot; it is not represented as a newly designed font family.
+
+
+## Product workspace and source acceptance pass
+
+Service suite: 42 passed. Browser suite: 27 passed, one mobile-only case skipped in the desktop project. Production build and TypeScript passed. New browser coverage exercises opt-in examples, draft recovery, deadline validation, review-before-create, evidence discussion accessibility, invitation rotation, and independent consequence creation on desktop/mobile. Current screenshots were visually inspected for the discovery workspace and mobile consequence room.
+
+The default `/api/state` excludes illustrative arenas, profiles, groups, battles and activity. `?examples=1` explicitly includes learning examples; server mutations reject joining or participating in them, while bookmarks/remixes remain supported. Consequence rooms preserve privacy and independent original forecasts. Evidence discussions append signed-in member contributions without changing source text. Recorded market observations retain the opening benchmark and freeze the last eligible pre-resolution observation for scoring; this is not represented as continuous price coverage.
+
+Live Pyth verification still returns HTTP 429. Telegram `getMe` succeeds. The signed wallet and native platform lifecycle checks remain open in `pdf-acceptance.md`; unit/browser tests do not replace them. `pdf-page-map.json` covers all 103 source pages and identifies implementation references without automatically marking pages accepted.

@@ -3,6 +3,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -65,6 +66,12 @@ import { DeveloperKeys } from "./developer-keys";
 import { ResearchAgent } from "./research-agent";
 import { SourceRadar } from "./source-radar";
 import { DiscoverFeature } from "./discover-feature";
+import { WorkspaceStart } from "./workspace-start";
+import { CreateArena } from "./create-arena";
+import { MarketHistory } from "./market-history";
+import { EvidenceDiscussion } from "./evidence-discussion";
+import { ConsequenceChain } from "./consequence-chain";
+import { ArenaInvitation } from "./arena-invitation";
 import { BrandLogo } from "./brand-logo";
 import { Mark, ArenaArt } from "./art";
 type AppState = State & { me: Profile | null };
@@ -138,8 +145,11 @@ async function request(path: string, body?: unknown, method?: string) {
     method: method || (body ? "POST" : "GET"),
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20000),
   });
-  const result = await r.json();
+  const result = await r.json().catch(() => ({
+    error: "The service couldn’t respond. Please try again.",
+  }));
   if (!r.ok) throw Error(result.error || "Something went wrong");
   return result;
 }
@@ -247,19 +257,46 @@ export default function Sophia() {
     >([]);
   const [services, setServices] = useState<Record<string, boolean>>({});
   const [storage, setStorage] = useState("sqlite");
+  const [examples, setExamples] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [consequenceParent, setConsequenceParent] = useState<Arena>();
+  const loadVersion = useRef(0);
+  const onboardingDestination = useRef<Modal>(null);
+  const [connection, setConnection] = useState<
+    "connecting" | "live" | "reconnecting"
+  >("connecting");
   const load = useCallback(async () => {
+    const version = ++loadVersion.current;
     try {
       const [state, health] = await Promise.all([
-        request("/api/state"),
-        request("/api/health"),
+        request(`/api/state${examples ? "?examples=1" : ""}`),
+        request("/api/health").catch(() => null),
       ]);
+      if (version !== loadVersion.current) return;
       setData(state);
-      setServices(health.services);
-      setStorage(health.storage);
+      setLoadError("");
+      if (health) {
+        setServices(health.services);
+        setStorage(health.storage);
+      }
     } catch (e) {
-      setError((e as Error).message);
+      if (version === loadVersion.current)
+        setLoadError(
+          "We couldn’t refresh your workspace. Your last loaded information is still here.",
+        );
     }
+  }, [examples]);
+  useEffect(() => {
+    try {
+      setExamples(sessionStorage.getItem("sophia-examples") === "1");
+    } catch {}
   }, []);
+  const switchExamples = (enabled: boolean) => {
+    setExamples(enabled);
+    try {
+      sessionStorage.setItem("sophia-examples", enabled ? "1" : "0");
+    } catch {}
+  };
   useEffect(() => {
     setPath(location.pathname);
     load();
@@ -276,6 +313,8 @@ export default function Sophia() {
     addEventListener("sophia-platform-ready", platformReady);
     addEventListener("sophia-platform-error", platformError);
     const events = new EventSource("/api/events");
+    events.onopen = () => setConnection("live");
+    events.onerror = () => setConnection("reconnecting");
     events.onmessage = () => {
       if (!document.hidden) load();
     };
@@ -422,10 +461,13 @@ export default function Sophia() {
     }
   };
   const open = (m: Modal) => {
+    if (m === "create") setConsequenceParent(undefined);
     setMobile(false);
     setError("");
-    if (!me && m !== "onboard" && m !== "wallet") setModal("onboard");
-    else setModal(m);
+    if (!me && m !== "onboard" && m !== "wallet") {
+      onboardingDestination.current = m;
+      setModal("onboard");
+    } else setModal(m);
   };
   const copy = async (value: string) => {
     try {
@@ -505,6 +547,22 @@ export default function Sophia() {
         (filter === "Recently resolved" && !!a.resolution) ||
         (filter === "Sophia rounds" && a.stage === "SOPHIA_OPEN")),
   );
+  const myArenas =
+    myFilter === "Saved templates"
+      ? data?.templates.map((t) => t.arena) || []
+      : (data?.arenas || []).filter(
+          (a) =>
+            a.members.includes(me?.id || "") &&
+            (myFilter === "All" ||
+              myFilter === "Joined" ||
+              (myFilter === "Created" && a.creatorId === me?.id) ||
+              (myFilter === "Completed" && a.stage === "COMPLETED") ||
+              (myFilter === "Sophia available" && a.stage === "SOPHIA_OPEN") ||
+              (myFilter === "Awaiting resolution" &&
+                !a.resolution &&
+                Date.parse(a.deadline) <= Date.now() &&
+                a.stage !== "VOIDED")),
+        );
   function card(a: Arena) {
     return (
       <article className="arena-card" key={a.id}>
@@ -784,6 +842,7 @@ export default function Sophia() {
             </button>
             <button
               className="button small secondary"
+              disabled={!!a.sample}
               onClick={() => invite(a)}
             >
               <LinkIcon size={14} />
@@ -882,6 +941,21 @@ export default function Sophia() {
                     </a>
                   )}
                 </section>
+                {!a.sample &&
+                  (a.source === "polymarket" || a.marketAddress) && (
+                    <MarketHistory
+                      arena={a}
+                      busy={busy}
+                      canRefresh={joined}
+                      refresh={() =>
+                        perform(
+                          "refresh-reference",
+                          { arenaId: a.id },
+                          "Market reference refreshed",
+                        )
+                      }
+                    />
+                  )}
                 <section className="panel">
                   <div className="section-heading">
                     <h2>The minds behind the conviction</h2>
@@ -970,113 +1044,125 @@ export default function Sophia() {
               </>
             )}
             {tab === "Path" && (
-              <section className="panel path-panel">
-                <div className="section-heading">
-                  <div>
-                    <div className="eyebrow accent">
-                      FROM THESIS TO POSSIBILITY
-                    </div>
-                    <h2>There’s more than one path.</h2>
-                    <p className="muted">
-                      Challenge the links, not just the final outcome.
-                    </p>
-                  </div>
-                  <GitBranch size={26} />
-                </div>
-                <div className="path-root">
-                  <span className="eyebrow">STARTING THESIS</span>
-                  <h3>{a.title}</h3>
-                </div>
-                <div className="path-tree">
-                  {a.path.map((n, i) => (
-                    <div
-                      key={n.id}
-                      className={`path-node ${n.kind}`}
-                      style={{ marginLeft: n.parentId ? 28 : 0 }}
-                    >
-                      <span className="path-junction" />
-                      <div className="eyebrow">
-                        {n.kind === "alternative"
-                          ? "Alternative scenario"
-                          : n.kind === "consequence"
-                            ? "Then what?"
-                            : "Catalyst"}{" "}
-                        <span>{n.confidence}% confidence</span>
-                      </div>
-                      <h3>{n.title}</h3>
-                      <div className="node-footer">
-                        <span>{memberName(n.userId)}</span>
-                        <button
-                          onClick={() =>
-                            perform("path-vote", { arenaId: a.id, id: n.id })
-                          }
-                        >
-                          <ThumbsUp size={13} />
-                          {n.votes.length}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <form
-                  className="inline-form"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const f = e.currentTarget;
-                    const v = new FormData(f);
-                    if (
-                      await perform(
-                        "path",
-                        {
-                          arenaId: a.id,
-                          title: v.get("title"),
-                          kind: v.get("kind"),
-                          confidence: Number(v.get("confidence")),
-                          parentId: v.get("parentId") || undefined,
-                        },
-                        "Scenario added",
-                      )
-                    )
-                      f.reset();
+              <>
+                <ConsequenceChain
+                  arena={a}
+                  arenas={data!.arenas}
+                  canCreate={joined && !a.sample}
+                  create={() => {
+                    setConsequenceParent(a);
+                    setModal("create");
                   }}
-                >
-                  <h3>Add a possible future</h3>
-                  <input
-                    name="title"
-                    placeholder="What needs to happen next?"
-                    minLength={5}
-                    maxLength={180}
-                    required
-                  />
-                  <div className="form-grid">
-                    <select name="kind">
-                      <option value="catalyst">Catalyst</option>
-                      <option value="alternative">Alternative</option>
-                      <option value="consequence">Consequence</option>
-                    </select>
-                    <select name="parentId">
-                      <option value="">Starting thesis</option>
-                      {a.path.map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {n.title}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      aria-label="Confidence"
-                      name="confidence"
-                      type="number"
-                      min="1"
-                      max="99"
-                      defaultValue="65"
-                    />
+                  open={(id) => go(`/arena/${id}`)}
+                />
+                <section className="panel path-panel">
+                  <div className="section-heading">
+                    <div>
+                      <div className="eyebrow accent">
+                        FROM THESIS TO POSSIBILITY
+                      </div>
+                      <h2>There’s more than one path.</h2>
+                      <p className="muted">
+                        Challenge the links, not just the final outcome.
+                      </p>
+                    </div>
+                    <GitBranch size={26} />
                   </div>
-                  <button className="button secondary" disabled={busy}>
-                    <Plus size={15} />
-                    Add branch
-                  </button>
-                </form>
-              </section>
+                  <div className="path-root">
+                    <span className="eyebrow">STARTING THESIS</span>
+                    <h3>{a.title}</h3>
+                  </div>
+                  <div className="path-tree">
+                    {a.path.map((n, i) => (
+                      <div
+                        key={n.id}
+                        className={`path-node ${n.kind}`}
+                        style={{ marginLeft: n.parentId ? 28 : 0 }}
+                      >
+                        <span className="path-junction" />
+                        <div className="eyebrow">
+                          {n.kind === "alternative"
+                            ? "Alternative scenario"
+                            : n.kind === "consequence"
+                              ? "Then what?"
+                              : "Catalyst"}{" "}
+                          <span>{n.confidence}% confidence</span>
+                        </div>
+                        <h3>{n.title}</h3>
+                        <div className="node-footer">
+                          <span>{memberName(n.userId)}</span>
+                          <button
+                            onClick={() =>
+                              perform("path-vote", { arenaId: a.id, id: n.id })
+                            }
+                          >
+                            <ThumbsUp size={13} />
+                            {n.votes.length}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <form
+                    className="inline-form"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = e.currentTarget;
+                      const v = new FormData(f);
+                      if (
+                        await perform(
+                          "path",
+                          {
+                            arenaId: a.id,
+                            title: v.get("title"),
+                            kind: v.get("kind"),
+                            confidence: Number(v.get("confidence")),
+                            parentId: v.get("parentId") || undefined,
+                          },
+                          "Scenario added",
+                        )
+                      )
+                        f.reset();
+                    }}
+                  >
+                    <h3>Add a possible future</h3>
+                    <input
+                      name="title"
+                      placeholder="What needs to happen next?"
+                      minLength={5}
+                      maxLength={180}
+                      required
+                    />
+                    <div className="form-grid">
+                      <select name="kind">
+                        <option value="catalyst">Catalyst</option>
+                        <option value="alternative">Alternative</option>
+                        <option value="consequence">Consequence</option>
+                      </select>
+                      <select name="parentId">
+                        <option value="">Starting thesis</option>
+                        {a.path.map((n) => (
+                          <option key={n.id} value={n.id}>
+                            {n.title}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        aria-label="Confidence"
+                        name="confidence"
+                        type="number"
+                        min="1"
+                        max="99"
+                        defaultValue="65"
+                      />
+                    </div>
+                    <button className="button secondary" disabled={busy}>
+                      <Plus size={15} />
+                      Add branch
+                    </button>
+                  </form>
+                </section>
+              </>
             )}
             {tab === "Evidence" && (
               <>
@@ -1138,6 +1224,14 @@ export default function Sophia() {
                         </button>
                       </div>
                     </div>
+                    <EvidenceDiscussion
+                      evidence={e}
+                      arenaId={a.id}
+                      profiles={data!.profiles}
+                      canPost={joined && !a.sample}
+                      busy={busy}
+                      act={perform}
+                    />
                   </section>
                 ))}
                 <form
@@ -1396,9 +1490,11 @@ export default function Sophia() {
                       <div>
                         <small>Crowd Brier score</small>
                         <strong>
-                          {a.crowd !== undefined
+                          {(a.sample ? a.crowd : a.crowdClosing?.yes) !==
+                          undefined
                             ? brier(
-                                a.crowd / 100,
+                                (a.sample ? a.crowd! : a.crowdClosing!.yes) /
+                                  100,
                                 a.resolution.side === "YES",
                               ).toFixed(4)
                             : "—"}
@@ -1406,7 +1502,9 @@ export default function Sophia() {
                         <span>
                           {a.sample
                             ? "Illustrative reference snapshot"
-                            : "Imported snapshot, not closing price"}
+                            : a.crowdClosing
+                              ? "Frozen pre-resolution observation"
+                              : "No eligible pre-resolution observation"}
                         </span>
                       </div>
                       <div>
@@ -1497,7 +1595,10 @@ export default function Sophia() {
                 <div className="eyebrow accent">CLEAR BEFORE YOU COMMIT</div>
                 <h2>The rules of this arena.</h2>
                 {me?.id === a.creatorId && !a.sample && (
-                  <ArenaAnnouncements arena={a} act={perform} />
+                  <>
+                    <ArenaInvitation arena={a} busy={busy} act={perform} />
+                    <ArenaAnnouncements arena={a} act={perform} />
+                  </>
                 )}
                 {[
                   ["YES condition", a.yesCondition],
@@ -1705,7 +1806,16 @@ export default function Sophia() {
             )}
           </div>
           <aside className="detail-aside">
-            {!joined ? (
+            {a.sample ? (
+              <section className="panel join-panel">
+                <div className="eyebrow accent">LEARNING EXAMPLE</div>
+                <h2>See how conviction unfolds.</h2>
+                <p>
+                  This is a read-only example. Remix the question below to
+                  invite your own circle and start a fresh record.
+                </p>
+              </section>
+            ) : !joined ? (
               <section className="panel join-panel">
                 <div className="eyebrow accent">YOUR CIRCLE IS WAITING</div>
                 <h2>Have a different take?</h2>
@@ -1995,6 +2105,16 @@ export default function Sophia() {
           </button>
         </nav>
         <div className="sidebar-bottom">
+          <button
+            className="sidebar-examples"
+            onClick={() => {
+              switchExamples(!examples);
+              go("/");
+            }}
+          >
+            <FileText size={15} />
+            {examples ? "Return to workspace" : "Explore examples"}
+          </button>
           <div className="sidebar-note">
             <span className="tiny-orbit">✳</span>
             <strong>
@@ -2057,6 +2177,14 @@ export default function Sophia() {
             </span>
           </div>
           <div className="topbar-right">
+            <span className={`sync-status sync-${connection}`} role="status">
+              <i />
+              {connection === "live"
+                ? "Connected"
+                : connection === "connecting"
+                  ? "Connecting"
+                  : "Reconnecting"}
+            </span>
             <span className="network">
               <span />
               Solana devnet
@@ -2067,7 +2195,6 @@ export default function Sophia() {
               onClick={() => go("/activity")}
             >
               <Bell size={18} />
-              <i />
             </button>
             <button
               className="wallet-button"
@@ -2081,6 +2208,37 @@ export default function Sophia() {
           </div>
         </header>
         <div className="content">
+          {examples && (
+            <div className="example-mode" role="status">
+              <Info size={17} />
+              <div>
+                <strong>You’re exploring examples</strong>
+                <span>
+                  Illustrative rooms and profiles are included for learning.
+                  Your real workspace stays separate.
+                </span>
+              </div>
+              <button
+                className="button secondary"
+                onClick={() => switchExamples(false)}
+              >
+                Return to workspace
+              </button>
+            </div>
+          )}
+          {loadError && (
+            <div className="error-banner" role="alert">
+              <Info size={16} />
+              <span>
+                {data
+                  ? loadError
+                  : "We couldn’t load your workspace. Please try again."}
+              </span>
+              <button className="text-link" onClick={load}>
+                Retry
+              </button>
+            </div>
+          )}
           {error && (
             <div className="error-banner" role="alert">
               <Info size={16} />
@@ -2093,9 +2251,12 @@ export default function Sophia() {
           {!data ? (
             <div className="loading">
               <Mark size={50} />
-              <h2>Gathering the collective.</h2>
-              <LoaderCircle className="spin" size={22} />
-              {error && button("Try again", load)}
+              <h2>
+                {loadError
+                  ? "Let’s get you reconnected."
+                  : "Opening your workspace."}
+              </h2>
+              {!loadError && <LoaderCircle className="spin" size={22} />}
             </div>
           ) : (
             <>
@@ -2125,6 +2286,15 @@ export default function Sophia() {
                       </button>
                     </div>
                   </div>
+                  {!examples && (
+                    <WorkspaceStart
+                      state={data}
+                      user={me || null}
+                      create={() => open("create")}
+                      explore={() => switchExamples(true)}
+                      open={(id) => go(`/arena/${id}`)}
+                    />
+                  )}
                   <DiscoverFeature
                     arena={
                       data.arenas.find(
@@ -2172,7 +2342,7 @@ export default function Sophia() {
                             onClick={() => setFilter("All arenas")}
                           >
                             <Flame size={14} />
-                            Trending
+                            All
                           </button>
                           <button
                             className={
@@ -2214,8 +2384,33 @@ export default function Sophia() {
                           .map(card)}
                       </div>
                       {!filtered.length && (
-                        <Empty title="A different future is out there.">
-                          Try another category or create your own arena.
+                        <Empty
+                          title={
+                            search ||
+                            category !== "All arenas" ||
+                            filter !== "All arenas"
+                              ? "No arenas match these filters."
+                              : "The next question could be yours."
+                          }
+                          action={
+                            <div className="empty-actions">
+                              {button("Create a question", () =>
+                                open("create"),
+                              )}
+                              <button
+                                className="button secondary"
+                                onClick={() => switchExamples(true)}
+                              >
+                                Explore examples
+                              </button>
+                            </div>
+                          }
+                        >
+                          {search ||
+                          category !== "All arenas" ||
+                          filter !== "All arenas"
+                            ? "Try another category or clear your search."
+                            : "Public arenas will appear here as the community creates them. Your invitation-only rooms live in My arenas."}
                         </Empty>
                       )}
                     </section>
@@ -2376,36 +2571,20 @@ export default function Sophia() {
                       together.
                     </Empty>
                   ) : (
-                    <div className="arena-grid wide">
-                      {(myFilter === "Saved templates"
-                        ? data.templates.map((t) => t.arena)
-                        : data.arenas.filter(
-                            (a) =>
-                              a.members.includes(me.id) &&
-                              (myFilter === "All" ||
-                                myFilter === "Joined" ||
-                                (myFilter === "Created" &&
-                                  a.creatorId === me.id) ||
-                                (myFilter === "Completed" &&
-                                  a.stage === "COMPLETED") ||
-                                (myFilter === "Sophia available" &&
-                                  a.stage === "SOPHIA_OPEN") ||
-                                (myFilter === "Awaiting resolution" &&
-                                  a.stage === "LIVE")),
-                          )
-                      ).map(card)}
-                    </div>
+                    <div className="arena-grid wide">{myArenas.map(card)}</div>
                   )}
-                  {me &&
-                    !data.arenas.some((a) => a.members.includes(me.id)) &&
-                    myFilter !== "Saved templates" && (
-                      <Empty
-                        title="A fresh record. A world of possibilities."
-                        action={button("Discover arenas", () => go("/"))}
-                      >
-                        Join a room or create a circle of your own.
-                      </Empty>
-                    )}
+                  {me && !myArenas.length && (
+                    <Empty
+                      title={
+                        myFilter === "Saved templates"
+                          ? "Keep a question for later."
+                          : "No arenas in this view yet."
+                      }
+                      action={button("Discover arenas", () => go("/"))}
+                    >
+                      Join a room or create a circle of your own.
+                    </Empty>
+                  )}
                 </>
               )}
               {path === "/paths" && (
@@ -2445,6 +2624,15 @@ export default function Sophia() {
                         </button>
                       ))}
                   </div>
+                  {!data.arenas.some((a) => a.path.length) && (
+                    <Empty
+                      title="A thesis starts with a question."
+                      action={button("Create a question", () => open("create"))}
+                    >
+                      Create or join an arena, then map the catalysts and
+                      alternative outcomes in its Path tab.
+                    </Empty>
+                  )}
                 </>
               )}
               {path === "/sophia" && (
@@ -2468,6 +2656,15 @@ export default function Sophia() {
                   <div className="arena-grid wide">
                     {data.arenas.filter((a) => a.sophia).map(card)}
                   </div>
+                  {!data.arenas.some((a) => a.sophia) && (
+                    <Empty
+                      title="The next chapter follows the result."
+                      action={button("Find an arena", () => go("/"))}
+                    >
+                      After an event resolves, its creator can open a separate
+                      asset-price forecast with a verified reference.
+                    </Empty>
+                  )}
                 </>
               )}
               {path === "/leaderboard" && (
@@ -2495,8 +2692,10 @@ export default function Sophia() {
                   </div>
                   <div className="notice">
                     <Info size={15} />
-                    Sample forecasters demonstrate scoring. Your ranking appears
-                    after your first resolved prediction.
+                    {examples
+                      ? "Example forecasters are included for learning."
+                      : "Rankings use resolved forecasts from real participants."}{" "}
+                    Your ranking appears after your first resolved prediction.
                   </div>
                   <div className="panel table-wrap">
                     <table className="leaderboard-table">
@@ -2589,6 +2788,19 @@ export default function Sophia() {
                     require at least 20 resolved forecasts. Statistical
                     calibration requires more evidence than a win/loss ratio.
                   </p>
+                  {!data.predictions.some(
+                    (p) =>
+                      p.revealed &&
+                      data.arenas.find((a) => a.id === p.arenaId)?.resolution,
+                  ) && (
+                    <Empty
+                      title="A record is earned, one result at a time."
+                      action={button("Make your first call", () => go("/"))}
+                    >
+                      Once an arena resolves, eligible original forecasts appear
+                      here with their scores and sample sizes.
+                    </Empty>
+                  )}
                 </>
               )}
               {path === "/activity" && (
@@ -2632,6 +2844,15 @@ export default function Sophia() {
                       </button>
                     ))}
                   </div>
+                  {!data.activity.length && (
+                    <Empty
+                      title="Your collective’s story starts here."
+                      action={button("Start an arena", () => open("create"))}
+                    >
+                      New rooms, sealed forecasts, evidence, and results will
+                      appear as your circle participates.
+                    </Empty>
+                  )}
                 </>
               )}
               {path === "/leagues" && (
@@ -2665,7 +2886,13 @@ export default function Sophia() {
                           )}
                           <button
                             className="button secondary full"
-                            disabled={g.members.includes(me?.id || "") || busy}
+                            disabled={
+                              g.members.includes(me?.id || "") ||
+                              busy ||
+                              !!data.profiles.find(
+                                (p) => p.id === (g.ownerId || g.members[0]),
+                              )?.sample
+                            }
                             onClick={() =>
                               perform(
                                 "group-join",
@@ -2674,7 +2901,11 @@ export default function Sophia() {
                               )
                             }
                           >
-                            {g.members.includes(me?.id || "") ? (
+                            {data.profiles.find(
+                              (p) => p.id === (g.ownerId || g.members[0]),
+                            )?.sample ? (
+                              "Example collective"
+                            ) : g.members.includes(me?.id || "") ? (
                               <>
                                 <Check size={15} />
                                 Your collective
@@ -2687,6 +2918,15 @@ export default function Sophia() {
                       </section>
                     ))}
                   </div>
+                  {!data.groups.length && (
+                    <Empty
+                      title="Bring the people whose thinking you trust."
+                      action={button("Start a collective", () => open("group"))}
+                    >
+                      Create a group to build a shared forecasting record,
+                      connect your chat, and challenge another circle.
+                    </Empty>
+                  )}
                   <CommunityIntelligence state={data} />
                   <section className="panel integrations-banner">
                     <MessageSquare size={30} />
@@ -3249,7 +3489,8 @@ export default function Sophia() {
                     try {
                       await request("/api/session", { name: f.get("name") });
                       await load();
-                      setModal(null);
+                      setModal(onboardingDestination.current);
+                      onboardingDestination.current = null;
                       setToast("Welcome to Sophia. Make your first call.");
                     } catch (e) {
                       setError((e as Error).message);
@@ -3280,7 +3521,9 @@ export default function Sophia() {
               </>
             )}
             {modal === "create" && (
-              <CreateForm
+              <CreateArena
+                userId={me!.id}
+                parent={consequenceParent}
                 busy={busy}
                 onSubmit={async (v) => {
                   const result = await perform(
@@ -3291,7 +3534,9 @@ export default function Sophia() {
                   if (result) {
                     setModal(null);
                     go(`/arena/${result.id}`);
+                    return true;
                   }
+                  return false;
                 }}
               />
             )}
@@ -3598,246 +3843,6 @@ export default function Sophia() {
         </div>
       )}
     </div>
-  );
-}
-function CreateForm({
-  busy,
-  onSubmit,
-}: {
-  busy: boolean;
-  onSubmit: (v: Record<string, unknown>) => void;
-}) {
-  const [kind, setKind] = useState("Crypto"),
-    [question, setQuestion] = useState(
-      "Will BTC/USD close above $150,000 at the stated deadline?",
-    );
-  const future = (hours: number) => {
-    const d = new Date(Date.now() + hours * 3600000);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16);
-  };
-  return (
-    <>
-      <div className="eyebrow accent">GIVE YOUR CONVICTION A HOME</div>
-      <h2>
-        A question worth
-        <br />
-        bringing people together.
-      </h2>
-      <p>
-        Start from a curated format, or create a private points competition.
-      </p>
-      <form
-        className="create-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          onSubmit({
-            title: f.get("title"),
-            description: f.get("description"),
-            category: f.get("category"),
-            group: f.get("group"),
-            visibility: f.get("visibility"),
-            source: f.get("visibility") === "private" ? "private" : "original",
-            deadline: new Date(String(f.get("deadline"))).toISOString(),
-            commitDeadline: new Date(
-              String(f.get("commitDeadline")),
-            ).toISOString(),
-            minimum: Number(f.get("minimum")),
-            asset: f.get("asset"),
-            window: Number(f.get("window")),
-            yesCondition: f.get("yesCondition"),
-            noCondition: f.get("noCondition"),
-            resolutionSource: f.get("resolutionSource"),
-          });
-        }}
-      >
-        <div className="template-choices">
-          {["Crypto", "Sports", "Private"].map((k) => (
-            <button
-              type="button"
-              key={k}
-              className={kind === k ? "active" : ""}
-              onClick={() => {
-                setKind(k);
-                setQuestion(
-                  k === "Crypto"
-                    ? "Will BTC/USD close above $150,000 at the stated deadline?"
-                    : k === "Sports"
-                      ? "Will our team win the final on the stated date?"
-                      : "Will Alex win our Friday tournament final?",
-                );
-              }}
-            >
-              {k === "Crypto" ? (
-                <TrendingUp size={18} />
-              ) : k === "Sports" ? (
-                <Trophy size={18} />
-              ) : (
-                <Lock size={18} />
-              )}
-              <strong>{k === "Private" ? "Friends & custom" : k}</strong>
-            </button>
-          ))}
-        </div>
-        <label className="field">
-          The question
-          <input
-            name="title"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            minLength={12}
-            maxLength={160}
-            required
-          />
-        </label>
-        <label className="field">
-          Context
-          <textarea
-            name="description"
-            placeholder="Why this event matters, and what your circle should know…"
-            minLength={10}
-            maxLength={3000}
-            required
-          />
-        </label>
-        <div className="form-grid">
-          <label className="field">
-            Your circle
-            <input
-              name="group"
-              placeholder="The Independent Minds"
-              minLength={2}
-              maxLength={60}
-              required
-            />
-          </label>
-          <label className="field">
-            Category
-            <select name="category" defaultValue="Crypto">
-              {categories
-                .slice(1)
-                .concat(["Other"])
-                .map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-            </select>
-          </label>
-        </div>
-        <div className="form-grid">
-          <label className="field">
-            YES means
-            <textarea
-              name="yesCondition"
-              placeholder="The precise, objectively verifiable YES condition…"
-              minLength={10}
-              required
-            />
-          </label>
-          <label className="field">
-            NO means
-            <textarea
-              name="noCondition"
-              placeholder="The precise condition under which this resolves NO…"
-              minLength={10}
-              required
-            />
-          </label>
-        </div>
-        <label className="field">
-          Resolution source
-          <input
-            name="resolutionSource"
-            placeholder="Official source and how the result will be checked"
-            minLength={5}
-            maxLength={2000}
-            required
-          />
-        </label>
-        <div className="form-grid">
-          <label className="field">
-            Commitment closes
-            <input
-              name="commitDeadline"
-              type="datetime-local"
-              defaultValue={future(2)}
-              required
-            />
-          </label>
-          <label className="field">
-            Event resolves
-            <input
-              name="deadline"
-              type="datetime-local"
-              defaultValue={future(24)}
-              required
-            />
-          </label>
-        </div>
-        <div className="form-grid three">
-          <label className="field">
-            Minimum forecasters
-            <input
-              name="minimum"
-              type="number"
-              min="2"
-              max="100"
-              defaultValue="2"
-              required
-            />
-          </label>
-          <label className="field">
-            Related asset
-            <select name="asset">
-              <option>BTC</option>
-              <option>ETH</option>
-              <option>SOL</option>
-            </select>
-          </label>
-          <label className="field">
-            Sophia window
-            <select name="window">
-              <option value="900">15 minutes</option>
-              <option value="1800">30 minutes</option>
-              <option value="3600">1 hour</option>
-            </select>
-          </label>
-        </div>
-        <div className="form-grid">
-          <label className="field">
-            Room visibility
-            <select name="visibility" defaultValue="private">
-              <option value="private">Private · invite only</option>
-              <option value="public">Public · curated resolution</option>
-            </select>
-          </label>
-          <label className="field">
-            Participation
-            <select>
-              <option>Points · no cash value</option>
-              <option disabled>USDC · requires configured eligibility</option>
-            </select>
-          </label>
-        </div>
-        <div className="create-preview">
-          <span className="eyebrow">YOUR ARENA PREVIEW</span>
-          <h3>{question}</h3>
-          <Badge tone="orange">
-            <Lock size={11} />
-            Sealed conviction
-          </Badge>
-          <Badge>Points competition</Badge>
-        </div>
-        <button className="button full" disabled={busy}>
-          {busy ? "Creating your arena…" : "Create arena & invite your circle"}
-        </button>
-        <p className="fine-print">
-          Original convictions remain immutable. Private room creators propose
-          outcomes with evidence; public rooms require an authorised resolver.
-        </p>
-      </form>
-    </>
   );
 }
 function ProtocolTools({

@@ -35,6 +35,14 @@ export type Prediction = {
   proofSignature?: string;
 };
 export type Evidence = {
+  discussion?: {
+    id: string;
+    userId: string;
+    kind: "question" | "counter" | "assumption" | "outdated";
+    body: string;
+    url: string;
+    created: string;
+  }[];
   id: string;
   userId: string;
   side: Side;
@@ -75,6 +83,11 @@ export type SophiaRound = {
   status: "OPEN" | "PENDING" | "SETTLED" | "VOID";
 };
 export type Arena = {
+  invitation?: { expires: string; maxUses: number; uses: number };
+  parentArenaId?: string;
+  marketObservations?: MarketObservation[];
+  crowdOpening?: MarketObservation;
+  crowdClosing?: MarketObservation;
   announcementGroupId?: string;
   announcementConnectionIds?: string[];
   id: string;
@@ -146,6 +159,13 @@ export type Arena = {
     url: string;
     created: string;
   }[];
+};
+export type MarketObservation = {
+  at: string;
+  yes: number;
+  source: "polymarket" | "predict";
+  sourceId: string;
+  volume?: string;
 };
 export type Activity = {
   id: string;

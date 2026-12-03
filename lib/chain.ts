@@ -7,6 +7,7 @@ import {
   marketRead,
 } from "./integrations";
 import { readState, mutate } from "./store";
+import { recordMarketObservation } from "./market-observations";
 export const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 export async function verifyTransaction(
   signature: string,
@@ -132,8 +133,11 @@ export async function syncChain(
     a.vaultAddress = vaultAddress;
     if (market) {
       a.marketAddress = market.address;
-      a.crowd = market.price * 100;
-      a.crowdAt = new Date().toISOString();
+      recordMarketObservation(a, {
+        crowd: market.price * 100,
+        crowdAt: new Date().toISOString(),
+        referenceClosed: market.resolved || market.expired,
+      });
       if (!a.chainSnapshot) {
         const yes = BigInt(vault.yesTotal.toString()),
           no = BigInt(vault.noTotal.toString());

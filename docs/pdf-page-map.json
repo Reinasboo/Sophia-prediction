@@ -1,0 +1,1183 @@
+{
+  "source": "Sophia.pdf",
+  "sha256": "e0fb53574e4b5f9c35b8a1d5bce98649ca12bf0b3af974b37c593a0fd3238c7e",
+  "pageCount": 103,
+  "meaning": "Source traceability map. Fully accepted remains false pending remaining implementation and live acceptance in the register.",
+  "pages": [
+    {
+      "page": 1,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "Sophia",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 2,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "Members commit to YES or NO positions. Their collective commitments establish an initial",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 3,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "What happens next?",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 4,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "●​ Repeatable: every resolved event creates opportunities for another competition.",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 5,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "Layer One: Group Conviction",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 6,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "●​ Later market price: 68% YES.",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 7,
+      "area": "Product thesis and three-layer competition",
+      "sourceHeading": "This separation is fundamental to the architecture.",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 8,
+      "area": "Onboarding, discovery, navigation and profile",
+      "sourceHeading": "1.​ Open Sophia.",
+      "implementationReferences": [
+        "components/sophia.tsx",
+        "components/workspace-start.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 9,
+      "area": "Onboarding, discovery, navigation and profile",
+      "sourceHeading": "●​ Live Arenas",
+      "implementationReferences": [
+        "components/sophia.tsx",
+        "components/workspace-start.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 10,
+      "area": "Onboarding, discovery, navigation and profile",
+      "sourceHeading": "●​ Friend joined an arena.",
+      "implementationReferences": [
+        "components/sophia.tsx",
+        "components/workspace-start.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 11,
+      "area": "Arena, commitment, market, resolution and results",
+      "sourceHeading": "●​ Resolution source.",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/chain.ts",
+        "components/chain-arena.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 12,
+      "area": "Arena, commitment, market, resolution and results",
+      "sourceHeading": "●​ NO commitment share.",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/chain.ts",
+        "components/chain-arena.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 13,
+      "area": "Arena, commitment, market, resolution and results",
+      "sourceHeading": "A displayed probability must be labelled as a market-implied price, not a guaranteed probability",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/chain.ts",
+        "components/chain-arena.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 14,
+      "area": "Arena, commitment, market, resolution and results",
+      "sourceHeading": "●​ Ending price: first valid eligible price update at or after the window ends, subject to the",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/chain.ts",
+        "components/chain-arena.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 15,
+      "area": "Arena, commitment, market, resolution and results",
+      "sourceHeading": "●​ Reference asset price.",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/chain.ts",
+        "components/chain-arena.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 16,
+      "area": "Scoring, crowd benchmarks and reputation",
+      "sourceHeading": "For probability forecasts, use the Brier score.",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 17,
+      "area": "Scoring, crowd benchmarks and reputation",
+      "sourceHeading": "Do not present a thinly traded market as an equally reliable forecast to a deep market.",
+      "implementationReferences": [
+        "lib/domain.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 18,
+      "area": "Positioning, hackathon and submission evidence",
+      "sourceHeading": "18. Competitive Positioning",
+      "implementationReferences": [
+        "docs/demo-script.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 19,
+      "area": "Positioning, hackathon and submission evidence",
+      "sourceHeading": "●​ A $50,000 main prize pool.",
+      "implementationReferences": [
+        "docs/demo-script.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 20,
+      "area": "Positioning, hackathon and submission evidence",
+      "sourceHeading": "Public YES/NO trading should use the actual pm-AMM.",
+      "implementationReferences": [
+        "docs/demo-script.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 21,
+      "area": "Positioning, hackathon and submission evidence",
+      "sourceHeading": "It is one complete arena lifecycle.",
+      "implementationReferences": [
+        "docs/demo-script.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 22,
+      "area": "Architecture and application data flow",
+      "sourceHeading": "10.​The application must remain useful when external services are temporarily unavailable.",
+      "implementationReferences": [
+        "docs/architecture.md",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 23,
+      "area": "Architecture and application data flow",
+      "sourceHeading": "●​ Jupiter Perpetuals.",
+      "implementationReferences": [
+        "docs/architecture.md",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 24,
+      "area": "Architecture and application data flow",
+      "sourceHeading": "●​ Leaderboards.",
+      "implementationReferences": [
+        "docs/architecture.md",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 25,
+      "area": "Architecture and application data flow",
+      "sourceHeading": "●​ Calculate group scores.",
+      "implementationReferences": [
+        "docs/architecture.md",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 26,
+      "area": "PREDICT integration and accounting",
+      "sourceHeading": "https://github.com/sparkfun-labs/pm-amm",
+      "implementationReferences": [
+        "lib/chain.ts",
+        "lib/wallet.ts",
+        "docs/integrations.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 27,
+      "area": "PREDICT integration and accounting",
+      "sourceHeading": "Do not assume the current documentation and older repository examples describe identical",
+      "implementationReferences": [
+        "lib/chain.ts",
+        "lib/wallet.ts",
+        "docs/integrations.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 28,
+      "area": "Pyth timestamped observation and settlement",
+      "sourceHeading": "The application database should store references and derived presentation data, not an",
+      "implementationReferences": [
+        "lib/integrations.ts",
+        "lib/domain.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 29,
+      "area": "Pyth timestamped observation and settlement",
+      "sourceHeading": "For example:",
+      "implementationReferences": [
+        "lib/integrations.ts",
+        "lib/domain.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 30,
+      "area": "Optional Jupiter Perps adapter",
+      "sourceHeading": "PART XI — JUPITER PERPS",
+      "implementationReferences": [
+        "docs/integrations.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 31,
+      "area": "Optional Jupiter Perps adapter",
+      "sourceHeading": "●​ Retrieve market information.",
+      "implementationReferences": [
+        "docs/integrations.md",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 32,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "All tables should have:",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 33,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "●​ visibility",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 34,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "●​ arena_id",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 35,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "●​ reference_timestamp",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 36,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "●​ payload",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 37,
+      "area": "Database schema, indexing and transaction integrity",
+      "sourceHeading": "Use appropriate unique constraints to prevent duplicate memberships, repeated predictions and",
+      "implementationReferences": [
+        "supabase/migrations",
+        "lib/database.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 38,
+      "area": "APIs and lifecycle transitions",
+      "sourceHeading": "●​ POST /api/arenas/:id/invitations",
+      "implementationReferences": [
+        "app/api",
+        "lib/services.ts",
+        "docs/state-machines.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 39,
+      "area": "APIs and lifecycle transitions",
+      "sourceHeading": "PART XIV — APPLICATION STATE",
+      "implementationReferences": [
+        "app/api",
+        "lib/services.ts",
+        "docs/state-machines.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 40,
+      "area": "APIs and lifecycle transitions",
+      "sourceHeading": "Sophia_OPEN → Sophia_CLOSED",
+      "implementationReferences": [
+        "app/api",
+        "lib/services.ts",
+        "docs/state-machines.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 41,
+      "area": "Visual design and key screens",
+      "sourceHeading": "Sophia should feel like a premium consumer competition platform, not a generic DeFi",
+      "implementationReferences": [
+        "app/globals.css",
+        "components/sophia.tsx",
+        "public/brand"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 42,
+      "area": "Visual design and key screens",
+      "sourceHeading": "●​ Live arenas.",
+      "implementationReferences": [
+        "app/globals.css",
+        "components/sophia.tsx",
+        "public/brand"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 43,
+      "area": "Visual design and key screens",
+      "sourceHeading": "●​ Selected outcome.",
+      "implementationReferences": [
+        "app/globals.css",
+        "components/sophia.tsx",
+        "public/brand"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 44,
+      "area": "Security, trust, resolution and eligibility",
+      "sourceHeading": "PART XVI — SECURITY, TRUST AND RISK",
+      "implementationReferences": [
+        "docs/security.md",
+        "lib/auth.ts",
+        "lib/chain.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 45,
+      "area": "Security, trust, resolution and eligibility",
+      "sourceHeading": "Price observations must include:",
+      "implementationReferences": [
+        "docs/security.md",
+        "lib/auth.ts",
+        "lib/chain.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 46,
+      "area": "Delivery roadmap and verification",
+      "sourceHeading": "PART XVII — IMPLEMENTATION",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 47,
+      "area": "Delivery roadmap and verification",
+      "sourceHeading": "48. Six-Day Build Plan",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 48,
+      "area": "Delivery roadmap and verification",
+      "sourceHeading": "A working group arena with persistent metadata and commitment tracking.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 49,
+      "area": "Delivery roadmap and verification",
+      "sourceHeading": "3.​ Implement crowd performance.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 50,
+      "area": "Delivery roadmap and verification",
+      "sourceHeading": "●​ Repository verification.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 51,
+      "area": "Code structure and required tests",
+      "sourceHeading": "│   ├── navigation/",
+      "implementationReferences": [
+        "lib",
+        "components",
+        "app/api",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 52,
+      "area": "Code structure and required tests",
+      "sourceHeading": "│   ├── unit/",
+      "implementationReferences": [
+        "lib",
+        "components",
+        "app/api",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 53,
+      "area": "Financial tests and signed end-to-end acceptance",
+      "sourceHeading": "Commitments",
+      "implementationReferences": [
+        "tests",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 54,
+      "area": "Financial tests and signed end-to-end acceptance",
+      "sourceHeading": "51. End-to-End Acceptance Test",
+      "implementationReferences": [
+        "tests",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 55,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ Inspect before changing.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 56,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "1.​ Use actual PREDICT SDK methods and account structures.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 57,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ Account requirements.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 58,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ Commitment configuration.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 59,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ Resolution evidence.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 60,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ Profile history.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 61,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "Prioritise clarity, usability and visual distinction.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 62,
+      "area": "Engineering requirements, phases and deliverables",
+      "sourceHeading": "●​ README.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "docs/requirements.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 63,
+      "area": "Execution prompts and final audit",
+      "sourceHeading": "Do not begin trading functionality until the database and state transitions are tested.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 64,
+      "area": "Execution prompts and final audit",
+      "sourceHeading": "Implement leaderboards, profiles, activity and shareable result cards.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 65,
+      "area": "Execution prompts and final audit",
+      "sourceHeading": "Identify any mocked, simulated or incomplete functionality.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "tests"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 66,
+      "area": "Demo evidence",
+      "sourceHeading": "Show the PREDICT market.",
+      "implementationReferences": [
+        "docs/demo-script.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 67,
+      "area": "Metrics, business model and expansion",
+      "sourceHeading": "PART XXIII — PRODUCT METRICS AND",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 68,
+      "area": "Metrics, business model and expansion",
+      "sourceHeading": "●​ Group forecasting score.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 69,
+      "area": "Metrics, business model and expansion",
+      "sourceHeading": "Groups compete over a series of events.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 70,
+      "area": "Fixed product decisions and imported-market extension",
+      "sourceHeading": "8.​ Group, crowd and individual performance are separate.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 71,
+      "area": "Fixed product decisions and imported-market extension",
+      "sourceHeading": "Sophia can take a group from an initial opinion, through a real on-chain market, into an",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 72,
+      "area": "Fixed product decisions and imported-market extension",
+      "sourceHeading": "END OF MASTER SPECIFICATION",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md",
+        "lib/services.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 73,
+      "area": "Imported conviction, originals and Path",
+      "sourceHeading": "Each friend privately submits YES or NO, confidence, and reasoning before seeing everyone",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/store.ts",
+        "components/sophia.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 74,
+      "area": "Imported conviction, originals and Path",
+      "sourceHeading": "2 NO",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/store.ts",
+        "components/sophia.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 75,
+      "area": "Imported conviction, originals and Path",
+      "sourceHeading": "The group conviction record",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/store.ts",
+        "components/sophia.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 76,
+      "area": "Consequence forecasts and external-source boundaries",
+      "sourceHeading": "Target outcome",
+      "implementationReferences": [
+        "components/consequence-chain.tsx",
+        "lib/services.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 77,
+      "area": "Consequence forecasts and external-source boundaries",
+      "sourceHeading": "There is an important competitive constraint: Polymarket launched Squads in September 2026,",
+      "implementationReferences": [
+        "components/consequence-chain.tsx",
+        "lib/services.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 78,
+      "area": "Consequence forecasts and external-source boundaries",
+      "sourceHeading": "Existing market · external source of truth",
+      "implementationReferences": [
+        "components/consequence-chain.tsx",
+        "lib/services.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 79,
+      "area": "Consequence forecasts and external-source boundaries",
+      "sourceHeading": "●​ Import an existing market​",
+      "implementationReferences": [
+        "components/consequence-chain.tsx",
+        "lib/services.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 80,
+      "area": "Consequence forecasts and external-source boundaries",
+      "sourceHeading": "Repeat: New markets, group seasons, rival groups and evolving track records.",
+      "implementationReferences": [
+        "components/consequence-chain.tsx",
+        "lib/services.ts",
+        "lib/market-observations.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 81,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "Imagine a group of friends discussing whether a particular event will happen.",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 82,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "●​ Add branches to Path.",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 83,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "One source of truth for every experience",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 84,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "Discuss opinions",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 85,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "Layer",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 86,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "●​ Validate initData signatures server-side. Never trust identity data supplied by the",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 87,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "room_sessions",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 88,
+      "area": "Telegram, Discord and cross-platform ecosystem",
+      "sourceHeading": "8. A critical product-design opportunity",
+      "implementationReferences": [
+        "app/api/platform",
+        "components/platform-launch.tsx",
+        "lib/platform.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 89,
+      "area": "Private markets, participation, eligibility and reuse",
+      "sourceHeading": "Custom markets",
+      "implementationReferences": [
+        "components/create-arena.tsx",
+        "lib/services.ts",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 90,
+      "area": "Private markets, participation, eligibility and reuse",
+      "sourceHeading": "Who will win our group’s FIFA tournament?",
+      "implementationReferences": [
+        "components/create-arena.tsx",
+        "lib/services.ts",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 91,
+      "area": "Private markets, participation, eligibility and reuse",
+      "sourceHeading": "This needs to be designed differently from the points engine.",
+      "implementationReferences": [
+        "components/create-arena.tsx",
+        "lib/services.ts",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 92,
+      "area": "Private markets, participation, eligibility and reuse",
+      "sourceHeading": "A crucial point: putting money into a smart contract does not automatically make a market safe",
+      "implementationReferences": [
+        "components/create-arena.tsx",
+        "lib/services.ts",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 93,
+      "area": "Private markets, participation, eligibility and reuse",
+      "sourceHeading": "Friends create their own questions and outcomes",
+      "implementationReferences": [
+        "components/create-arena.tsx",
+        "lib/services.ts",
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 94,
+      "area": "Mindshift, battles and reputation",
+      "sourceHeading": "Your product already has several strong foundations: original prediction experiences, imported",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/domain.ts",
+        "components/battle-score.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 95,
+      "area": "Mindshift, battles and reputation",
+      "sourceHeading": "Each group submits its collective conviction before the reveal.",
+      "implementationReferences": [
+        "lib/services.ts",
+        "lib/domain.ts",
+        "components/battle-score.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 96,
+      "area": "Evidence and independently scored consequences",
+      "sourceHeading": "Domain expertise",
+      "implementationReferences": [
+        "components/evidence-discussion.tsx",
+        "components/consequence-chain.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 97,
+      "area": "Evidence and independently scored consequences",
+      "sourceHeading": "Event: Bitcoin reaches $150,000.",
+      "implementationReferences": [
+        "components/evidence-discussion.tsx",
+        "components/consequence-chain.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 98,
+      "area": "Oracle, streaks, leagues, receipts and advanced features",
+      "sourceHeading": "●​ Another group’s consensus.",
+      "implementationReferences": [
+        "components/oracle-challenges.tsx",
+        "components/leagues.tsx",
+        "lib/receipts.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 99,
+      "area": "Oracle, streaks, leagues, receipts and advanced features",
+      "sourceHeading": "Every prediction can generate a beautiful share card showing the question, original conviction,",
+      "implementationReferences": [
+        "components/oracle-challenges.tsx",
+        "components/leagues.tsx",
+        "lib/receipts.ts"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 100,
+      "area": "Sealing, research, developer API, community intelligence and radar",
+      "sourceHeading": "Public developer API",
+      "implementationReferences": [
+        "app/api/v1",
+        "components/research-agent.tsx",
+        "components/community-intelligence.tsx",
+        "components/source-radar.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 101,
+      "area": "Sealing, research, developer API, community intelligence and radar",
+      "sourceHeading": "D. Community Intelligence Graph",
+      "implementationReferences": [
+        "app/api/v1",
+        "components/research-agent.tsx",
+        "components/community-intelligence.tsx",
+        "components/source-radar.tsx"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 102,
+      "area": "Priority matrix, full-platform acceptance and final product definition",
+      "sourceHeading": "Discord Activity",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    },
+    {
+      "page": 103,
+      "area": "Priority matrix, full-platform acceptance and final product definition",
+      "sourceHeading": "That is a complete product story, not just a technical demo.",
+      "implementationReferences": [
+        "docs/pdf-acceptance.md"
+      ],
+      "acceptanceRegister": "docs/pdf-acceptance.md",
+      "fullyAccepted": false
+    }
+  ]
+}

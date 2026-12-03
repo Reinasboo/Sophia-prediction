@@ -1,0 +1,473 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+import type { Arena } from "@/lib/domain";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  LockKeyhole,
+  Globe2,
+  FileCheck2,
+  LoaderCircle,
+} from "lucide-react";
+
+type Draft = {
+  title: string;
+  description: string;
+  category: string;
+  group: string;
+  visibility: string;
+  deadline: string;
+  commitDeadline: string;
+  minimum: string;
+  asset: string;
+  window: string;
+  yesCondition: string;
+  noCondition: string;
+  resolutionSource: string;
+};
+const localDate = (hours: number) => {
+  const d = new Date(Date.now() + hours * 3600000);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+};
+const blankDraft = (): Draft => ({
+  title: "",
+  description: "",
+  category: "Other",
+  group: "",
+  visibility: "private",
+  deadline: localDate(24),
+  commitDeadline: localDate(2),
+  minimum: "2",
+  asset: "BTC",
+  window: "900",
+  yesCondition: "",
+  noCondition: "",
+  resolutionSource: "",
+});
+const categories = [
+  "Crypto",
+  "Sports",
+  "Economics",
+  "Technology",
+  "Gaming",
+  "Culture",
+  "Politics",
+  "Other",
+];
+
+export function CreateArena({
+  busy,
+  userId,
+  onSubmit,
+  parent,
+}: {
+  busy: boolean;
+  userId: string;
+  parent?: Arena;
+  onSubmit: (values: Record<string, unknown>) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = useState<Draft>(blankDraft);
+  const [ready, setReady] = useState(false),
+    [saved, setSaved] = useState(false),
+    [review, setReview] = useState(false),
+    [error, setError] = useState("");
+  const key = `sophia-arena-draft:${userId}${parent ? `:consequence:${parent.id}` : ""}`;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (review) heading.current?.focus();
+  }, [review]);
+  useEffect(() => {
+    setDraft({
+      ...blankDraft(),
+      ...(parent
+        ? {
+            group: parent.group,
+            category: parent.category,
+            visibility: parent.visibility,
+          }
+        : {}),
+    });
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        const parsed = JSON.parse(stored),
+          defaults = blankDraft();
+        for (const field of Object.keys(defaults) as (keyof Draft)[])
+          if (typeof parsed[field] === "string")
+            defaults[field] = parsed[field];
+        setDraft(defaults);
+        setSaved(true);
+      }
+    } catch {}
+    setReady(true);
+  }, [key]);
+  const update = (name: keyof Draft, value: string) => {
+    const next = { ...draft, [name]: value };
+    setDraft(next);
+    setError("");
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  };
+  const field = (
+    name: keyof Draft,
+    label: string,
+    props: React.InputHTMLAttributes<HTMLInputElement> = {},
+  ) => (
+    <label className="field">
+      {label}
+      <input
+        name={name}
+        value={draft[name]}
+        onChange={(e) => update(name, e.target.value)}
+        required
+        {...props}
+      />
+    </label>
+  );
+  const area = (
+    name: keyof Draft,
+    label: string,
+    placeholder: string,
+    maxLength = 2000,
+  ) => (
+    <label className="field">
+      {label}
+      <textarea
+        name={name}
+        value={draft[name]}
+        onChange={(e) => update(name, e.target.value)}
+        placeholder={placeholder}
+        minLength={10}
+        maxLength={maxLength}
+        required
+        rows={3}
+      />
+    </label>
+  );
+  const validate = () => {
+    if (
+      !Number.isFinite(Date.parse(draft.commitDeadline)) ||
+      Date.parse(draft.commitDeadline) <= Date.now()
+    )
+      return "Choose a commitment deadline in the future.";
+    if (
+      !Number.isFinite(Date.parse(draft.deadline)) ||
+      Date.parse(draft.deadline) <= Date.parse(draft.commitDeadline)
+    )
+      return "The event must resolve after commitment closes.";
+    if (
+      draft.yesCondition.trim().toLowerCase() ===
+      draft.noCondition.trim().toLowerCase()
+    )
+      return "YES and NO need different, mutually exclusive outcome conditions.";
+    return "";
+  };
+  if (!ready) return <p className="muted">Preparing your arena…</p>;
+  return (
+    <div className="arena-composer">
+      <div className="eyebrow accent">NEW ARENA</div>
+      {parent && (
+        <div className="composer-privacy">
+          <div>
+            <strong>Consequence of: {parent.title}</strong>
+            <p>
+              This is a separate prediction with its own rules, deadline,
+              original forecasts, and score. It does not inherit the original
+              event’s result.
+            </p>
+          </div>
+        </div>
+      )}
+      <h2 ref={heading} tabIndex={-1}>
+        {review
+          ? "Everything starts with clear rules."
+          : "A question worth thinking about."}
+      </h2>
+      <p>
+        {review
+          ? "Review what your circle will agree to before the first forecast is sealed."
+          : "Make the outcome specific, choose a reliable source, and give everyone time to make their own call."}
+      </p>
+      <div className="composer-progress" aria-label="Creation progress">
+        <span className={!review ? "current" : ""}>01 Define the arena</span>
+        <ArrowRight size={14} />
+        <span className={review ? "current" : ""}>02 Review & publish</span>
+      </div>
+      <div className="draft-status">
+        <FileCheck2 size={14} />
+        {saved
+          ? "Draft saved on this device"
+          : "Your draft stays in this browser"}
+        <span>
+          Private questions may contain sensitive information. Use a trusted
+          device.
+        </span>
+      </div>
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
+      {!review ? (
+        <form
+          className="create-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const issue = validate();
+            setError(issue);
+            if (!issue) setReview(true);
+          }}
+        >
+          <fieldset className="composer-section">
+            <legend>
+              <span>01</span>The question
+            </legend>
+            <p>
+              A clear binary question makes the final result easier to verify.
+            </p>
+            {field("title", "The question", {
+              minLength: 12,
+              maxLength: 160,
+              placeholder: "Will a specific outcome happen by a specific date?",
+            })}
+            {area(
+              "description",
+              "Context",
+              "What does your circle need to understand about this question?",
+              3000,
+            )}
+            <div className="form-grid">
+              {field("group", "Your circle", {
+                minLength: 2,
+                maxLength: 60,
+                placeholder: "Your group or community name",
+              })}
+              <label className="field">
+                Category
+                <select
+                  name="category"
+                  value={draft.category}
+                  onChange={(e) => update("category", e.target.value)}
+                >
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="composer-section">
+            <legend>
+              <span>02</span>The agreement
+            </legend>
+            <p>
+              Use mutually exclusive outcomes and a source your circle can check
+              independently.
+            </p>
+            {area(
+              "yesCondition",
+              "YES means",
+              "The exact condition that must be met for YES.",
+            )}
+            {area(
+              "noCondition",
+              "NO means",
+              "What resolves NO, including what happens if the threshold is not met.",
+            )}
+            {field("resolutionSource", "Resolution source", {
+              minLength: 5,
+              maxLength: 2000,
+              placeholder:
+                "Official publication, result page, or verifiable observation",
+            })}
+          </fieldset>
+          <fieldset className="composer-section">
+            <legend>
+              <span>03</span>Timing & participation
+            </legend>
+            <p>
+              Deadlines use your device’s local time (
+              {Intl.DateTimeFormat().resolvedOptions().timeZone}).
+            </p>
+            <div className="form-grid">
+              {field("commitDeadline", "Commitment closes", {
+                type: "datetime-local",
+              })}
+              {field("deadline", "Event resolves", { type: "datetime-local" })}
+            </div>
+            <div className="form-grid">
+              {field("minimum", "Minimum forecasters", {
+                type: "number",
+                min: 2,
+                max: 100,
+              })}
+              <label className="field">
+                Room visibility
+                <select
+                  name="visibility"
+                  value={draft.visibility}
+                  onChange={(e) => update("visibility", e.target.value)}
+                >
+                  <option value="private">Private · invite only</option>
+                  <option value="public">Public · visible in discovery</option>
+                </select>
+              </label>
+            </div>
+            <div className="composer-privacy">
+              {draft.visibility === "private" ? (
+                <LockKeyhole size={20} />
+              ) : (
+                <Globe2 size={20} />
+              )}
+              <div>
+                <strong>
+                  {draft.visibility === "private"
+                    ? "Only invited members can see this room"
+                    : "Anyone can discover this question"}
+                </strong>
+                <p>
+                  {draft.visibility === "private"
+                    ? "You’ll receive an invitation link after creating the arena."
+                    : "Public outcomes require an authorized resolver. Make sure one is available before creating the room."}
+                </p>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset className="composer-section">
+            <legend>
+              <span>04</span>After the outcome
+            </legend>
+            <p>
+              Optionally open a separate Sophia round after resolution to
+              forecast the related asset’s next move.
+            </p>
+            <div className="form-grid">
+              <label className="field">
+                Related asset
+                <select
+                  name="asset"
+                  value={draft.asset}
+                  onChange={(e) => update("asset", e.target.value)}
+                >
+                  {["BTC", "ETH", "SOL"].map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Sophia window
+                <select
+                  name="window"
+                  value={draft.window}
+                  onChange={(e) => update("window", e.target.value)}
+                >
+                  <option value="900">15 minutes</option>
+                  <option value="1800">30 minutes</option>
+                  <option value="3600">1 hour</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <button className="button full" type="submit">
+            Review arena
+            <ArrowRight size={17} />
+          </button>
+        </form>
+      ) : (
+        <div className="composer-review">
+          <div className="review-question">
+            <span className="eyebrow">
+              {draft.category} ·{" "}
+              {draft.visibility === "private" ? "INVITE ONLY" : "PUBLIC"}
+            </span>
+            <h3>{draft.title}</h3>
+            <p>{draft.description}</p>
+            <span>{draft.group}</span>
+          </div>
+          <dl>
+            {[
+              ["YES", draft.yesCondition],
+              ["NO", draft.noCondition],
+              ["Source", draft.resolutionSource],
+              [
+                "Commitment closes",
+                new Date(draft.commitDeadline).toLocaleString(),
+              ],
+              ["Event resolves", new Date(draft.deadline).toLocaleString()],
+              ["Minimum forecasters", draft.minimum],
+              [
+                "Sophia round",
+                `${draft.asset} · ${Number(draft.window) / 60} minutes · opened separately after resolution`,
+              ],
+              ["Participation", "Non-cash points"],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="composer-privacy">
+            <Check size={20} />
+            <p>
+              Your original predictions remain on record. Outcomes need
+              supporting evidence; points have no cash value.
+            </p>
+          </div>
+          <div className="composer-review-actions">
+            <button
+              className="button secondary"
+              disabled={busy}
+              onClick={() => setReview(false)}
+            >
+              <ArrowLeft size={16} />
+              Edit details
+            </button>
+            <button
+              className="button"
+              disabled={busy}
+              onClick={async () => {
+                const issue = validate();
+                if (issue) {
+                  setError(issue);
+                  setReview(false);
+                  return;
+                }
+                const ok = await onSubmit({
+                  ...draft,
+                  ...(parent ? { parentArenaId: parent.id } : {}),
+                  source:
+                    draft.visibility === "private" ? "private" : "original",
+                  deadline: new Date(draft.deadline).toISOString(),
+                  commitDeadline: new Date(draft.commitDeadline).toISOString(),
+                  minimum: Number(draft.minimum),
+                  window: Number(draft.window),
+                });
+                if (ok)
+                  try {
+                    localStorage.removeItem(key);
+                  } catch {}
+              }}
+            >
+              {busy ? (
+                <>
+                  <LoaderCircle size={16} className="spin" />
+                  Creating arena…
+                </>
+              ) : (
+                "Create arena & invite your circle"
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

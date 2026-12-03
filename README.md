@@ -82,3 +82,10 @@ Oracle challenges preserve the exact group, crowd, or member benchmark and score
 The identity uses a custom split-S symbol, an outlined lowercase wordmark, and a graphite/paper/signal palette. The public [brand library](http://127.0.0.1:3000/brand) provides downloads. Master SVGs, transparent PNGs, app icons, social graphics, fonts, design tokens, a six-page guide, and the complete ZIP live in `public/brand/`. The same geometry is used by the product, favicon, and downloadable receipts.
 
 Regenerate digital exports with `npm run brand:assets` and the guide with `npm run brand:guide`. The canonical outlined geometry is `lib/brand.ts`; regeneration and font-license notes are in `public/brand/README.md`.
+
+
+## Workspace and source acceptance
+
+The default workspace contains real participation only. **Explore examples** opens explicitly labeled, read-only learning records. Arena creation supports account-specific browser drafts, privacy choices, deadline validation and a review step. Creators can rotate invitation links with expiry and usage limits. Members can discuss evidence and create related consequence rooms that maintain independent rules, sealed originals and scores.
+
+Server-collected market observations power the recorded-price chart. Crowd results use a frozen eligible observation rather than a mutable latest price. See the [source acceptance register](docs/pdf-acceptance.md) for completed implementation, remaining engineering work, and live checks; [all 103 source pages](docs/pdf-page-map.json) are mapped to their implementation areas.
