@@ -169,15 +169,20 @@ test("onboarding and a persistent private arena with invitation", async ({
     .fill(
       "My original prediction is based on objectively testable market evidence.",
     );
-  await page.getByRole("button", { name: "Submit prediction" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your prediction is saved." }),
+    page.getByRole("button", { name: "Confirm USDC prediction" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText("Connect your devnet wallet to predict with USDC.", {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Your prediction is saved." }),
-  ).toBeVisible();
-  await expect(page.locator(".proof code")).toBeVisible();
+    page.getByRole("button", { name: "Confirm USDC prediction" }),
+  ).toBeDisabled();
+  const state = await (await page.request.get("/api/state")).json();
+  expect(state.me).not.toHaveProperty("points");
   await page.screenshot({
     path: `test-results/${info.project.name}-sealed.png`,
     fullPage: true,

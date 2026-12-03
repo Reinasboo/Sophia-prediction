@@ -55,6 +55,7 @@ import {
 import type { State, Arena, Profile, Prediction, Side } from "@/lib/domain";
 import { stats, brier } from "@/lib/domain";
 import { ChainArena } from "./chain-arena";
+import { formatUsdc } from "@/lib/usdc";
 import { BattleScore } from "./battle-score";
 import { Leagues } from "./leagues";
 import { AccountLinks } from "./account-links";
@@ -72,9 +73,12 @@ import { MarketHistory } from "./market-history";
 import { EvidenceDiscussion } from "./evidence-discussion";
 import { ConsequenceChain } from "./consequence-chain";
 import { ArenaInvitation } from "./arena-invitation";
+import { InvitationLanding } from "./invitation-landing";
+import { ArenaShare } from "./arena-share";
+import { invitationCode } from "@/lib/invitation-links";
 import { BrandLogo } from "./brand-logo";
 import { Mark, ArenaArt } from "./art";
-type AppState = State & { me: Profile | null };
+type AppState = State & { me: Profile | null; publicOrigin?: string };
 type Modal =
   | "onboard"
   | "create"
@@ -83,6 +87,7 @@ type Modal =
   | "battle"
   | "wallet"
   | "settings"
+  | "invite"
   | null;
 const categories = [
   "All arenas",
@@ -104,6 +109,13 @@ const stageLabels: Record<string, string> = {
   VOIDED: "Voided",
 };
 function stageLabel(arena: Arena, now: number) {
+  if (
+    arena.currency === "USDC" &&
+    arena.stage === "COMMITMENT_OPEN" &&
+    !arena.vaultAddress &&
+    Date.parse(arena.commitDeadline) > now
+  )
+    return "Awaiting pool setup";
   if (
     !arena.resolution &&
     arena.stage !== "VOIDED" &&
@@ -252,6 +264,7 @@ function Conviction({ a, compact = false }: { a: Arena; compact?: boolean }) {
   );
 }
 export default function Sophia() {
+  const [reactionAmount, setReactionAmount] = useState("1");
   const [data, setData] = useState<AppState | null>(null),
     [path, setPath] = useState("/"),
     [modal, setModal] = useState<Modal>(null),
@@ -279,6 +292,8 @@ export default function Sophia() {
   const [storage, setStorage] = useState("sqlite");
   const [examples, setExamples] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [shareArenaId, setShareArenaId] = useState<string>();
   const [consequenceParent, setConsequenceParent] = useState<Arena>();
   const loadVersion = useRef(0);
   const onboardingDestination = useRef<Modal>(null);
@@ -319,9 +334,11 @@ export default function Sophia() {
   };
   useEffect(() => {
     setPath(location.pathname);
+    setInviteCode(invitationCode(location.pathname, location.search));
     load();
     const pop = () => {
       setPath(location.pathname);
+      setInviteCode(invitationCode(location.pathname, location.search));
       setTab("Conviction");
     };
     addEventListener("popstate", pop);
@@ -443,6 +460,7 @@ export default function Sophia() {
     };
   }, [modal, busy]);
   const go = (p: string) => {
+    setInviteCode(null);
     history.pushState({}, "", p);
     setPath(p);
     setMobile(false);
@@ -466,10 +484,76 @@ export default function Sophia() {
     setBusy(true);
     setError("");
     try {
+      let pendingKey: string | undefined;
+      if (action === "predict" || action === "sophia") {
+        const layer = action === "predict" ? "event" : "sophia";
+        pendingKey = `sophia:usdc:${me.id}:${payload.arenaId}:${layer}`;
+        const saved = localStorage.getItem(pendingKey);
+        if (saved) {
+          payload = JSON.parse(saved);
+          setToast(
+            "Retrying your confirmed USDC prediction. No new payment requested.",
+          );
+        } else {
+          const { result: intent } = await request("/api/actions", {
+            action: "funding-check",
+            data: { ...payload, layer },
+          });
+          const { protocolAction } = await import("@/lib/wallet");
+          const tx = await protocolAction(
+            payload.side === "YES" || payload.side === "UP"
+              ? "commit-yes"
+              : "commit-no",
+            intent.vaultAddress,
+            undefined,
+            String(payload.amount),
+            (submitted) =>
+              localStorage.setItem(
+                pendingKey!,
+                JSON.stringify({ ...payload, signature: submitted.signature }),
+              ),
+            intent.wallet,
+          );
+          payload = { ...payload, signature: tx.signature };
+          localStorage.setItem(pendingKey, JSON.stringify(payload));
+        }
+      }
+      if (action === "resolve") {
+        const current = data?.arenas.find((a) => a.id === payload.arenaId);
+        if (current?.currency === "USDC") {
+          if (!current.vaultAddress || !current.marketAddress)
+            throw Error("Launch this USDC market before resolving it");
+          if (
+            String(payload.reason || "").trim().length < 20 ||
+            !/^https:\/\//.test(String(payload.url || ""))
+          )
+            throw Error(
+              "Add an HTTPS source and at least 20 characters explaining the outcome before signing",
+            );
+          const state = await request("/api/chain", {
+            action: "read",
+            arenaId: current.id,
+          });
+          if (!state.market?.resolved) {
+            const { protocolAction } = await import("@/lib/wallet");
+            const tx = await protocolAction(
+              payload.side === "YES" ? "resolve-yes" : "resolve-no",
+              current.vaultAddress,
+            );
+            await request("/api/chain", {
+              action: "sync",
+              arenaId: current.id,
+              vaultAddress: current.vaultAddress,
+              signature: tx.signature,
+            });
+          }
+        }
+      }
       const { result } = await request("/api/actions", {
         action,
         data: payload,
       });
+      if (pendingKey) localStorage.removeItem(pendingKey);
       await load();
       if (success) setToast(success);
       return result;
@@ -502,27 +586,30 @@ export default function Sophia() {
       setToast("Join this room to get its invitation link");
       return;
     }
-    await copy(`${location.origin}/?invite=${a.invite}`);
+    setShareArenaId(a.id);
+    setModal("invite");
   };
   useEffect(() => {
     if (!me) return;
+    if (invitationCode(location.pathname, location.search)) return;
     const launch = new URLSearchParams(location.search);
     if (launch.has("create") || launch.has("import")) {
       setModal(launch.has("create") ? "create" : "import");
       history.replaceState({}, "", location.pathname);
       return;
     }
-    const code = new URLSearchParams(location.search).get("invite");
-    if (code) {
-      request("/api/actions", { action: "join-invite", data: { code } })
-        .then(({ result }) => {
-          history.replaceState({}, "", `/arena/${result.id}`);
-          setPath(`/arena/${result.id}`);
-          load();
-        })
-        .catch((e) => setError(e.message));
-    }
   }, [me?.id, load]);
+  const joinedInvitation = useCallback(
+    (id: string) => {
+      setInviteCode(null);
+      history.replaceState({}, "", `/arena/${id}`);
+      setPath(`/arena/${id}`);
+      setModal(null);
+      setToast("You’re in. Read the rules and make your prediction.");
+      load();
+    },
+    [load],
+  );
   const connectWallet = async () => {
     try {
       const { discoverWallets } = await import("@/lib/wallet");
@@ -658,7 +745,10 @@ export default function Sophia() {
                   index={i}
                 />
               ))}
-              <span>{a.members.length} minds</span>
+              <span>
+                {a.members.length}{" "}
+                {a.members.length === 1 ? "member" : "members"}
+              </span>
             </span>
             <span>
               <Clock size={12} />
@@ -709,7 +799,7 @@ export default function Sophia() {
               side: f.get("side"),
               confidence: Number(f.get("confidence")),
               reason: f.get("reason"),
-              stake: Number(f.get("stake") || 100),
+              amount: String(f.get("amount") || "1"),
             },
             mindshift
               ? "Updated view saved. Your first prediction stays on your record."
@@ -726,7 +816,7 @@ export default function Sophia() {
         <p>
           {mindshift
             ? "Tell your group what changed your mind. Your first prediction is still used for your original score."
-            : "Submit independently. Nobody sees your answer until the group reveal."}
+            : "Fund your prediction with USDC. Your written reasoning stays hidden until the group reveal; blockchain transactions are public."}
         </p>
         <div className="side-selector">
           <label>
@@ -763,31 +853,18 @@ export default function Sophia() {
         </p>
         {!mindshift && (
           <label className="field">
-            Points to use
-            <select
-              name="stake"
-              defaultValue={
-                (me?.points || 0) >= 100
-                  ? "100"
-                  : (me?.points || 0) >= 50
-                    ? "50"
-                    : "10"
-              }
-            >
-              {[100, 50, 10, 250].map((value) => (
-                <option
-                  key={value}
-                  value={value}
-                  disabled={value > (me?.points || 0)}
-                >
-                  {value} points
+            Amount in USDC
+            <select name="amount" defaultValue="1">
+              {[1, 5, 10, 25].map((value) => (
+                <option key={value} value={value}>
+                  {value} USDC
                 </option>
               ))}
             </select>
             <small>
-              You have {me?.points.toLocaleString() || 0} points available. A
-              correct original prediction returns your points plus 100; an
-              incorrect answer does not return them.
+              Solana devnet · test USDC. Your wallet holds your funds. Winners
+              claim their share of the settled pool; losing stakes are not
+              returned. Network fees require devnet SOL.
             </small>
           </label>
         )}
@@ -804,19 +881,27 @@ export default function Sophia() {
         </label>
         <button
           className="button full"
-          disabled={busy || (!mindshift && (me?.points || 0) < 10)}
+          disabled={
+            busy ||
+            (!mindshift &&
+              (!me?.wallet || !a.vaultAddress || a.currency !== "USDC"))
+          }
         >
           {busy ? (
             <LoaderCircle className="spin" size={16} />
           ) : (
             <Lock size={15} />
           )}{" "}
-          {mindshift ? "Save updated view" : "Submit prediction"}
+          {mindshift ? "Save updated view" : "Confirm USDC prediction"}
         </button>
         <small className="muted">
           {mindshift
             ? "Updates are timestamped and never overwrite the original."
-            : "Points cannot be exchanged for money. Your original answer is saved and cannot be edited."}
+            : !me?.wallet
+              ? "Connect your devnet wallet to predict with USDC."
+              : !a.vaultAddress
+                ? "The creator needs to set up this USDC pool first."
+                : "Review the amount and pool in your wallet. If saving fails after payment, submit again to retry the same transaction without paying again. Test USDC has no real value."}
         </small>
       </form>
     );
@@ -853,7 +938,9 @@ export default function Sophia() {
             <strong>{a.group}</strong>
             <span>·</span>
             <Users size={14} />
-            <span>{a.members.length} minds</span>
+            <span>
+              {a.members.length} {a.members.length === 1 ? "member" : "members"}
+            </span>
             <span>·</span>
             <Clock size={14} />
             <span>
@@ -1014,8 +1101,11 @@ export default function Sophia() {
                   )}
                 <section className="panel">
                   <div className="section-heading">
-                    <h2>Who?s in this arena</h2>
-                    <span className="muted">{a.members.length} members</span>
+                    <h2>Who’s in this arena</h2>
+                    <span className="muted">
+                      {a.members.length}{" "}
+                      {a.members.length === 1 ? "member" : "members"}
+                    </span>
                   </div>
                   {a.members.map((id, i) => {
                     const prediction = data?.predictions.find(
@@ -1374,6 +1464,16 @@ export default function Sophia() {
                 </p>
                 {a.sophia ? (
                   <>
+                    {!a.sample && me && joined && (
+                      <ChainArena
+                        arena={a}
+                        user={me}
+                        layer="sophia"
+                        refresh={load}
+                        notify={setToast}
+                        fail={setError}
+                      />
+                    )}
                     <div className="resolved-callout">
                       <CheckCircle2 size={18} />
                       <div>
@@ -1399,7 +1499,7 @@ export default function Sophia() {
                         {a.window / 60} minute window
                       </small>
                     </div>
-                    {a.sophia.status === "PENDING" && (
+                    {a.sophia.status === "PENDING" && a.currency !== "USDC" && (
                       <div className="notice">
                         <div>
                           <strong>
@@ -1426,6 +1526,35 @@ export default function Sophia() {
                       </div>
                     )}
                     <h3>Higher or lower after {a.window / 60} minutes?</h3>
+                    {a.currency === "USDC" && (
+                      <p className="fine-print">
+                        Each reaction prediction commits test USDC to this
+                        separate pool. Your wallet approval is required. The
+                        Pyth measurement starts when funding closes.
+                      </p>
+                    )}
+                    {a.currency === "USDC" && (
+                      <label className="field">
+                        Reaction prediction amount
+                        <select
+                          value={reactionAmount}
+                          onChange={(e) => setReactionAmount(e.target.value)}
+                          disabled={
+                            busy ||
+                            a.sophia.status !== "OPEN" ||
+                            a.sophia.predictions.some(
+                              (p) => p.userId === me?.id,
+                            )
+                          }
+                        >
+                          {[1, 5, 10, 25].map((n) => (
+                            <option key={n} value={n}>
+                              {n} USDC
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <div className="sophia-choices">
                       {(["UP", "DOWN"] as const).map((side) => (
                         <button
@@ -1433,6 +1562,8 @@ export default function Sophia() {
                           className={`direction ${side.toLowerCase()}`}
                           disabled={
                             busy ||
+                            (a.currency === "USDC" &&
+                              (!me?.wallet || !a.sophia?.vaultAddress)) ||
                             a.sophia?.status !== "OPEN" ||
                             a.sophia?.predictions.some(
                               (p) => p.userId === me?.id,
@@ -1442,7 +1573,7 @@ export default function Sophia() {
                           onClick={() =>
                             perform(
                               "sophia",
-                              { arenaId: a.id, side },
+                              { arenaId: a.id, side, amount: reactionAmount },
                               `${side} prediction recorded`,
                             )
                           }
@@ -1562,7 +1693,9 @@ export default function Sophia() {
                             : "—"}
                         </strong>
                         <span>
-                          Group?s original prediction, weighted by points
+                          {a.currency === "USDC"
+                            ? "Group’s original prediction, weighted by committed USDC"
+                            : "Historical group prediction"}
                         </span>
                       </div>
                       <div>
@@ -1675,7 +1808,12 @@ export default function Sophia() {
                 <h2>Arena rules</h2>
                 {me?.id === a.creatorId && !a.sample && (
                   <>
-                    <ArenaInvitation arena={a} busy={busy} act={perform} />
+                    <ArenaInvitation
+                      arena={a}
+                      busy={busy}
+                      act={perform}
+                      origin={data!.publicOrigin || location.origin}
+                    />
                     <ArenaAnnouncements arena={a} act={perform} />
                   </>
                 )}
@@ -1691,7 +1829,9 @@ export default function Sophia() {
                   ["Minimum predictions", String(a.minimum)],
                   [
                     "Participation",
-                    "Non-transferable points. No cash redemption.",
+                    a.currency === "USDC"
+                      ? "USDC commitments on Solana devnet. Wallet-signed payouts and refunds."
+                      : "Historical records. Closed to new stakes.",
                   ],
                   [
                     "Sophia settlement",
@@ -1699,9 +1839,7 @@ export default function Sophia() {
                   ],
                   [
                     "Resolution authority",
-                    a.source === "private"
-                      ? "Room creator proposes a result with evidence. Members can challenge within 24 hours."
-                      : "An authorised resolver publishes the outcome and evidence. This is a controlled resolution process.",
+                    "The creator resolves the USDC pool with supporting evidence. Members can challenge the accuracy record within 24 hours. A review cannot reverse a final on-chain payout.",
                   ],
                   [
                     "Original conviction",
@@ -1755,7 +1893,7 @@ export default function Sophia() {
                             Uphold original resolution
                           </option>
                           <option value="VOID">
-                            Void arena and reverse points awards
+                            Void the room’s accuracy record
                           </option>
                         </select>
                       </label>
@@ -1805,7 +1943,7 @@ export default function Sophia() {
                           reason: f.get("reason"),
                           url: f.get("url"),
                         },
-                        "Resolution disputed. Settlement is paused.",
+                        "Resolution disputed. Accuracy scoring is paused; on-chain claims follow the pool rules.",
                       );
                     }}
                   >
@@ -1827,60 +1965,63 @@ export default function Sophia() {
                     </button>
                   </form>
                 )}
-                {!a.sample && !a.resolution && joined && (
-                  <details className="advanced">
-                    <summary>Resolution controls</summary>
-                    <form
-                      className="inline-form"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const f = new FormData(e.currentTarget);
-                        perform(
-                          "resolve",
-                          {
-                            arenaId: a.id,
-                            side: f.get("side"),
-                            reason: f.get("reason"),
-                            url: f.get("url"),
-                          },
-                          "Event resolved. The Sophia round is open.",
-                        );
-                      }}
-                    >
-                      <select name="side">
-                        <option>YES</option>
-                        <option>NO</option>
-                      </select>
-                      <textarea
-                        name="reason"
-                        minLength={20}
-                        required
-                        placeholder="Explain the verified outcome…"
-                      />
-                      <input
-                        name="url"
-                        type="url"
-                        required
-                        placeholder="https://official-resolution-evidence.com"
-                      />
-                      <button className="button" disabled={busy}>
-                        Publish resolution with evidence
+                {!a.sample &&
+                  !a.resolution &&
+                  joined &&
+                  me?.id === a.creatorId && (
+                    <details className="advanced">
+                      <summary>Resolution controls</summary>
+                      <form
+                        className="inline-form"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = new FormData(e.currentTarget);
+                          perform(
+                            "resolve",
+                            {
+                              arenaId: a.id,
+                              side: f.get("side"),
+                              reason: f.get("reason"),
+                              url: f.get("url"),
+                            },
+                            "Event resolved. Set up the separate USDC reaction pool in the Sophia tab.",
+                          );
+                        }}
+                      >
+                        <select name="side">
+                          <option>YES</option>
+                          <option>NO</option>
+                        </select>
+                        <textarea
+                          name="reason"
+                          minLength={20}
+                          required
+                          placeholder="Explain the verified outcome…"
+                        />
+                        <input
+                          name="url"
+                          type="url"
+                          required
+                          placeholder="https://official-resolution-evidence.com"
+                        />
+                        <button className="button" disabled={busy}>
+                          Publish resolution with evidence
+                        </button>
+                      </form>
+                      <button
+                        className="text-link"
+                        onClick={() =>
+                          perform(
+                            "void",
+                            { arenaId: a.id },
+                            "Room voided. USDC claims follow the on-chain pool rules.",
+                          )
+                        }
+                      >
+                        Void an expired unrevealed round
                       </button>
-                    </form>
-                    <button
-                      className="text-link"
-                      onClick={() =>
-                        perform(
-                          "void",
-                          { arenaId: a.id },
-                          "Arena voided and points returned",
-                        )
-                      }
-                    >
-                      Void an expired unrevealed round
-                    </button>
-                  </details>
-                )}
+                    </details>
+                  )}
               </section>
             )}
           </div>
@@ -1935,7 +2076,11 @@ export default function Sophia() {
                   <>
                     <div className="data-row">
                       <span>Committed</span>
-                      <strong>{mine.stake} points</strong>
+                      <strong>
+                        {mine.funding
+                          ? formatUsdc(mine.funding.amountAtomic)
+                          : "Historical record"}
+                      </strong>
                     </div>
                     <div className="proof">
                       <ShieldCheck size={16} />
@@ -2104,8 +2249,8 @@ export default function Sophia() {
                 <span>Built for Solana</span>
               </div>
               <p>
-                Points are available now. Devnet PREDICT actions use your wallet
-                and actual verified protocol state.
+                USDC predictions and trading use your devnet wallet and actual
+                verified protocol state.
               </p>
               <button className="text-link" onClick={() => go("/integrations")}>
                 View integration status <ChevronRight size={13} />
@@ -2234,9 +2379,7 @@ export default function Sophia() {
             <Avatar name={me?.name || "Your name"} size={33} />
             <div>
               <strong>{me?.name || "Create your profile"}</strong>
-              <small>
-                {me ? `${me.points.toLocaleString()} points` : "Join the group"}
-              </small>
+              <small>{me ? "USDC · Solana devnet" : "Join the group"}</small>
             </div>
             <Settings size={15} />
           </button>
@@ -2357,6 +2500,14 @@ export default function Sophia() {
               </h2>
               {!loadError && <LoaderCircle className="spin" size={22} />}
             </div>
+          ) : inviteCode ? (
+            <InvitationLanding
+              code={inviteCode}
+              userId={me?.id}
+              signUp={() => open("onboard")}
+              joined={joinedInvitation}
+              home={() => go("/")}
+            />
           ) : (
             <>
               {path === "/" && (
@@ -2810,7 +2961,7 @@ export default function Sophia() {
                     <p>
                       Event and Sophia results are counted separately. The
                       number of resolved predictions is always shown, and
-                      spending more points does not improve your individual
+                      committing more USDC does not improve your individual
                       ranking.
                     </p>
                   </details>
@@ -3240,11 +3391,7 @@ export default function Sophia() {
                               pct(s.sophia.value),
                               `${s.sophia.n} resolved rounds`,
                             ],
-                            [
-                              "Points",
-                              me.points.toLocaleString(),
-                              "Non-transferable reputation points",
-                            ],
+                            ["Currency", "USDC", "Wallet-held · Solana devnet"],
                           ].map(([k, v, n]) => (
                             <section className="panel stat" key={k}>
                               <span>{k}</span>
@@ -3418,31 +3565,31 @@ export default function Sophia() {
                   {pageHead(
                     "CONNECTED WITH INTENTION",
                     "Connected services",
-                    "Use points with friends, import a market, or choose an optional wallet action.",
+                    "Fund predictions with USDC, follow external markets, and verify every transaction.",
                   )}
                   <div className="integration-grid">
                     {[
                       {
-                        name: "Points engine",
+                        name: "USDC prediction pools",
                         status: "Available",
                         desc: "Create rooms, make private predictions, discuss evidence, and track results with your group.",
                       },
                       {
                         name: "PREDICT pm-AMM",
                         status: "Devnet · wallet required",
-                        desc: "Trade YES and NO with test USDC on Solana. You review and sign each transaction in your wallet. This is separate from points.",
+                        desc: "Trade YES and NO with test USDC on Solana. You review and sign each transaction in your wallet. Commitments, trading and claims all use USDC.",
                       },
                       {
                         name: "Polymarket",
                         status: "Public market import",
-                        desc: "Bring a Polymarket question and its published rules into your group. Your group?s predictions stay separate from trading on Polymarket.",
+                        desc: "Bring a Polymarket question and its published rules into your group. Your group’s predictions stay separate from trading on Polymarket.",
                       },
                       {
                         name: "Pyth price observations",
                         status: services.pyth
                           ? "API key configured"
                           : "Server API key required",
-                        desc: "Checks asset prices at the round?s published start and end times. Results wait if a valid price is unavailable.",
+                        desc: "Checks asset prices at the round’s published start and end times. Results wait if a valid price is unavailable.",
                       },
                       {
                         name: "Jupiter Perps",
@@ -3553,7 +3700,7 @@ export default function Sophia() {
             </span>
           </a>
           <button onClick={() => go("/integrations")}>
-            Points first · Built on Solana
+            USDC predictions · Built on Solana
           </button>
         </footer>
       </main>
@@ -3585,14 +3732,21 @@ export default function Sophia() {
                 {error}
               </div>
             )}
+            {modal === "invite" &&
+              data?.arenas.find((a) => a.id === shareArenaId) && (
+                <ArenaShare
+                  arena={data.arenas.find((a) => a.id === shareArenaId)!}
+                  origin={data.publicOrigin || location.origin}
+                />
+              )}
             {modal === "onboard" && (
               <>
                 <Mark size={42} />
                 <div className="eyebrow accent">YOUR FIRST PREDICTION</div>
                 <h2>Welcome to Sophia</h2>
                 <p>
-                  Choose a display name to save your predictions. You start with
-                  1,000 points to play with. They have no cash value.
+                  Choose a display name for your prediction record. Connect your
+                  Solana devnet wallet to fund predictions with test USDC.
                 </p>
                 <form
                   onSubmit={async (e) => {
@@ -3628,8 +3782,8 @@ export default function Sophia() {
                   </button>
                 </form>
                 <p className="fine-print">
-                  No wallet needed for points. Connect one when you choose an
-                  on-chain action.
+                  You can explore and create a question before connecting.
+                  Making a funded prediction requires a wallet and test USDC.
                 </p>
               </>
             )}
@@ -3661,7 +3815,7 @@ export default function Sophia() {
                 <h2>
                   Same question.
                   <br />
-                  Your group?s prediction.
+                  Your group’s prediction.
                 </h2>
                 <p>
                   Import a real Polymarket market. Preserve the source rules and
@@ -3884,7 +4038,7 @@ export default function Sophia() {
                       setWalletName("");
                       setModal(null);
                       setToast(
-                        "Wallet disconnected. Your points profile stays signed in.",
+                        "Wallet disconnected. Your profile stays signed in.",
                       );
                     }}
                   >
@@ -3892,7 +4046,7 @@ export default function Sophia() {
                   </button>
                 )}
                 <p className="fine-print">
-                  Points participation works without a wallet. Never share a
+                  USDC predictions require a connected wallet. Never share a
                   seed phrase or private key.
                 </p>
               </>
@@ -4069,8 +4223,8 @@ function ProtocolTools({
       )}
       <p className="fine-print">
         Actions require an explicit transaction review and wallet approval.
-        Devnet funds have no real value. Market creation and trading do not
-        alter points records.
+        Devnet USDC has no real value. Claims are verified on-chain; the app
+        does not maintain a spendable balance.
       </p>
     </div>
   );

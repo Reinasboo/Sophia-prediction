@@ -108,6 +108,13 @@ const routes: Record<string, [string, string]> = {
   ],
 };
 export function routeMetadata(path: string) {
+  if (path.startsWith("/invite/"))
+    return pageMetadata(
+      path,
+      "You’re invited | Sophia",
+      "Join a Sophia arena to make predictions with your group.",
+      true,
+    );
   if (path.startsWith("/arena/"))
     return pageMetadata(
       path,

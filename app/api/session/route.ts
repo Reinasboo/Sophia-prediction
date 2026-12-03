@@ -22,7 +22,6 @@ export async function POST(req: NextRequest) {
       id: randomUUID(),
       name,
       bio: "",
-      points: 1000,
       joined: new Date().toISOString(),
     };
     await mutate((s) => s.profiles.push(user));

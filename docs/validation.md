@@ -1,5 +1,15 @@
 # Validation record
 
+## USDC-only release — December 3, 2026
+
+Points issuance, stake deductions and resolution rewards were removed. New profiles have no app balance; API profiles/rankings omit archived point fields. New event and reaction predictions require private, single-use verified USDC receipts bound to wallet, arena, layer, amount and side. Tests match actual SDK instruction bytes/accounts and reject forged or mismatched commitments. Same-signature save retries are idempotent. Historical records retain their original units and cannot accept new USDC stakes.
+
+New pools use Bet Vault v2 with verified mint/authority, 2 USDC minimum, 50% protocol-capped liquidity and a five-minute unresolved grace period. Funding, odds, expiry, trading and refund states are checked explicitly. Reaction pools use separate funding and freeze measurement timing to the on-chain cutoff. Claims remain on-chain; app disputes never claim to reverse token payouts.
+
+The optimized production build passed. The domain/service suite passed 50 tests, including the USDC migration, receipt security, exact amounts, launch odds and void claims. The latest full desktop/mobile browser suite passed 33 cases with one intentionally desktop-skipped mobile navigation test. Invitation acceptance now covers a fresh browser, sign-up, membership, legacy URLs and rotated links; unfunded prediction controls stay disabled. Desktop invitation and mobile USDC arena screenshots were inspected. The repository secret scan passed.
+
+A live wallet-signed financial lifecycle remains unverified. Provider and native-platform acceptance remain open in the source acceptance register; deterministic tests are not represented as live transaction evidence.
+
 December 3, 2026.
 
 - TypeScript: passed.
@@ -44,6 +54,6 @@ Live Pyth verification still returns HTTP 429. Telegram `getMe` succeeds. The si
 
 The market-history rule previously applied `width: 100%` to every descendant SVG, unintentionally scaling the Activity and Refresh icons. The rule now targets only the chart; explicit fixed sizes keep the header icon at 20 x 20 CSS pixels and the refresh icon at 14 x 14. Desktop/mobile geometry tests pass, chart width remains responsive, refresh-button height stays compact, and both panel screenshots were visually inspected.
 
-Frontend labels now use direct terms such as ?Why do you think so??, ?Submit prediction?, ?Predictions close? and ?Forecast score?, with contextual explanations for confidence, points and scoring. Reveal eligibility is explained before the action is available; closed prediction windows stop showing the submission form. Journey markers reflect actual completion, and unknown routes return a useful 404 screen. Server validation uses readable field names and database failures do not expose connection internals.
+Frontend labels now use direct terms such as ?Why do you think so??, ?Submit prediction?, ?Predictions close? and ?Forecast score?, with contextual explanations for confidence, USDC and scoring. Reveal eligibility is explained before the action is available; closed prediction windows stop showing the submission form. Journey markers reflect actual completion, and unknown routes return a useful 404 screen. Server validation uses readable field names and database failures do not expose connection internals.
 
 Service suite: 43 passed. Browser verification: 25 cases passed initially and all six heading-dependent cases passed after correcting the remaining old discovery headline; one mobile-only case is intentionally skipped on desktop (31 passing cases across the final verification). Production build and TypeScript passed. The production database was switched from the exhausted Session pool to the verified Transaction pool on port 6543; 24 concurrent health/state requests returned HTTP 200 afterward.

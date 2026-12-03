@@ -20,7 +20,7 @@ Validation: SDK surface/constructor smoke check and actual devnet program, mint,
 
 ## Resolution and Sophia
 
-Implemented resolution eligibility/authority/evidence, independent dispute review, recorded corrections, points reversal on void, Pyth observation retrieval, validated reference gating, strict prediction deadlines, immutable reference observations, exact integer price comparison, and separate scoring.
+Implemented resolution eligibility/authority/evidence, independent dispute review, recorded corrections, accuracy-record voids without app-issued refunds, Pyth observation retrieval, validated reference gating, strict prediction deadlines, immutable reference observations, exact integer price comparison, and separate scoring.
 
 Validation: lifecycle, early/unauthorized/duplicate resolution, original preservation, refunds, stale/uncertain/mismatched prices, exponent handling, ties, and repeat settlement protection pass. Live Pyth requests return HTTP 429; external price settlement remains pending.
 

@@ -15,7 +15,6 @@ export function seed(): State {
     id: `sample-${i}`,
     name,
     bio: "Illustrative community profile",
-    points: 1000 + i * 150,
     joined: iso(-200),
     sample: true,
   }));

@@ -30,7 +30,8 @@ export async function GET() {
       storage: storageKind,
       cluster: "devnet",
       services: {
-        points: true,
+        currency: "USDC",
+        cluster: "devnet",
         predict: true,
         pyth: !!process.env.PYTH_API_KEY,
         telegram: !!process.env.TELEGRAM_BOT_TOKEN,

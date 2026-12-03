@@ -25,13 +25,13 @@ npm run start -- --port 3000
 
 ## What works without provider accounts
 
-- Guest profiles with persistent, HttpOnly-cookie sessions and 1,000 non-transferable points.
+- Profiles with persistent HttpOnly-cookie sessions. No app-issued balance or reward credits.
 - Public discovery, category/search filters, closing deadlines, event radar, and clearly labeled illustrative arenas.
 - Private/public arena creation with precise rules, deadlines, and invitations.
 - Independent encrypted predictions; SHA-256 commitment receipts; reveal eligibility; immutable original snapshots.
 - Timestamped Mindshift updates, evidence support/challenge, scenario branches, and voting.
 - Server-sent shared-room updates, activity, group membership, group battles, and season standings.
-- Event-resolution permissions, evidence records, disputes, independent review, audited voids, and reversible points awards.
+- Event-resolution permissions, evidence records, disputes, independent review, audited voids, and an accuracy-record audit trail; financial claims remain governed by the on-chain pool.
 - Separate event and Sophia scores, Brier scoring, sample sizes, prediction history, and downloadable SVG result cards.
 - A tested PostgreSQL/Supabase runtime option and normalized migration alongside the working local SQLite store.
 
@@ -41,7 +41,7 @@ npm run start -- --port 3000
 | --- | --- | --- |
 | PREDICT | Actual SDK 0.2.0 adapter, vault creation/commit/launch, buy/sell, claims/refunds, authority resolution, account/transaction verification | Wallet-signed end-to-end devnet cycle |
 | Solana proofs | Hash-only memo transaction, simulation, user review/signature, server verification | User-approved wallet signature |
-| Polymarket | Public Gamma API import into independent private points rooms | Public API connectivity verified; individual imports depend on current open markets |
+| Polymarket | Public Gamma API import into independent private USDC pools | Public API connectivity verified; individual imports depend on current open markets |
 | Pyth | Authenticated timestamp observations, freshness/confidence checks, immutable reference, exact-integer settlement | Key configured; provider returned HTTP 429 on live verification |
 | Telegram | `@Sophiapredbot`: branded profile, commands, WebApp menu, registered HTTPS webhook; authenticated and rejected webhook requests verified | In-Telegram user acceptance test |
 | Discord | Activities enabled; root mapped to production; Web/iOS/Android enabled; native `/launch`, seven `/prediction` subcommands, signed interactions and PKCE authentication | In-Discord user acceptance test |
@@ -69,7 +69,7 @@ The active backend is a single Node service using SQLite WAL transactions under 
 
 Set `DATABASE_URL` to a Supabase Postgres connection URI to use the asynchronous PostgreSQL runtime; sessions, encrypted records, rate limits, platform identities, and revision updates then share that database. A stable `SOPHIA_SECRET` is required. The active hosted repository uses server-only aggregate tables with row-lock transactions; the separate normalized schema is a tested future migration target. See [architecture](docs/architecture.md). Existing SQLite records are not silently copied into a newly selected database.
 
-This is a points-first application with optional devnet transactions. Mainnet/customer-funds collection, jurisdiction/age/KYC activation, custody, and leveraged execution are not enabled. Illustrative arenas are visibly marked and never stand in for blockchain verification.
+USDC is the only participation currency. New event and reaction predictions require exact, server-verified USDC commitment transactions; wallets hold and claim funds on Solana devnet. Historical point records are read-only and never converted into USDC. Mainnet/customer-funds collection, jurisdiction/age/KYC activation, custody, and leveraged execution are not enabled. Illustrative arenas are visibly marked and never stand in for blockchain verification.
 
 See [requirements and remaining acceptance checks](docs/requirements.md), [integration details](docs/integrations.md), [deployment](docs/deployment.md), [security](docs/security.md), and the [demo script](docs/demo-script.md).
 

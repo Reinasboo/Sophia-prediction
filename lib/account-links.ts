@@ -146,10 +146,8 @@ export function mergeAccountRecords(
     if (c.targetUserId) c.targetUserId = map(c.targetUserId);
   }
   for (const t of s.templates) t.userId = map(t.userId);
-  to.points += from.points - 1000;
   to.wallet ??= from.wallet;
   from.wallet = undefined;
-  from.points = 0;
   from.mergedInto = target;
   s.accountMerges ??= [];
   s.accountMerges.push({

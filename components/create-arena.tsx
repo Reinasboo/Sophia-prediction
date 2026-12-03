@@ -314,7 +314,9 @@ export function CreateArena({
                   onChange={(e) => update("visibility", e.target.value)}
                 >
                   <option value="private">Private · invite only</option>
-                  <option value="public">Public · visible in discovery</option>
+                  <option value="public">
+                    Public · visible in Discover immediately
+                  </option>
                 </select>
               </label>
             </div>
@@ -333,7 +335,7 @@ export function CreateArena({
                 <p>
                   {draft.visibility === "private"
                     ? "You’ll receive an invitation link after creating the arena."
-                    : "Public outcomes require an authorized resolver. Make sure one is available before creating the room."}
+                    : "This market appears in Discover after its USDC pool is funded and its on-chain launch is verified. You will set up the pool in your wallet after saving these rules."}
                 </p>
               </div>
             </div>
@@ -404,7 +406,7 @@ export function CreateArena({
                 "Sophia round",
                 `${draft.asset} · ${Number(draft.window) / 60} minutes · opened separately after resolution`,
               ],
-              ["Participation", "Non-cash points"],
+              ["Participation", "USDC · Solana devnet"],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -416,7 +418,8 @@ export function CreateArena({
             <Check size={20} />
             <p>
               Your original predictions remain on record. Outcomes need
-              supporting evidence; points have no cash value.
+              supporting evidence and a confirmed on-chain result. Test USDC has
+              no real value.
             </p>
           </div>
           <div className="composer-review-actions">

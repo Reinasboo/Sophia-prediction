@@ -19,9 +19,9 @@
 
 The operator can decrypt server-held sealed payloads; sealing is not a trustless commit/reveal protocol. Local hash receipts become independently anchored only when the user signs and confirms the Solana memo. A displayed hash without an explorer signature is a local commitment.
 
-Private-room creators propose points outcomes with evidence. Curated/public event resolution requires an authorized verified wallet. Dispute review requires a different authorized wallet. The application does not claim decentralized arbitration or the ability to reverse a final on-chain settlement.
+USDC pool creators resolve their market in their wallet and publish supporting evidence. The server checks the confirmed on-chain outcome before recording it. Dispute review requires a different authorized wallet. The application does not claim decentralized arbitration or the ability to reverse a final on-chain settlement.
 
-Points are non-transferable and have no cash redemption. No mainnet deposit, customer-funds custody, unrestricted financial market, or in-app leveraged execution is enabled. The eligibility/payment/legal infrastructure discussed in the blueprint remains an activation prerequisite.
+No points balances, point commitments or point rewards are issued. USDC is the sole participation currency; this deployment uses devnet test USDC with no real value. No mainnet deposit, customer-funds custody, unrestricted financial market, or in-app leveraged execution is enabled. The eligibility/payment/legal infrastructure discussed in the blueprint remains an activation prerequisite.
 
 ## Dependency review
 
@@ -29,7 +29,7 @@ Points are non-transferable and have no cash redemption. No mainnet deposit, cus
 
 Upstream PREDICT/SPL dependencies retain a `bigint-buffer` native-buffer advisory and legacy JSON-stream advisories. The Discord SDK pins a Zod version affected by an oversized-collection advisory. No compatible upstream fix is currently declared by npm for those dependency chains. Do not silently force incompatible major versions or represent the application as audited. Native install scripts are disabled in documented installation/container commands.
 
-This is a devnet/points build. Resolve the remaining upstream dependency issues, review adversarial load/rate limits, implement account-recovery/operational controls for production, and independently audit the financial path before mainnet use.
+This is a devnet USDC build. Resolve the remaining upstream dependency issues, review adversarial load/rate limits, implement account-recovery/operational controls for production, and independently audit the financial path before mainnet use.
 
 ## Remaining external verification
 

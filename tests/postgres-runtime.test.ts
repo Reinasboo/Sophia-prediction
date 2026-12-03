@@ -1,3 +1,4 @@
+import { fundingFixture } from "./usdc-fixtures";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
@@ -84,6 +85,7 @@ test("PostgreSQL runtime uses the same persistent services and transactional rol
     resolutionSource: "PostgreSQL transactional record",
   })) as { id: string };
   await act("pg-user", "predict", {
+    ...(await fundingFixture("pg-user", arena.id, "YES", "10")),
     arenaId: arena.id,
     side: "YES",
     confidence: 90,
@@ -98,7 +100,7 @@ test("PostgreSQL runtime uses the same persistent services and transactional rol
   );
   assert.equal(
     (await readState()).profiles.find((p) => p.id === "pg-user")!.points,
-    900,
+    1000,
   );
   const revision = await db
     .prepare("SELECT version FROM state_revision WHERE id=1")

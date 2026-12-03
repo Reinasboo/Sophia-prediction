@@ -153,8 +153,8 @@ export function WorkspaceStart({
         </div>
         <div className="workspace-assurance">
           <Check size={14} />
-          No wallet required<span>·</span>Non-cash points<span>·</span>Private
-          by default
+          USDC predictions<span>·</span>Solana devnet<span>·</span>Private by
+          default
         </div>
       </div>
       <div className="workspace-method">
@@ -168,7 +168,7 @@ export function WorkspaceStart({
           {
             icon: LockKeyhole,
             title: "Make your own prediction",
-            body: "Answers stay hidden until everyone is ready or predictions close.",
+            body: "Commit USDC in your wallet. Written reasoning stays hidden until the reveal.",
           },
           {
             icon: Target,

@@ -139,7 +139,7 @@ test("wallet ownership rejects bad signatures and replay, then restores the orig
   await a.dispose();
   await b.dispose();
 });
-test("two independent users can invite, seal, reveal and collaborate without leaking a private room", async ({
+test("two users can join and collaborate while unfunded predictions and private room leaks are rejected", async ({
   playwright,
 }) => {
   const a = await playwright.request.newContext({
@@ -188,36 +188,39 @@ test("two independent users can invite, seal, reveal and collaborate without lea
   expect(
     (await action(b, "join-invite", { code: create.result.invite })).status,
   ).toBe(200);
-  expect(
-    (
-      await action(a, "predict", {
-        arenaId,
-        side: "YES",
-        confidence: 80,
-        reason: "Independent original evidence supports YES.",
-        stake: 100,
-      })
-    ).status,
-  ).toBe(200);
-  const hidden = (await (await b.get("/api/state")).json()).predictions.find(
-    (p: { arenaId: string }) => p.arenaId === arenaId,
-  );
-  expect(hidden.revealed).toBeUndefined();
-  expect(hidden.sealed).toBe("");
+  expect(create.result.currency).toBe("USDC");
+  for (const ctx of [a, b]) {
+    expect(
+      (
+        await action(ctx, "predict", {
+          arenaId,
+          side: "YES",
+          confidence: 80,
+          reason: "Unfunded API submission must not create a wager.",
+          stake: 100,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await action(ctx, "predict", {
+          arenaId,
+          side: "YES",
+          confidence: 80,
+          reason: "A forged receipt is not a USDC commitment.",
+          amount: "1",
+          signature: "1".repeat(88),
+        })
+      ).status,
+    ).toBe(400);
+  }
   expect((await action(a, "reveal", { arenaId })).status).toBe(400);
+  const state = await (await a.get("/api/state")).json();
+  expect(state.me).not.toHaveProperty("points");
+  expect(state).not.toHaveProperty("verifiedFunding");
   expect(
-    (
-      await action(b, "predict", {
-        arenaId,
-        side: "NO",
-        confidence: 65,
-        reason: "Independent original evidence supports NO.",
-        stake: 50,
-      })
-    ).status,
-  ).toBe(200);
-  expect((await action(a, "reveal", { arenaId })).status).toBe(200);
-  expect((await action(a, "reveal", { arenaId })).status).toBe(400);
+    state.predictions.some((p: { arenaId: string }) => p.arenaId === arenaId),
+  ).toBe(false);
   expect(
     (
       await action(b, "evidence", {
@@ -239,23 +242,6 @@ test("two independent users can invite, seal, reveal and collaborate without lea
       })
     ).status,
   ).toBe(200);
-  expect(
-    (
-      await action(a, "mindshift", {
-        arenaId,
-        side: "NO",
-        confidence: 60,
-        reason: "New independently verified evidence changed my assessment.",
-      })
-    ).status,
-  ).toBe(200);
-  const final = await (await a.get("/api/state")).json();
-  const original = final.predictions.find(
-    (p: { arenaId: string; revealed?: { side: string } }) =>
-      p.arenaId === arenaId && p.revealed?.side === "YES",
-  );
-  expect(original.updates[0].side).toBe("NO");
-  expect(original.revealed.side).toBe("YES");
   const csrf = await a.post("/api/actions", {
     headers: { Origin: "https://attacker.example" },
     data: { action: "join", data: { arenaId } },

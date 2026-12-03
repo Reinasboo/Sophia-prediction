@@ -5,7 +5,7 @@
 Next.js 16.5, React 19, TypeScript, Zod, custom CSS, and Lucide icons. Webpack is selected explicitly because Anchor 1.2.2's browser bundle retains an unreachable Node `fs` import. Browser-only `fs`, `os`, and `path` fallbacks are disabled; the protocol code always receives an explicit wallet provider.
 
 - `components/sophia.tsx`: consumer application shell and primary screens.
-- `components/chain-arena.tsx`: actual PREDICT arena actions, separate from points participation.
+- `components/chain-arena.tsx`: PREDICT USDC bet pools, launch, trading, settlement and wallet claims.
 - `components/leagues.tsx`, `battle-score.tsx`: recurring competitions and independently reproducible group scores.
 - `lib/domain.ts`: typed records, Brier/accuracy, exact price comparison, group and season calculations.
 - `lib/services.ts`: validated application mutations and lifecycle preconditions.
@@ -18,7 +18,7 @@ Next.js 16.5, React 19, TypeScript, Zod, custom CSS, and Lucide icons. Webpack i
 
 ## Authority
 
-SQLite is authoritative for social records and points. The chain is authoritative for test-USDC commitments, LP positions, outcome tokens, and financial settlement. The app stores verified references; it does not derive a competing LP ledger from points or initial commitments.
+The configured runtime (PostgreSQL in production; SQLite locally) is authoritative for social records and sealed reasoning. Solana is authoritative for USDC commitments, outcome tokens and financial settlement. Private transaction receipts are consumed atomically when a prediction is saved; the app maintains no spendable balance.
 
 An imported Polymarket market is an external reference with its own rules. It is not renamed as a Solana market, and the app does not claim to trade its tokens through PREDICT.
 
@@ -34,9 +34,9 @@ The server possesses the encryption key. This is server-enforced sealing, not a 
 
 ## Lifecycle
 
-Points arena: `COMMITMENT_OPEN → LIVE (group revealed) → SOPHIA_OPEN → COMPLETED`. Here `LIVE` names the points competition's revealed stage; it never asserts that an on-chain market launched. The PREDICT market address appears only after verified protocol state says it exists.
+USDC arena: `COMMITMENT_OPEN → LIVE (group revealed) → SOPHIA_OPEN → COMPLETED`. The reveal stage is distinct from protocol launch. A public arena appears in Discover only after its USDC market launch is verified.
 
-Additional paths: expired insufficient/unfinished commitment rooms may become `VOIDED`; evidence-based challenges become `DISPUTED`; independent authorized review can uphold or void the arena. Void review preserves the original resolution and audit history while reversing points awards. The app cannot reverse an already-final on-chain settlement and makes no claim otherwise.
+Additional paths: expired insufficient/unfinished commitment rooms may become `VOIDED`; evidence-based challenges become `DISPUTED`; independent authorized review can uphold or void the arena. Void review preserves the original resolution and audit history without changing an on-chain payout. The app cannot reverse an already-final on-chain settlement and makes no claim otherwise.
 
 Sophia round: `PENDING → OPEN → SETTLED/VOID`. A real round opens only after a valid immutable reference observation. Predictions stop at their separate published deadline. Settlement compares timestamp-eligible observations after the full measurement window. Missing data stays pending. Equal prices void the consequence round. Event and consequence scores remain independent.
 

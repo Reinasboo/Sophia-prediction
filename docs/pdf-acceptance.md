@@ -2,12 +2,12 @@
 
 Source: `Sophia.pdf`, 103 pages, SHA-256 `e0fb53574e4b5f9c35b8a1d5bce98649ca12bf0b3af974b37c593a0fd3238c7e`.
 
-The source contains a master specification, later revisions, optional expansions, and operational acceptance tasks. Later wallet-optional onboarding and points-first activation supersede the early wallet-required introduction. Mainnet wagering must remain inactive until its stated eligibility and operational controls exist. A passing unit test is not evidence of a live signed transaction.
+The source contains a master specification, later revisions, optional expansions, and operational acceptance tasks. The user’s December 3, 2026 instruction supersedes all point-based activation: USDC is the only supported participation currency. Wallet-free exploration and question drafts remain available; every new event/reaction prediction requires verified USDC funding. Mainnet wagering must remain inactive until its stated eligibility and operational controls exist. A passing unit test is not evidence of a live signed transaction.
 
 ## Verified implementation
 
 - [x] Persistent web product, shared Supabase runtime, Vercel deployment, repository publication and environment examples (pp. 21–25, 31–38, 61–62).
-- [x] Original private/public points arenas, invitation joins, independent sealed forecasts, immutable weighted reveal, evidence and permission-controlled resolution (pp. 5–16, 42–45, 72–80, 89–93).
+- [x] Original private/public USDC arenas, invitation joins, independent sealed forecasts, immutable weighted reveal, evidence and permission-controlled resolution (pp. 5–16, 42–45, 72–80, 89–93).
 - [x] Real workspace excludes example people, activity, arenas and rankings; examples are explicitly selected and read-only (pp. 41, 55–56, 64).
 - [x] Arena composer preserves a browser draft per account, validates deadlines and distinct rules, explains privacy, and reviews before publishing (pp. 10–11, 25, 42, 64).
 - [x] Invitation expiry, use limits, creator-only rotation and duplicate-join idempotency (pp. 36–38, 52).
@@ -28,7 +28,7 @@ These checked implementation items have service/browser evidence in `tests/`. Pr
 ## Implementation still required for literal full-vision completion
 
 - [ ] Use the normalized schema as the active runtime instead of the single aggregate application record; migrate existing live data with rollback and integrity evidence (pp. 31–37).
-- [ ] Production-admin reviewed financial event catalog and a public-market moderation workflow; current custom creation is non-cash points (pp. 10–13, 44, 46, 57–59).
+- [ ] Production-admin reviewed financial event catalog and a public-market moderation workflow; custom questions are saved before a creator attaches a wallet-funded USDC pool (pp. 10–13, 44, 46, 57–59).
 - [ ] Full protocol transaction intent journal with pending/confirmed/failed/expired recovery across reloads; current flow verifies confirmed transactions but does not retain every failed intent (pp. 36–40).
 - [ ] Continuous market ingestion/reconciliation, midpoint sampling, verified depth/liquidity and source-slot metadata. Current chart is explicitly recorded observations, not continuous history (pp. 16, 34, 48, 78).
 - [ ] Automated official-source event-resolution adapters and independent approval queue for curated markets; evidence-based controlled resolution exists (pp. 13, 59, 79, 99).

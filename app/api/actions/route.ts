@@ -16,6 +16,8 @@ import {
 import { z } from "zod";
 import { dispatchAnnouncements } from "@/lib/announcements";
 import { recordMarketObservation } from "@/lib/market-observations";
+import { verifyUsdcFunding, checkFundingIntent } from "@/lib/usdc-funding";
+import { verifyEventResolution } from "@/lib/chain";
 import { apiError } from "@/lib/api-error";
 export const runtime = "nodejs";
 function respond(result: unknown, reminders = false) {
@@ -52,6 +54,18 @@ export async function POST(req: NextRequest) {
         data: z.record(z.string(), z.unknown()).default({}),
       })
       .parse(await req.json());
+    if (action === "funding-check") {
+      const layer = z.enum(["event", "sophia"]).parse(data.layer);
+      return respond(await checkFundingIntent(userId, data, layer));
+    }
+    if (action === "predict" || action === "sophia") {
+      await verifyUsdcFunding(
+        userId,
+        data,
+        action === "predict" ? "event" : "sophia",
+      );
+      return respond(await act(userId, action, data));
+    }
     if (action === "import") {
       const { url, group } = z
         .object({
@@ -77,6 +91,11 @@ export async function POST(req: NextRequest) {
       );
     }
     if (action === "resolve") {
+      await verifyEventResolution(
+        userId,
+        String(data.arenaId),
+        String(data.side),
+      );
       const result = await act(userId, action, data);
       const arenaId = z.string().parse(data.arenaId);
       const a = (await readState()).arenas.find((a) => a.id === arenaId)!;

@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
           message.chat.title || `${message.from.first_name}'s circle`,
         ).slice(0, 60),
       );
-      text = `Sophia conviction room\n\n${arena.title}\n\nSubmit an independent sealed prediction, build the Path, and forecast the consequence. Points only. External market remains on Polymarket.`;
+      text = `Sophia conviction room\n\n${arena.title}\n\nSubmit an independent sealed prediction, build the Path, and forecast the consequence. USDC predictions on Solana devnet. External market remains on Polymarket.`;
       url = process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME
         ? `https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=${arena.invite}`
         : `${app}/?invite=${arena.invite}`;
@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
         "Your circle invited you to a Sophia arena. Open the Mini App to review the rules and seal an independent forecast.";
     } else if (message.text.startsWith("/help")) {
       text =
-        "Sophia · Conviction, on record.\n\n/create — Create an arena\n/import — Import a Polymarket URL\n/room — Open your latest room\n/leaderboard — Forecasting record\n/challenge — Group battles\n/link CODE — Verify your account privately\n/connect CODE — Verify a group connection as an administrator\n\nOriginal forecasts stay sealed until reveal. Points have no cash redemption.";
+        "Sophia · Conviction, on record.\n\n/create — Create an arena\n/import — Import a Polymarket URL\n/room — Open your latest room\n/leaderboard — Forecasting record\n/challenge — Group battles\n/link CODE — Verify your account privately\n/connect CODE — Verify a group connection as an administrator\n\nOriginal reasoning stays sealed until reveal. Fund predictions with test USDC in your connected wallet.";
     } else if (message.text.startsWith("/leaderboard"))
       url = app + "/leaderboard";
     else if (message.text.startsWith("/challenge")) url = app + "/battles";
@@ -183,7 +183,7 @@ export async function POST(req: NextRequest) {
                   url:
                     url.startsWith(app) &&
                     process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME
-                      ? `https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=home`
+                      ? `https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=${new URL(url).searchParams.get("invite") || "home"}`
                       : url,
                 }),
           },

@@ -45,7 +45,7 @@ Docker is not installed in the current workstation; the container configuration 
 4. Register `/prediction` subcommands `create`, `import`, `room`, `leaderboard`, `challenge`, `link`, and `connect` (the latter two require a string `code` option) through the official application setup.
 5. Authorize the Activity and confirm that a prediction appears in the same web room.
 
-Production is deployed at https://sophia-prediction.vercel.app and https://www.sophiax402.dev. Telegram and Discord registration is complete. Discord Activities are enabled with root mapping `/` to `sophia-prediction.vercel.app`, Web/iOS/Android support, and its native `/launch` entry point. Native user acceptance tests and wallet-signed transactions remain separate checks. See `deployment-verification.json` for actual endpoint results.
+The verified production origin is https://sophia-prediction.vercel.app. The configured custom-domain alias currently has a DNS failure and is not advertised as a working origin. Telegram and Discord registration is complete. Discord Activities are enabled with root mapping `/` to `sophia-prediction.vercel.app`, Web/iOS/Android support, and its native `/launch` entry point. Native user acceptance tests and wallet-signed transactions remain separate checks. See `deployment-verification.json` for actual endpoint results.
 
 ## Backup
 

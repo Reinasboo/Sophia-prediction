@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     const input = z
       .object({
         action: z.enum(["proof", "attach", "sync", "read"]),
+        layer: z.enum(["event", "sophia"]).default("event"),
         arenaId: z.string().optional(),
         predictionId: z.string().optional(),
         vaultAddress: z.string().min(32).max(44).optional(),
@@ -31,18 +32,31 @@ export async function POST(req: NextRequest) {
     if (!input.arenaId) throw Error("Arena required");
     if (input.action === "read") {
       const a = (await readState()).arenas.find((a) => a.id === input.arenaId);
-      if (!a?.members.includes(userId) || !a.vaultAddress)
+      const pool = input.layer === "event" ? a : a?.sophia;
+      if (!a?.members.includes(userId) || !pool?.vaultAddress)
         throw Error("Vault not available");
       const client = await predictClient();
-      const v = await client.fetchVault(new PublicKey(a.vaultAddress));
+      const v =
+        a.currency === "USDC"
+          ? await client.fetchBetVault(new PublicKey(pool.vaultAddress))
+          : await client.fetchVault(new PublicKey(pool.vaultAddress));
       if (!v) throw Error("Vault unavailable");
       return NextResponse.json({
         yesAtomic: v.yesTotal.toString(),
         noAtomic: v.noTotal.toString(),
+        minimumAtomic: v.minTotal.toString(),
         launched: v.launched,
+        settled: "settled" in v ? v.settled : false,
+        voided: "voided" in v ? v.voided : false,
+        voidEligibleAt:
+          "voidGraceSecs" in v
+            ? v.marketEndTs.toNumber() + v.voidGraceSecs.toNumber()
+            : undefined,
         commitEndTs: v.commitEndTs.toNumber(),
         marketEndTs: v.marketEndTs.toNumber(),
-        market: a.marketAddress ? await marketRead(a.marketAddress) : null,
+        market: pool.marketAddress
+          ? await marketRead(pool.marketAddress)
+          : null,
       });
     }
     if (!input.vaultAddress || !input.signature)
@@ -54,6 +68,7 @@ export async function POST(req: NextRequest) {
         input.vaultAddress,
         input.signature,
         input.action === "attach",
+        input.layer,
       ),
     );
   } catch (e) {

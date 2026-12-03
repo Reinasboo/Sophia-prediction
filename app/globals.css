@@ -27,6 +27,115 @@
   font-size: 16px;
   color-scheme: dark;
 }
+.invitation-landing {
+  max-width: 760px;
+  margin: 50px auto 80px;
+  padding: 44px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.invitation-symbol {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  margin-bottom: 26px;
+}
+.invitation-landing h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.invitation-landing > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.invitation-facts {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+  margin: 26px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.invitation-facts span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invitation-steps {
+  display: grid;
+  gap: 12px;
+  font-size: 13px;
+  margin: 24px 0 30px;
+}
+.invitation-steps span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.invitation-steps svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.invitation-landing > .text-link {
+  display: block;
+  margin-top: 24px;
+}
+.invitation-landing > .error-banner {
+  margin: 20px 0;
+}
+.arena-share > svg {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.arena-share > .eyebrow {
+  display: block;
+  margin-bottom: 14px;
+}
+.arena-share input {
+  font-size: 13px;
+}
+.market-launch-guide {
+  padding: 18px;
+  border: 1px solid var(--line);
+  margin: 20px 0;
+}
+.market-launch-guide h3 {
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.market-launch-guide ol {
+  padding-left: 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.market-launch-guide li {
+  padding-bottom: 8px;
+}
+@media (max-width: 760px) {
+  .invitation-landing {
+    padding: 24px;
+    margin: 20px 0 40px;
+  }
+  .invitation-landing > .button {
+    width: 100%;
+  }
+  .invitation-facts {
+    gap: 12px;
+  }
+}
 .score-explainer {
   margin: 18px 0 26px;
   font-size: 13px;
@@ -4512,6 +4621,37 @@ body {
 }
 .chain-arena .protocol-buttons {
   margin-top: 20px;
+  gap: 8px;
+}
+.chain-arena > .section-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+.chain-arena .stage-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.chain-arena .market-launch-guide {
+  padding: 14px 0 0;
+  margin: 18px 0 0;
+  border-width: 1px 0 0;
+}
+.chain-arena .market-launch-guide summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.chain-arena .market-launch-guide[open] summary {
+  margin-bottom: 16px;
+  color: var(--foreground);
+}
+.chain-arena .data-row strong {
+  overflow-wrap: anywhere;
 }
 .transaction-link {
   display: flex;

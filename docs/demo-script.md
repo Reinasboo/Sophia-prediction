@@ -3,10 +3,10 @@
 ## Consumer walkthrough
 
 1. Open Discover. Identify the explicit illustrative-data notice and the separation between group conviction and crowd reference.
-2. Create a profile; receive non-transferable points.
+2. Create a profile, connect and verify a funded devnet wallet, and confirm that no app balance is issued.
 3. Create a private arena with an exact question, evidence source, distinct YES/NO conditions, two deadlines, and minimum two forecasters.
 4. Copy its invitation. Open a separate browser profile for a second participant and join using the invitation.
-5. Both participants submit independent sealed answers, confidence, and reasoning.
+5. The creator sets up a USDC pool. Both participants fund their predictions with USDC and submit independent confidence and reasoning. The reasoning is sealed; on-chain funding is public.
 6. Show that the other participant cannot inspect the original answer before reveal. Show the SHA-256 receipt.
 7. Reveal after everyone submits or the commitment deadline passes. Verify the original hash and weighted snapshot.
 8. Add an evidence-backed counter-thesis, support/challenge it, and build a Path with an alternative branch and consequence.

@@ -65,7 +65,7 @@ if (tgToken && process.env.TELEGRAM_WEBHOOK_SECRET) {
     await jsonCall(base + "setMyName", { name: "Sophia" });
     await jsonCall(base + "setMyDescription", {
       description:
-        "Conviction, on record. Create a room, seal an independent forecast, compare your circle with the crowd, and predict what happens next. Non-cash points and separate forecasting scores.",
+        "Conviction, on record. Create a room, seal an independent forecast, compare your circle with the crowd, and predict what happens next. USDC predictions on Solana devnet and separate accuracy scores.",
     });
     await jsonCall(base + "setMyShortDescription", {
       short_description:
@@ -156,7 +156,7 @@ if (dcToken && dcId) {
       "https://discord.com/api/v10/applications/@me",
       {
         description:
-          "Sophia — Conviction, on record. The collective forecasting arena. Non-cash points; independent forecasts and separate consequence scores.",
+          "Sophia — Conviction, on record. The collective forecasting arena. USDC predictions on Solana devnet; independent forecasts and separate reaction pools.",
         icon,
         interactions_endpoint_url: app + "/api/platform/discord/interactions",
         install_params: {

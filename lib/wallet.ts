@@ -11,6 +11,7 @@ import {
 import { AnchorProvider } from "@anchor-lang/core";
 import { PmAmmClient } from "@pm-amm/sdk";
 import { quoteSwap, minOutput } from "./predict-helpers";
+import { usdcAtomic } from "./usdc";
 const PROGRAM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 let selected: { wallet: Wallet; account: WalletAccount } | undefined;
@@ -168,6 +169,13 @@ export async function protocolAction(
     commitDurationSecs: number;
     marketDurationSecs: number;
   },
+  amount = "1",
+  onSubmitted?: (result: {
+    signature: string;
+    vaultPda?: string;
+    marketPda?: string;
+  }) => void,
+  expectedWallet?: string,
 ): Promise<{
   signature: string;
   vaultPda?: string;
@@ -177,56 +185,73 @@ export async function protocolAction(
   wallet: string;
   explorer: string;
 }> {
+  const atomic = usdcAtomic(amount);
+  const humanAmount = Number(atomic) / 1_000_000;
   const descriptions: Record<string, string> = {
     "create-vault": `Create a commitment vault: ${vaultConfig?.commitDurationSecs || 120} second commitment window, ${vaultConfig?.marketDurationSecs || 300} second market, minimum 2 mUSDC. Vault authority and fee payer: your connected wallet. No collateral is deposited by this action.`,
-    "commit-yes": `Commit 1 mock USDC to YES in vault ${address}.`,
-    "commit-no": `Commit 1 mock USDC to NO in vault ${address}.`,
+    "commit-yes": `Commit ${amount} test USDC to YES in pool ${address}.`,
+    "commit-no": `Commit ${amount} test USDC to NO in pool ${address}.`,
     launch: `Launch eligible commitment vault ${address}. Network fees and account rent apply.`,
-    "buy-yes": `Spend 1 mock USDC buying YES in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
-    "buy-no": `Spend 1 mock USDC buying NO in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
-    "sell-yes": `Sell 1 YES token for mock USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
-    "sell-no": `Sell 1 NO token for mock USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
+    "buy-yes": `Spend ${amount} test USDC buying YES in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
+    "buy-no": `Spend ${amount} test USDC buying NO in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
+    "sell-yes": `Sell ${amount} YES tokens for test USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
+    "sell-no": `Sell ${amount} NO tokens for test USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
     "claim-lp": `Claim your protocol-defined committer LP position for vault ${address}.`,
     refund: `Refund an eligible failed commitment vault: ${address}.`,
     "resolve-yes": `Resolve market ${address} YES under its published resolution rules. Requires market authority and expiry.`,
     "resolve-no": `Resolve market ${address} NO under its published resolution rules. Requires market authority and expiry.`,
     claim: `Claim eligible winnings from ${address}.`,
+    "settle-pool": `Settle the resolved USDC pool ${address}. This prepares wallet claims; it does not credit an app balance.`,
+    "claim-bet": `Claim your eligible USDC payout or void refund from pool ${address}.`,
+    "void-pool": `Void unresolved pool ${address} after its published grace period. Committers can then claim pro-rata refunds; outside traders holding only one outcome token cannot claim a void refund.`,
   };
   const { client, connection, account } = await signingClient(
     descriptions[kind] || kind,
   );
+  if (expectedWallet && account.address !== expectedWallet)
+    throw Error(
+      "Reconnect the wallet verified on your Sophia profile before funding",
+    );
   let result: { signature: string; [key: string]: unknown };
   if (kind === "create-vault")
-    result = await client.send.createVault({
+    result = await client.send.createBetVault({
       name: vaultConfig?.name || "Sophia conviction arena",
       commitDurationSecs: vaultConfig?.commitDurationSecs || 120,
       marketDurationSecs: vaultConfig?.marketDurationSecs || 300,
-      minTotalUsdc: 2,
+      minTotal: 2,
+      voidGraceSecs: 300,
+      lpBps: 5000,
     });
   else {
     const key = new PublicKey(address);
     if (kind === "commit-yes" || kind === "commit-no") {
-      const v = await client.fetchVault(key);
+      const v = await client.fetchBetVault(key);
       if (!v || !v.collateralMint.equals(MINT))
         throw Error("Invalid devnet vault");
       result = {
-        signature: await client.send.vaultCommit(
+        signature: await client.send.betCommit(
           key,
           kind === "commit-yes" ? "yes" : "no",
-          1,
+          humanAmount,
         ),
       };
     } else if (kind === "launch")
-      result = await client.send.launchVaultMarket(key);
+      result = await client.send.launchBetVault(key);
     else if (kind === "resolve-yes" || kind === "resolve-no")
       result = {
-        signature: await client.send.resolveMarket(
+        signature: await client.send.resolveBetVault(
           key,
           kind === "resolve-yes" ? "yes" : "no",
         ),
       };
     else if (kind === "refund")
-      result = { signature: await client.send.refundCommit(key) };
+      result = { signature: await client.send.refundBet(key) };
+    else if (kind === "settle-pool")
+      result = { signature: await client.send.settleBetVault(key) };
+    else if (kind === "claim-bet")
+      result = { signature: await client.send.claimBet(key) };
+    else if (kind === "void-pool")
+      result = { signature: await client.send.voidBetVault(key) };
     else if (kind === "claim-lp") {
       const v = await client.fetchVault(key);
       if (!v?.launched) throw Error("Vault has not launched");
@@ -250,17 +275,22 @@ export async function protocolAction(
             : kind === "sell-yes"
               ? "yesToUsdc"
               : "noToUsdc";
-      const quote = quoteSwap(market, direction, 1_000_000);
+      const quote = quoteSwap(market, direction, Number(atomic));
       result = {
         signature: await client.send.swap(
           key,
           direction,
-          1_000_000,
+          Number(atomic),
           minOutput(quote, 100),
         ),
       };
     } else throw Error("Unsupported protocol action");
   }
+  onSubmitted?.({
+    signature: result.signature,
+    vaultPda: result.betVaultPda ? String(result.betVaultPda) : undefined,
+    marketPda: result.marketPda ? String(result.marketPda) : undefined,
+  });
   const status = await connection.getSignatureStatuses([result.signature], {
     searchTransactionHistory: true,
   });
@@ -273,6 +303,11 @@ export async function protocolAction(
     throw Error(`Transaction not verified. Inspect ${result.signature}`);
   return {
     ...result,
+    vaultPda: result.betVaultPda
+      ? String(result.betVaultPda)
+      : result.vaultPda
+        ? String(result.vaultPda)
+        : undefined,
     cluster: "devnet",
     verified: true,
     wallet: account.address,

@@ -21,9 +21,9 @@ Wallet signing additionally checks the actual devnet genesis hash `EtWTRABZaYq6i
 
 Used real SDK surface: `PmAmmClient.readOnly/fromProvider`, `fetchMarket`, `fetchVault`, `send.createVault`, `vaultCommit`, `launchVaultMarket`, `swap`, `resolveMarket`, `claimWinnings`, `claimCommitter`, `refundCommit`, and `sendIxs`. A constructor/method smoke check is in `scripts/protocol-smoke.cjs`.
 
-`send` commitment amounts are human USDC units. Swaps take raw six-decimal units. The copied official helper computes accrued quotes and minimum output with slippage. SDK fee behavior is used; points participation adds no financial fee. Protocol quote helpers currently specify the documented 2% USDC-leg fee, so review that upstream constant before any mainnet activation.
+`send` commitment amounts are human USDC units. Swaps take raw six-decimal units. The copied official helper computes accrued quotes and minimum output with slippage. SDK fee behavior is used; the application adds no separate financial fee. Protocol quote helpers currently specify the documented 2% USDC-leg fee, so review that upstream constant before any mainnet activation.
 
-Vault attachment checks ownership, devnet collateral, creator authority, unique binding, a name bound to the arena ID, a successful matching transaction, and its signer. A launch stores the actual market address and immutable on-chain commitment snapshot. LP rights are claimed through the protocol, not inferred from the points snapshot.
+Vault attachment checks ownership, devnet collateral, creator authority, unique binding, a name bound to the arena ID, a successful matching transaction, and its signer. A launch stores the actual market address and immutable on-chain commitment snapshot. New arenas use bet pools: winning-stake claims and outcome-token redemptions are separate protocol operations. No app snapshot mints a payout.
 
 Every transaction is simulated before user review/signing. Rejection/failure is surfaced. The server verifies confirmed success, signer, program invocation, and expected account. The UI links actual recorded signatures only.
 
@@ -37,7 +37,7 @@ Current documentation requires an API key for the selected Hermes-compatible end
 
 Reference and ending values must be first eligible observations at/after the published times within a 60-second tolerance, with a positive price and confidence interval at most 2%. Different exponents are compared with integers. No browser price is accepted. A previously recorded reference cannot be replaced.
 
-The supplied key is configured. Live historical requests returned HTTP 429 on two bounded checks; the app keeps the round pending. Actual source observations remain necessary for live acceptance. The points lifecycle test supplies controlled observations to test settlement logic; those are not reported as live Pyth evidence.
+The supplied key is configured. Live historical requests returned HTTP 429 on two bounded checks; the app keeps the round pending. Actual source observations remain necessary for live acceptance. The deterministic USDC receipt-fixture lifecycle test supplies controlled observations to test settlement logic; those are not reported as live Pyth evidence.
 
 ## Polymarket
 

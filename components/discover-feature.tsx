@@ -102,7 +102,7 @@ export function DiscoverFeature({
       <div className="discovery-note">
         <span>
           <ShieldCheck size={14} />
-          Independent predictions. Non-cash points.
+          Independent predictions. Backed by USDC.
         </span>
         <button onClick={guide}>
           How it works

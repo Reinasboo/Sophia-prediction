@@ -1,3 +1,4 @@
+import { fundingFixture } from "./usdc-fixtures";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
@@ -81,7 +82,14 @@ test("consequence forecasts keep separate membership, originals and scores and c
     ),
     false,
   );
+  const childFunding = await fundingFixture(
+    "consequence-owner",
+    child.id,
+    "YES",
+    "10",
+  );
   await act("consequence-owner", "predict", {
+    ...childFunding,
     arenaId: child.id,
     side: "YES",
     confidence: 80,
@@ -184,7 +192,7 @@ test("group challenges lock membership on acceptance and seasons preserve their 
     }),
   );
 });
-test("complete points lifecycle preserves sealing, immutable snapshots, resolution and idempotent scoring", async () => {
+test("verified USDC lifecycle preserves sealing, immutable snapshots, resolution and idempotent scoring", async () => {
   const a = (await act(alice, "create", definition)) as {
     id: string;
     invite: string;
@@ -200,6 +208,7 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
     2,
   );
   await act(alice, "predict", {
+    ...(await fundingFixture(alice, a.id, "YES", "10")),
     arenaId: a.id,
     side: "YES",
     confidence: 80,
@@ -231,6 +240,7 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
     async () => await act(alice, "reveal", { arenaId: a.id }),
   );
   await act(bob, "predict", {
+    ...(await fundingFixture(bob, a.id, "NO", "5")),
     arenaId: a.id,
     side: "NO",
     confidence: 75,
@@ -265,9 +275,14 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
       }),
   );
   await mutate((s) => {
-    s.arenas.find((v) => v.id === a.id)!.deadline = new Date(
-      Date.now() - 1000,
-    ).toISOString();
+    const market = s.arenas.find((v) => v.id === a.id)!;
+    market.marketAddress = "fixture-market";
+    market.chainResolution = {
+      side: "YES",
+      marketAddress: "fixture-market",
+      at: new Date().toISOString(),
+    };
+    market.deadline = new Date(Date.now() - 1000).toISOString();
   });
   await assert.rejects(
     async () =>
@@ -286,7 +301,7 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
   });
   assert.equal(
     (await readState()).profiles.find((p) => p.id === alice)!.points,
-    1100,
+    1000,
   );
   await assert.rejects(
     async () =>
@@ -294,7 +309,7 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
         arenaId: a.id,
         side: "YES",
         url: "https://example.com/result",
-        reason: "Duplicate resolution cannot award points twice.",
+        reason: "Duplicate resolution must be rejected.",
       }),
   );
   const opening = (await readState()).arenas.find(
@@ -303,24 +318,39 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
   await assert.rejects(
     async () => await act(alice, "sophia", { arenaId: a.id, side: "UP" }),
   );
-  await primeSophia(a.id, {
-    asset: "BTC",
-    feedId: "btc-test",
-    price: "10000",
-    expo: -2,
-    conf: "1",
-    publishTime: opening.referenceTime,
-    retrievedAt: opening.referenceTime,
+  await assert.rejects(
+    () =>
+      primeSophia(a.id, {
+        asset: "BTC",
+        feedId: "btc-test",
+        price: "10000",
+        expo: -2,
+        conf: "1",
+        publishTime: opening.referenceTime,
+        retrievedAt: opening.referenceTime,
+      }),
+    /pool opens/,
+  );
+  await mutate((s) => {
+    const round = s.arenas.find((v) => v.id === a.id)!.sophia!;
+    round.status = "OPEN";
   });
-  await act(alice, "sophia", { arenaId: a.id, side: "UP" });
-  await act(bob, "sophia", { arenaId: a.id, side: "DOWN" });
+  await act(alice, "sophia", {
+    arenaId: a.id,
+    side: "UP",
+    ...(await fundingFixture(alice, a.id, "UP", "1", "sophia")),
+  });
+  await act(bob, "sophia", {
+    arenaId: a.id,
+    side: "DOWN",
+    ...(await fundingFixture(bob, a.id, "DOWN", "1", "sophia")),
+  });
   await assert.rejects(
     async () => await act(alice, "sophia", { arenaId: a.id, side: "UP" }),
   );
   await mutate((s) => {
     const r = s.arenas.find((v) => v.id === a.id)!.sophia!;
     r.referenceTime = Math.floor(Date.now() / 1000) - 1000;
-    r.reference!.publishTime = r.referenceTime;
     r.deadline = new Date(Date.now() - 950000).toISOString();
   });
   const r = (await readState()).arenas.find((v) => v.id === a.id)!.sophia!;
@@ -337,11 +367,11 @@ test("complete points lifecycle preserves sealing, immutable snapshots, resoluti
   assert.equal((await completeSophia(a.id, ref, end)).result, "UP");
   assert.equal(
     (await readState()).profiles.find((p) => p.id === alice)!.points,
-    1200,
+    1000,
   );
   await assert.rejects(async () => await completeSophia(a.id, ref, end));
 });
-test("invalid deadlines, insufficient points and untrusted actions are rejected", async () => {
+test("invalid deadlines, unfunded predictions and untrusted actions are rejected", async () => {
   await assert.rejects(
     async () =>
       await act(alice, "create", {
@@ -371,12 +401,13 @@ test("invalid deadlines, insufficient points and untrusted actions are rejected"
       }),
   );
 });
-test("void refunds are idempotent", async () => {
+test("voiding is idempotent and never credits an app balance", async () => {
   const a = (await act(alice, "create", definition)) as { id: string };
   const before = (await readState()).profiles.find(
     (p) => p.id === alice,
   )!.points;
   await act(alice, "predict", {
+    ...(await fundingFixture(alice, a.id, "YES", "5")),
     arenaId: a.id,
     side: "YES",
     confidence: 80,

@@ -30,7 +30,11 @@ export default async function Page({
   ];
   if (
     !(path.length === 1 && pages.includes(path[0])) &&
-    !(path.length === 2 && path[0] === "arena" && path[1].length <= 100)
+    !(
+      path.length === 2 &&
+      ["arena", "invite"].includes(path[0]) &&
+      path[1].length <= 100
+    )
   )
     notFound();
   return <Sophia />;

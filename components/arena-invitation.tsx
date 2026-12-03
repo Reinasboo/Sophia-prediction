@@ -2,12 +2,15 @@
 import { useState } from "react";
 import { Copy, Link2, RefreshCw, Check } from "lucide-react";
 import type { Arena } from "@/lib/domain";
+import { invitationUrl } from "@/lib/invitation-links";
 export function ArenaInvitation({
   arena,
   busy,
   act,
+  origin,
 }: {
   arena: Arena;
+  origin: string;
   busy: boolean;
   act: (
     action: string,
@@ -53,7 +56,7 @@ export function ArenaInvitation({
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(
-              `${location.origin}/?invite=${arena.invite}`,
+              invitationUrl(origin, arena.invite),
             );
             setCopied(true);
             setCopyError("");

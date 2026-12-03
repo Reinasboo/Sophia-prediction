@@ -86,7 +86,6 @@ export async function platformUser(
       id,
       name,
       bio: "",
-      points: 1000,
       joined: new Date().toISOString(),
     }),
   );

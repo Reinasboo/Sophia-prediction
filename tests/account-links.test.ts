@@ -61,7 +61,7 @@ test("platform linking requires both a verified external identity and explicit w
   await approveAccountLink("link-web", hash(request.code));
   const s = await readState();
   assert.equal(canonicalProfile(s, "link-telegram"), "link-web");
-  assert.equal(s.profiles.find((p) => p.id === "link-web")!.points, 900);
+  assert.equal(s.profiles.find((p) => p.id === "link-web")!.points, 1000);
   assert.equal((await listAccountLinks("link-web")).accounts.length, 1);
   await assert.rejects(() =>
     approveAccountLink("link-web", hash(request.code)),

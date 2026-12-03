@@ -50,5 +50,34 @@ test("Supabase target migration executes, protects original forecasts, and isola
     /permission denied/,
   );
   await db.exec("reset role");
+  await db.exec(readFileSync("supabase/migrations/004_usdc_only.sql", "utf8"));
+  const history = await db.query<{ legacy_points_committed: number }>(
+    "select legacy_points_committed from predictions",
+  );
+  assert.equal(Number(history.rows[0].legacy_points_committed), 100);
+  await assert.rejects(
+    () =>
+      db.query(
+        "insert into predictions(arena_id,profile_id,commitment_hash,legacy_points_committed) values($1,$2,$3,100)",
+        [b, a, "b".repeat(64)],
+      ),
+    /new_predictions_usdc_only/,
+  );
+  const c = "33333333-3333-4333-8333-333333333333";
+  await db.query(
+    "insert into profiles(id,display_name) values($1,'USDC profile')",
+    [c],
+  );
+  await db.query(
+    "insert into predictions(arena_id,profile_id,commitment_hash,usdc_amount_atomic,funding_signature,funding_vault,funding_cluster) values($1,$2,$3,1000000,$4,'test-pool','devnet')",
+    [b, c, "c".repeat(64), "2".repeat(88)],
+  );
+  await assert.rejects(
+    () =>
+      db.exec(
+        "update predictions set usdc_amount_atomic=2000000 where usdc_amount_atomic is not null",
+      ),
+    /immutable/,
+  );
   await db.close();
 });

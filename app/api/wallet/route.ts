@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     const userId = await sessionUser(req);
     if (!userId)
       return NextResponse.json(
-        { error: "Create a points profile first" },
+        { error: "Create your profile first" },
         { status: 401 },
       );
     if (!sameOrigin(req)) throw Error("Origin rejected");

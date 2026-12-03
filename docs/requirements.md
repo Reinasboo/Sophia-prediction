@@ -14,15 +14,15 @@ Source: all 103 pages of `Sophia.pdf`, including the original master specificati
 | Profile and onboarding | Display name, guest session, wallet ownership, history, separate scores/sample sizes | Onboarding/persistence browser tested |
 | Event radar, live rooms, activity | Deadline list, source-backed upcoming events, private calendar export, activity records, SSE updates | Implemented; primary routes rendered |
 | Arena creation | Structured rules, deadlines, related asset/window, minimum forecasters, visibility | Browser/API tested |
-| Private custom markets | Invite-only binary points rooms with objective rules | Implemented; two-user API tested |
+| Private custom markets | Invite-only binary USDC pools with objective rules | Implemented; two-user API tested |
 | Curated formats | Crypto/sports/private starting formats | Implemented; production administrator-reviewed financial catalog remains an activation requirement |
 | Invitations and membership | Unguessable links, permission-checked joining, duplicate prevention | API/service tested |
 | Sealed independent conviction | AES-GCM payloads, salted SHA-256 originals, no early plaintext in responses | Service/API tested |
-| Original snapshots | Immutable points-weighted distribution; separate verified protocol snapshot on launch | Points snapshot tested; protocol snapshot needs signed live cycle |
+| Original snapshots | Immutable USDC-weighted original distribution; separate verified protocol snapshot on launch | USDC receipt-fixture snapshot tested; live protocol cycle requires a funded signing wallet |
 | Crowd comparison | Distinct group/reference values and disagreement gap | Implemented; no invented time series or claimed liquidity |
 | Public trading | Real PREDICT buy/sell controls and exact quote helper | Builds/types/API surface verified; live wallet cycle pending |
 | Event resolution | Precise rules, eligibility, evidence, authorized resolver | Service tested |
-| Disputes and corrections | Challenge window, independent authorized review, retained original resolution, point reversal on void | Implemented; tests include permission/idempotency paths |
+| Disputes and corrections | Challenge window, independent authorized review, retained original resolution, accuracy-record voiding with protocol-controlled financial claims | Implemented; tests include permission/idempotency paths |
 | Sophia consequence round | Valid reference gate, UP/DOWN, separate prediction deadline, exact window, independent settlement | Deterministic service tests; actual Pyth observation pending provider HTTP 429 resolution |
 | Results and receipts | Group/crowd/person event scores, separate consequence result, downloadable SVG receipt | Implemented; completed illustrative arena available |
 | Leaderboards | Event/Sophia/group views, Brier scores, explicit sample sizes | Implemented; no financial-volume ranking |
@@ -65,7 +65,7 @@ Source: all 103 pages of `Sophia.pdf`, including the original master specificati
 | Real PREDICT integration | Read-only program/mint/market checks verified; code uses actual installed SDK methods |
 | Wallet-signed transactions | Requires a user-connected devnet wallet and explicit signing; not performed by the agent |
 | Real price observations | Key configured; provider returned HTTP 429; actual source verification remains pending |
-| Real-money participation | Inactive; points and devnet test USDC are separate. No mainnet custody/eligibility system |
+| Real-money participation | Inactive; only devnet test USDC is enabled. No mainnet custody/eligibility system |
 | Jupiter Perps execution | Optional per master specification; explicitly unavailable in app |
 | Mobile/accessibility | Desktop/mobile route, overflow, and discovery WCAG checks pass |
 | Production build | Native Next build and TypeScript pass |
@@ -77,4 +77,4 @@ Source: all 103 pages of `Sophia.pdf`, including the original master specificati
 
 ## Completion boundary
 
-The working points application and its major interfaces are delivered in source. The complete 103-page long-term vision is **not** claimed complete. The table explicitly records unimplemented expansion features, the normalized-storage migration boundary, and missing external acceptance evidence. The remaining external steps must be performed with real credentials, a user-approved devnet wallet, and the selected deployment target.
+The USDC prediction application and its major interfaces are delivered in source. The complete 103-page long-term vision is **not** claimed complete. The table explicitly records unimplemented expansion features, the normalized-storage migration boundary, and missing external acceptance evidence. The remaining external steps must be performed with real credentials, a user-approved devnet wallet, and the selected deployment target.

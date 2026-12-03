@@ -40,7 +40,7 @@ export function enqueueAnnouncement(s: State, event: Activity) {
       connectionId: connection.id,
       arenaId: arena.id,
       groupId: connection.groupId,
-      text: `Sophia · ${arena.title}\n\n${event.text}\n\n${url.href}\nPoints only. Event and consequence scores are separate.`,
+      text: `Sophia · ${arena.title}\n\n${event.text}\n\n${url.href}\nUSDC · Solana devnet. Event and reaction pools are separate.`,
       status: "PENDING",
       attempts: 0,
       nextAttempt: Date.now(),

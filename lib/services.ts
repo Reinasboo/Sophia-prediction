@@ -1,3 +1,4 @@
+import { consumeUsdcFunding } from "./usdc-funding";
 import { randomUUID, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { enqueueAnnouncement } from "./announcements";
@@ -28,6 +29,8 @@ const side = z.enum(["YES", "NO"]);
 const id = text(1, 100);
 const date = z.string().datetime({ offset: true });
 const now = () => new Date().toISOString();
+const publicProfile = ({ points: _legacy, ...profile }: Profile): Profile =>
+  profile;
 export function addActivity(
   s: State,
   userId: string,
@@ -91,10 +94,15 @@ export async function publicState(userId?: string, examples = false) {
   const s = workspaceView(await readState(), examples);
   const permitted = s.arenas.filter(
     (a) =>
-      a.visibility === "public" || a.sample || a.members.includes(userId || ""),
+      (a.visibility === "public" &&
+        a.currency === "USDC" &&
+        !!a.marketAddress) ||
+      a.sample ||
+      a.members.includes(userId || ""),
   );
   const ids = new Set(permitted.map((a) => a.id));
   const {
+    verifiedFunding: privateFunding,
     accountMerges: privateMerges,
     groupLinkRequests: privateLinks,
     platformGroups: privateDestinations,
@@ -109,9 +117,7 @@ export async function publicState(userId?: string, examples = false) {
       invite: a.members.includes(userId || "") || a.sample ? a.invite : "",
       evidence: a.evidence,
     })),
-    profiles: s.profiles
-      .filter((p) => !p.mergedInto)
-      .map((p) => ({ ...p, wallet: p.wallet })),
+    profiles: s.profiles.filter((p) => !p.mergedInto).map(publicProfile),
     predictions: s.predictions
       .filter((p) => ids.has(p.arenaId))
       .map((p) => ({
@@ -129,10 +135,12 @@ export async function publicState(userId?: string, examples = false) {
     researchReports: (s.researchReports || []).filter((r) =>
       ids.has(r.arenaId),
     ),
-    me: s.profiles.find((p) => p.id === userId) || null,
+    me: s.profiles.find((p) => p.id === userId)
+      ? publicProfile(s.profiles.find((p) => p.id === userId)!)
+      : null,
     rankings: s.profiles
       .filter((p) => !p.mergedInto)
-      .map((p) => ({ profile: p, ...stats(s, p.id) })),
+      .map((p) => ({ profile: publicProfile(p), ...stats(s, p.id) })),
   };
 }
 export const createSchema = z
@@ -155,7 +163,7 @@ export const createSchema = z
     commitDeadline: date,
     minimum: z.number().int().min(2).max(100),
     asset: z.enum(["BTC", "ETH", "SOL"]),
-    window: z.number().int().min(60).max(86400),
+    window: z.number().int().min(300).max(86400),
     yesCondition: text(10, 2000),
     noCondition: text(10, 2000),
     resolutionSource: text(5, 2000),
@@ -199,6 +207,7 @@ export async function act(userId: string, action: string, input: unknown) {
         );
       const a: Arena = {
         ...p,
+        currency: "USDC",
         id: randomUUID(),
         creatorId: userId,
         invite: randomBytes(18).toString("hex"),
@@ -554,9 +563,15 @@ export async function act(userId: string, action: string, input: unknown) {
           side,
           confidence: z.number().int().min(50).max(99),
           reason: text(10, 3000),
-          stake: z.number().int().min(10).max(1000),
+          amount: z.union([z.string(), z.number()]),
+          signature: z.string().min(64).max(100),
         })
         .parse(data);
+      const existing = s.predictions.find(
+        (v) => v.arenaId === a.id && v.userId === userId,
+      );
+      if (existing?.funding?.signature === p.signature)
+        return { hash: existing.hash, id: existing.id };
       if (
         a.stage !== "COMMITMENT_OPEN" ||
         Date.now() >= Date.parse(a.commitDeadline)
@@ -564,7 +579,17 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("This conviction window is closed");
       if (s.predictions.some((p) => p.arenaId === a.id && p.userId === userId))
         throw Error("Your original prediction is already sealed");
-      if (user.points < p.stake) throw Error("Not enough points");
+      if (a.currency !== "USDC" || !a.vaultAddress)
+        throw Error("This USDC pool is not ready for predictions");
+      const funding = consumeUsdcFunding(
+        s,
+        userId,
+        a.id,
+        "event",
+        p.side,
+        p.signature,
+        p.amount,
+      );
       const payload = {
         side: p.side,
         confidence: p.confidence,
@@ -579,10 +604,15 @@ export async function act(userId: string, action: string, input: unknown) {
         sealed: seal(payload),
         created: now(),
         updates: [],
-        stake: p.stake,
+        stake: Number(funding.amountAtomic) / 1_000_000,
+        funding,
       };
       s.predictions.push(record);
-      user.points -= p.stake;
+      a.transactions.push({
+        signature: funding.signature,
+        kind: "usdc-prediction",
+        at: now(),
+      });
       addActivity(
         s,
         userId,
@@ -730,7 +760,19 @@ export async function act(userId: string, action: string, input: unknown) {
       return node;
     }
     if (action === "sophia") {
-      const p = z.object({ side: z.enum(["UP", "DOWN"]) }).parse(data);
+      const p = z
+        .object({
+          side: z.enum(["UP", "DOWN"]),
+          amount: z.union([z.string(), z.number()]),
+          signature: z.string().min(64).max(100),
+        })
+        .parse(data);
+      if (
+        a.sophia?.predictions.some(
+          (v) => v.userId === userId && v.funding?.signature === p.signature,
+        )
+      )
+        return { submitted: true };
       if (
         !a.sophia ||
         a.stage !== "SOPHIA_OPEN" ||
@@ -740,7 +782,27 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("The Sophia prediction window is closed");
       if (a.sophia.predictions.some((p) => p.userId === userId))
         throw Error("You already submitted a consequence prediction");
-      a.sophia.predictions.push({ userId, side: p.side, created: now() });
+      const funding = consumeUsdcFunding(
+        s,
+        userId,
+        a.id,
+        "sophia",
+        p.side === "UP" ? "YES" : "NO",
+        p.signature,
+        p.amount,
+      );
+      a.sophia.predictions.push({
+        userId,
+        side: p.side,
+        created: now(),
+        funding,
+      });
+      a.sophia.transactions ??= [];
+      a.sophia.transactions.push({
+        signature: funding.signature,
+        kind: "usdc-reaction-prediction",
+        at: now(),
+      });
       addActivity(s, userId, "sophia", "predicted the consequence", a.id);
       return { submitted: true };
     }
@@ -783,23 +845,6 @@ export async function act(userId: string, action: string, input: unknown) {
       if (p.decision === "UPHOLD") {
         a.stage = a.sophia?.result ? "COMPLETED" : "SOPHIA_OPEN";
       } else {
-        for (const prediction of s.predictions.filter(
-          (p) => p.arenaId === a.id,
-        )) {
-          const member = s.profiles.find((u) => u.id === prediction.userId);
-          if (member) {
-            if (prediction.revealed?.side === a.resolution.side)
-              member.points -= prediction.stake + 100;
-            member.points += prediction.stake;
-          }
-        }
-        if (a.sophia?.result && a.sophia.result !== "VOID") {
-          for (const prediction of a.sophia.predictions) {
-            const member = s.profiles.find((u) => u.id === prediction.userId);
-            if (member && prediction.side === a.sophia.result)
-              member.points -= 100;
-          }
-        }
         a.stage = "VOIDED";
         if (a.sophia) {
           a.sophia.result = "VOID";
@@ -826,17 +871,30 @@ export async function act(userId: string, action: string, input: unknown) {
       if (a.sample) throw Error("Sample outcomes are read-only");
       const resolverWallets = (process.env.RESOLVER_WALLETS || "").split(",");
       if (
+        a.currency !== "USDC" &&
         a.source !== "private" &&
         !resolverWallets.includes(user.wallet || "__none")
       )
         throw Error("A verified authorised resolver wallet is required");
-      if (a.source === "private" && a.creatorId !== userId)
+      if (
+        (a.currency === "USDC" || a.source === "private") &&
+        a.creatorId !== userId
+      )
         throw Error("Only the room creator can propose a private room result");
       if (a.resolution) throw Error("This event is already resolved");
       if (Date.now() < Date.parse(a.deadline))
         throw Error("The event deadline has not passed");
       if (!a.snapshot)
         throw Error("Reveal or void the group commitments first");
+      if (
+        a.currency === "USDC" &&
+        (!a.marketAddress ||
+          a.chainResolution?.side !== p.side ||
+          a.chainResolution.marketAddress !== a.marketAddress)
+      )
+        throw Error(
+          "Resolve the USDC market in your wallet and verify its outcome first",
+        );
       freezeCrowdBenchmark(a);
       a.resolution = { ...p, at: now(), by: userId };
       a.stage = "SOPHIA_OPEN";
@@ -845,20 +903,10 @@ export async function act(userId: string, action: string, input: unknown) {
         asset: a.asset,
         window: a.window,
         referenceTime,
-        deadline: new Date(
-          (referenceTime + Math.min(60, a.window / 4)) * 1000,
-        ).toISOString(),
+        deadline: new Date((referenceTime + 180) * 1000).toISOString(),
         predictions: [],
         status: "PENDING",
       };
-      for (const prediction of s.predictions.filter(
-        (p) => p.arenaId === a.id,
-      )) {
-        if (prediction.revealed?.side === p.side) {
-          const member = s.profiles.find((u) => u.id === prediction.userId);
-          if (member) member.points += prediction.stake + 100;
-        }
-      }
       addActivity(
         s,
         userId,
@@ -881,15 +929,11 @@ export async function act(userId: string, action: string, input: unknown) {
         );
       if (a.stage === "VOIDED") throw Error("Already voided");
       a.stage = "VOIDED";
-      for (const p of s.predictions.filter((p) => p.arenaId === a.id)) {
-        const member = s.profiles.find((u) => u.id === p.userId);
-        if (member) member.points += p.stake;
-      }
       addActivity(
         s,
         userId,
         "void",
-        "voided the round and returned points",
+        "voided the room; USDC refunds follow the pool’s on-chain rules",
         a.id,
       );
       return a;
@@ -897,6 +941,8 @@ export async function act(userId: string, action: string, input: unknown) {
     if (action === "fork") {
       const clone: Arena = {
         ...a,
+        currency: "USDC",
+        chainResolution: undefined,
         announcementGroupId: undefined,
         announcementConnectionIds: undefined,
         id: randomUUID(),
@@ -971,6 +1017,7 @@ export async function createImportedArena(
     if (!s.profiles.some((p) => p.id === userId))
       throw Error("Profile required");
     const arena: Arena = {
+      currency: "USDC",
       id: randomUUID(),
       title,
       description: market.description,
@@ -1033,6 +1080,8 @@ export async function completeSophia(
     if (!a?.sophia || a.sample || a.stage === "DISPUTED")
       throw Error("Round cannot settle");
     const round = a.sophia;
+    if (a.currency === "USDC" && !round.vaultAddress)
+      throw Error("Set up the USDC reaction pool first");
     if (round.result) throw Error("Round is already settled");
     if (Date.now() / 1000 < round.referenceTime + round.window)
       throw Error("Measurement window is still open");
@@ -1058,12 +1107,6 @@ export async function completeSophia(
       status: result === "VOID" ? "VOID" : "SETTLED",
     });
     a.stage = "COMPLETED";
-    for (const p of round.predictions) {
-      if (p.side === result) {
-        const u = s.profiles.find((u) => u.id === p.userId);
-        if (u) u.points += 100;
-      }
-    }
     addActivity(
       s,
       a.creatorId,
@@ -1086,6 +1129,8 @@ export async function primeSophia(arenaId: string, reference: Observation) {
       throw Error("Round cannot open");
     const r = a.sophia;
     if (r.reference) return r;
+    if (a.currency === "USDC")
+      throw Error("The USDC reaction pool opens when its creator sets it up");
     if (Date.now() >= Date.parse(r.deadline))
       throw Error(
         "The prediction submission window has closed; no late predictions are accepted",

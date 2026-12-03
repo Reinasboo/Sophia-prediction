@@ -12,12 +12,14 @@ export type Profile = {
   name: string;
   bio: string;
   wallet?: string;
-  points: number;
+  /** Archived balances are retained only for reading pre-USDC records. */
+  points?: number;
   joined: string;
   sample?: boolean;
   mergedInto?: string;
 };
 export type Prediction = {
+  funding?: UsdcFunding;
   id: string;
   userId: string;
   arenaId: string;
@@ -72,17 +74,27 @@ export type Observation = {
   retrievedAt: number;
 };
 export type SophiaRound = {
+  vaultAddress?: string;
+  marketAddress?: string;
+  transactions?: { signature: string; kind: string; at: string }[];
   asset: string;
   window: number;
   deadline: string;
   referenceTime: number;
   reference?: Observation;
   ending?: Observation;
-  predictions: { userId: string; side: "UP" | "DOWN"; created: string }[];
+  predictions: {
+    userId: string;
+    side: "UP" | "DOWN";
+    created: string;
+    funding?: UsdcFunding;
+  }[];
   result?: "UP" | "DOWN" | "VOID";
   status: "OPEN" | "PENDING" | "SETTLED" | "VOID";
 };
 export type Arena = {
+  currency?: "USDC";
+  chainResolution?: { side: Side; marketAddress: string; at: string };
   invitation?: { expires: string; maxUses: number; uses: number };
   parentArenaId?: string;
   marketObservations?: MarketObservation[];
@@ -228,6 +240,14 @@ export function groupForecast(
   };
 }
 export type State = {
+  verifiedFunding?: (UsdcFunding & {
+    userId: string;
+    arenaId: string;
+    layer: "event" | "sophia";
+    wallet: string;
+    side: Side;
+    consumed?: string;
+  })[];
   researchReports?: ResearchReport[];
   developerKeys?: {
     id: string;
@@ -267,6 +287,13 @@ export type State = {
   leagues: League[];
   accountMerges?: { from: string; to: string; platform: string; at: string }[];
   oracleChallenges?: OracleChallenge[];
+};
+export type UsdcFunding = {
+  currency: "USDC";
+  cluster: "devnet";
+  amountAtomic: string;
+  signature: string;
+  vaultAddress: string;
 };
 export type ResearchReport = {
   id: string;

@@ -10,7 +10,8 @@ const fields: Record<string, string> = {
   resolutionSource: "Result source",
   reason: "Reasoning",
   name: "Display name",
-  stake: "Points",
+  amount: "USDC amount",
+  signature: "Transaction signature",
   url: "Source link",
 };
 export function apiError(
