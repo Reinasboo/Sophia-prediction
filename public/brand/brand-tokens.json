@@ -1,0 +1,24 @@
+{
+  "brand": "Sophia",
+  "tagline": "Conviction, on record.",
+  "descriptor": "The collective forecasting arena.",
+  "colors": {
+    "graphite": "#111113",
+    "paper": "#F1EFE9",
+    "signal": "#FF8B70",
+    "slate": "#A2A1A9",
+    "sage": "#A9C9B1",
+    "signalInk": "#B63F28"
+  },
+  "typography": {
+    "display": "Manrope",
+    "body": "DM Sans",
+    "wordmark": "Custom outlined Manrope 600; clipped i-dot; optical spacing"
+  },
+  "clearSpace": "At least 1/4 of the symbol height on each side",
+  "minimumSizes": {
+    "symbol": 16,
+    "lockup": 120
+  },
+  "version": "1.0"
+}

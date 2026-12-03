@@ -1,0 +1,228 @@
+export { BrandSymbol as Mark } from "./brand-logo";
+export function Orbit() {
+  return (
+    <svg className="orbit-art" viewBox="0 0 600 400" aria-hidden="true">
+      <defs>
+        <radialGradient id="orb">
+          <stop offset="0" stopColor="#ff9a84" />
+          <stop offset=".45" stopColor="#ff674c" />
+          <stop offset=".82" stopColor="#cc3b27" />
+          <stop offset="1" stopColor="#4a211c" />
+        </radialGradient>
+        <linearGradient id="ring" x1="0" x2="1">
+          <stop stopColor="#44312c" />
+          <stop offset=".5" stopColor="#ff9b81" />
+          <stop offset="1" stopColor="#4d2620" />
+        </linearGradient>
+        <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M28 0H0V28" fill="none" stroke="#40332d" strokeWidth=".4" />
+        </pattern>
+      </defs>
+      <rect width="600" height="400" fill="url(#grid)" opacity=".5" />
+      <g transform="translate(320 210) rotate(-27)">
+        <ellipse
+          rx="235"
+          ry="78"
+          fill="none"
+          stroke="url(#ring)"
+          strokeWidth="1.3"
+        />
+        <ellipse
+          rx="195"
+          ry="125"
+          fill="none"
+          stroke="#57413a"
+          strokeDasharray="3 7"
+        />
+        <ellipse rx="146" ry="185" fill="none" stroke="#50372f" />
+        <circle r="110" fill="url(#orb)" />
+        <g stroke="#692b22" opacity=".5" fill="none">
+          <ellipse rx="110" ry="32" />
+          <ellipse rx="110" ry="65" />
+          <ellipse rx="32" ry="110" />
+          <ellipse rx="65" ry="110" />
+          <path d="M-110 0h220M0-110v220" />
+        </g>
+        <path
+          d="M-235 0a235 78 0 0 0 470 0"
+          stroke="url(#ring)"
+          strokeWidth="3"
+          fill="none"
+        />
+        <circle cx="-205" cy="38" r="12" fill="#eac9ba" />
+        <circle cx="164" cy="-55" r="6" fill="#ff7657" />
+        <circle cx="35" cy="-179" r="5" fill="#a2a28d" />
+      </g>
+      <g fontFamily="monospace" fontSize="10" fill="#c7a79b" letterSpacing="2">
+        <text x="100" y="76">
+          COLLECTIVE INTELLIGENCE
+        </text>
+        <text x="400" y="350">
+          THE NEXT CHAPTER
+        </text>
+      </g>
+      <path d="M93 93h32m-16-16v32M492 81h22m-11-11v22" stroke="#896251" />
+    </svg>
+  );
+}
+export function ArenaArt({
+  kind,
+  large = false,
+}: {
+  kind: string;
+  large?: boolean;
+}) {
+  const color =
+    kind === "bitcoin"
+      ? "#d78e2c"
+      : kind === "solana"
+        ? "#b7b4df"
+        : kind === "ethereum"
+          ? "#8b93ce"
+          : kind === "stadium"
+            ? "#a2b8a2"
+            : kind === "ai"
+              ? "#b6b7a7"
+              : "#c5aa87";
+  return (
+    <div
+      className={`arena-art art-${kind} ${large ? "large" : ""}`}
+      style={{ "--art-color": color } as React.CSSProperties}
+    >
+      <svg viewBox="0 0 400 210" aria-hidden="true">
+        <defs>
+          <pattern
+            id={`p-${kind}`}
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path d="M20 0H0V20" fill="none" stroke={color} strokeWidth=".4" />
+          </pattern>
+        </defs>
+        <rect width="400" height="210" fill={`url(#p-${kind})`} opacity=".16" />
+        {kind === "bitcoin" ? (
+          <g transform="translate(205 105) rotate(-18)">
+            <circle r="77" fill="#9b5c20" />
+            <circle r="70" fill="#ce8a34" stroke="#edbf6c" strokeWidth="2" />
+            <circle r="60" fill="none" stroke="#f2c676" strokeDasharray="2 4" />
+            <text
+              x="-27"
+              y="33"
+              fontSize="96"
+              fill="#f6ce8c"
+              fontFamily="Arial"
+              fontWeight="bold"
+            >
+              ₿
+            </text>
+            <path
+              d="M-125-40h32m190 85h40M-130 60h14m213-125h25"
+              stroke="#ad7841"
+            />
+          </g>
+        ) : kind === "solana" ? (
+          <g transform="translate(135 55) rotate(-8 65 50)">
+            <path
+              d="M20 0h122l-23 22H-3Zm-23 40h122l23 22H20Zm23 40h122l-23 22H-3Z"
+              fill="#bdb8e7"
+            />
+            <path
+              d="M-25-15h180v132H-25Z"
+              fill="none"
+              stroke="#7f7b9c"
+              strokeDasharray="2 6"
+            />
+          </g>
+        ) : kind === "ethereum" ? (
+          <g transform="translate(200 105)">
+            <path d="M0-82 51 2 0 29-51 2Z" fill="#9da7e9" />
+            <path d="m0 39 51-28L0 86-51 11Z" fill="#6a73b2" />
+            <path d="M0-82v111L51 2Z" fill="#737dbf" />
+          </g>
+        ) : kind === "stadium" ? (
+          <g transform="translate(200 108) rotate(-10)">
+            <ellipse
+              rx="142"
+              ry="77"
+              fill="#29392e"
+              stroke="#718374"
+              strokeWidth="12"
+            />
+            <ellipse
+              rx="123"
+              ry="60"
+              fill="#3a5741"
+              stroke="#a5b6a4"
+              strokeWidth="3"
+            />
+            <rect
+              x="-80"
+              y="-37"
+              width="160"
+              height="74"
+              fill="#56744d"
+              stroke="#a3b798"
+            />
+            <path
+              d="M0-37v74m-80-52h25v30h-25m160-30H55v30h25"
+              fill="none"
+              stroke="#a3b798"
+            />
+            <circle r="16" fill="none" stroke="#a3b798" />
+          </g>
+        ) : kind === "ai" ? (
+          <g transform="translate(200 105)">
+            {Array.from({ length: 12 }, (_, i) => (
+              <ellipse
+                key={i}
+                rx={70}
+                ry={28}
+                fill="none"
+                stroke="#b4b9a3"
+                opacity=".7"
+                transform={`rotate(${i * 15})`}
+              />
+            ))}
+            <circle r="8" fill="#d7dcc5" />
+          </g>
+        ) : kind === "gaming" ? (
+          <g transform="translate(200 108)">
+            <path
+              d="M-68-35Q-88-35-96 28q-6 35 20 28l39-24h74l39 24q26 7 20-28L85-11Q81-35 62-35Z"
+              fill="#73628b"
+              stroke="#b5a5d2"
+              strokeWidth="3"
+            />
+            <path d="M-60-10v38m-19-19h38" stroke="#d1c7e1" strokeWidth="8" />
+            <circle cx="56" cy="2" r="7" fill="#e6b5a1" />
+            <circle cx="71" cy="17" r="7" fill="#b2cab1" />
+          </g>
+        ) : (
+          <g fill="#a38a68" stroke="#d3b78e" strokeWidth="1">
+            <path d="m100 65 100-43 100 43Z" />
+            {[115, 157, 199, 241, 283].map((x) => (
+              <path key={x} d={`M${x} 70h18v95h-18Z`} />
+            ))}
+            <path d="M90 169h220v13H90Zm-10 16h240v10H80Z" />
+          </g>
+        )}
+      </svg>
+      <span className="art-caption">
+        {kind === "bitcoin"
+          ? "BTC / THE CONVICTION TRADE"
+          : kind === "solana"
+            ? "SOL / THE NEXT FRONTIER"
+            : kind === "stadium"
+              ? "FOOTBALL / EVERY POINT MATTERS"
+              : kind === "ai"
+                ? "TECHNOLOGY / THE OPEN QUESTION"
+                : kind === "ethereum"
+                  ? "ETH / THE SECOND CHAPTER"
+                  : kind === "gaming"
+                    ? "FRIENDS / GAME ON"
+                    : "MACRO / A WORLD IN MOTION"}
+      </span>
+    </div>
+  );
+}

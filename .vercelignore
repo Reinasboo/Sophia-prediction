@@ -1,0 +1,10 @@
+.env*
+.data/
+.tools/
+tmp/
+Sophia.pdf
+requirements-source.txt
+test-results/
+playwright-report/
+.git/
+docs/screenshots/

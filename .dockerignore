@@ -1,0 +1,13 @@
+node_modules
+.next
+.env*
+.data
+.git
+.tools
+tmp
+test-results
+playwright-report
+Sophia.pdf
+requirements-source.txt
+tests
+docs

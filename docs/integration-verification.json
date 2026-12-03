@@ -1,0 +1,76 @@
+{
+  "checkedAt": "2026-12-03T10:49:35.744Z",
+  "rpc": "https://api.devnet.solana.com",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "mint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "sdk": "0.2.0",
+  "transactionProof": "Not performed: requires user wallet approval. No keypair was generated and no funds were requested.",
+  "solana": {
+    "ok": true,
+    "data": {
+      "version": {
+        "feature-set": 1591744305,
+        "solana-core": "4.5.0-rc.1"
+      },
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+    }
+  },
+  "programAccount": {
+    "ok": true,
+    "data": {
+      "executable": true,
+      "owner": "BPFLoaderUpgradeab1e11111111111111111111111"
+    }
+  },
+  "collateral": {
+    "ok": true,
+    "data": {
+      "parsed": {
+        "info": {
+          "decimals": 6,
+          "freezeAuthority": null,
+          "isInitialized": true,
+          "mintAuthority": "EftrgEw3B744jSihxjrWcX7pW7Y6WTxBJw7RhrGbU2vi",
+          "supply": "3604455000000"
+        },
+        "type": "mint"
+      },
+      "program": "spl-token",
+      "space": 82
+    }
+  },
+  "marketRead": {
+    "ok": true,
+    "data": {
+      "count": 4643,
+      "examples": [
+        {
+          "address": "1VnYtiatnfq97m5MmmZKeKdER9tqB12mtnTtA8HYsUU",
+          "resolved": false,
+          "endTs": "1796193358",
+          "collateral": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"
+        },
+        {
+          "address": "1a5271tnEsfPZpnDzZNH8yo5e6SPc6cwZX46cZ3TU3t",
+          "resolved": true,
+          "endTs": "1791016683",
+          "collateral": "6TaWDRZu1fFsTGwDQbh1bJv11SRXcRh8iJWWw2sakoLH"
+        },
+        {
+          "address": "1cV3BwchMbUg65hRRLTEviAWFRzARz5G4CEAwfiX6a9",
+          "resolved": false,
+          "endTs": "1796418000",
+          "collateral": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"
+        }
+      ]
+    }
+  },
+  "polymarket": {
+    "ok": true,
+    "data": {
+      "count": 1,
+      "slug": "kraken-ipo-in-2025",
+      "marketCount": 7
+    }
+  }
+}

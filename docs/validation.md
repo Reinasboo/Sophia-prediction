@@ -1,0 +1,31 @@
+# Validation record
+
+December 3, 2026.
+
+- TypeScript: passed.
+- Native optimized Next.js production build: passed.
+- Domain/service tests: 31 passing, including embedded PostgreSQL runtime, normalized migration privacy, and minimum-sample reputation tests.
+- Desktop/mobile browser and multi-user API checks: 17 passing checks in the final suite; one desktop-only mobile drawer check skipped.
+- Real read-only integration verification: devnet genesis/program/mint, installed SDK market reads, and public Polymarket API passed. Evidence is in `integration-verification.json`.
+- PREDICT API surface smoke check: passed, without sending transactions.
+- Docker execution: unavailable on this workstation.
+- Browser-access host: unavailable for an interactive preview handoff. Automated Chromium screenshots and flows were used for app verification.
+- Telegram bot identity: verified using the supplied token, without sending a message. Public username filled automatically; webhook is not registered.
+- Pyth: credential configured; live requests returned HTTP 429 on two bounded checks. No invented reference or settlement was substituted.
+- User-signed transactions, live Pyth observations, Telegram/Discord registered-app checks, and hosted URL verification: still pending external activation and wallet signing.
+
+The test harness uses generated in-memory test identities/signatures and controlled price observations where appropriate. These are not claimed as live financial activity. Illustrative data is labeled throughout the app.
+
+The final browser suite runs the optimized production build on port 3100 with an isolated `.data/e2e` database. It does not reuse the user's local app server. Earlier development-server/font-loading timeouts were resolved by self-hosting licensed fonts and using the production server for end-to-end verification. The final refinement suite passed 17 browser/API checks in 58.5 seconds, including Research accessibility, profile disclosures, source import prefilling, calendar export, keyboard bookmark toggling, and mobile drawer focus. One mobile-only test is skipped in the desktop project.
+
+`dependency-audit.json` records actual upstream advisories. These are retained as known production-hardening work rather than hidden by incompatible forced upgrades.
+
+New feature tests cover two-sided identity/group linking, conflict and duplicate protection, private Oracle challenges, exact frozen benchmarks, live-reference response validation, historical group comparisons, hashed scoped developer keys, and cited research parsing. Announcement delivery and paid research are tested with injected providers; no real outbound post or paid model request was made.
+
+Live Event Radar read verification returned 12 supported upcoming source events; see `radar-verification.json`. Calendar tests exercise UTF-8 line folding, injection escaping, private invite exclusion, and illustrative/void event exclusion. A newly configured Supabase direct URI was detected during final preview startup. DNS inspection found one IPv6 record and no IPv4 record; the workstation cannot reach that direct endpoint. A separate explicit SQLite preview command preserves the hosted settings.
+
+Final local preview verification: `/api/health`, `/api/state`, and `/radar` returned HTTP 200 in explicit SQLite preview mode. The existing eight illustrative arenas were preserved. Hosted configuration remains intact in `.env.local`; the Session Pooler URI is needed for hosted verification from this workstation.
+
+UI refinement: replaced the promotional hero with an actual featured-arena comparison, moved the side rail below the feed, unified neutral surface/typography/form styles, introduced compact mobile cards, and grouped profile integration controls behind accessible disclosures. Bookmark controls are standalone buttons with persistent save/unsave state; saving does not join a room or bypass private-room permissions. Research and Oracle controls explain participation requirements before accepting input. The mobile drawer confines keyboard focus and supports Escape.
+
+Brand validation: the four lockups contain outlined vectors rather than external font dependencies. Tests verify PNG dimensions, favicon ICO sizes, manifest references, token consistency and bundled OFL notices. The six-page PDF was rendered and visually inspected; all six page contents clear their footer, with no detected overlap. The wordmark derives from Manrope 600 with custom spacing and a clipped i-dot; it is not represented as a newly designed font family.

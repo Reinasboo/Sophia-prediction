@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import "./premium.css";
+import { PlatformLaunch } from "@/components/platform-launch";
+import { BRAND } from "@/lib/brand";
+import { pageMetadata, siteOrigin } from "@/lib/site-metadata";
+export const viewport = { themeColor: BRAND.colors.graphite };
+export const metadata: Metadata = {
+  ...pageMetadata(),
+  metadataBase: siteOrigin(),
+  title: `Sophia — ${BRAND.tagline}`,
+  description:
+    "A new arena for collective intelligence. Predict with your circle, challenge the crowd, and discover what happens next.",
+  manifest: "/brand/site.webmanifest",
+  applicationName: "Sophia",
+  icons: {
+    icon: [
+      { url: "/icon.svg?v=sophia-1", type: "image/svg+xml" },
+      {
+        url: "/brand/icons/sophia-icon-32.png?v=sophia-1",
+        type: "image/png",
+        sizes: "32x32",
+      },
+    ],
+    shortcut: "/favicon.ico?v=sophia-1",
+    apple: {
+      url: "/apple-icon.png?v=sophia-1",
+      sizes: "180x180",
+      type: "image/png",
+    },
+  },
+  appleWebApp: { capable: true, title: "Sophia", statusBarStyle: "default" },
+  other: {
+    "msapplication-TileColor": BRAND.colors.graphite,
+    "msapplication-TileImage": "/brand/icons/sophia-icon-192.png",
+  },
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <PlatformLaunch />
+        {children}
+      </body>
+    </html>
+  );
+}

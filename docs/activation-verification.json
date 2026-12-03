@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-03T17:31:15.165Z",
+  "database": {
+    "ok": false,
+    "code": "28P01"
+  },
+  "discord": {
+    "ok": true,
+    "status": 200,
+    "applicationMatches": true,
+    "publicClientMatches": true,
+    "publicKeyMatches": true,
+    "interactionEndpoint": null,
+    "name": "sophia"
+  },
+  "telegram": {
+    "ok": true,
+    "username": "Sophiapredbot",
+    "publicNameMatches": false
+  }
+}

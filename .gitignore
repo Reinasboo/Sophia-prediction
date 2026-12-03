@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.data/
+.tools/
+tmp/
+playwright-report/
+test-results/
+*.tsbuildinfo
+Sophia.pdf
+requirements-source.txt
+
+.vercel

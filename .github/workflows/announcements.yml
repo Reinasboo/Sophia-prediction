@@ -1,0 +1,26 @@
+name: Deliver Sophia announcements
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sophia-announcements
+  cancel-in-progress: false
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Process explicitly approved room announcements
+        env:
+          SOPHIA_APP_URL: ${{ secrets.SOPHIA_APP_URL }}
+          SOPHIA_CRON_SECRET: ${{ secrets.SOPHIA_CRON_SECRET }}
+        run: |
+          test -n "$SOPHIA_APP_URL"
+          test -n "$SOPHIA_CRON_SECRET"
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            --request POST \
+            --header "Authorization: Bearer $SOPHIA_CRON_SECRET" \
+            "$SOPHIA_APP_URL/api/jobs/announcements"
