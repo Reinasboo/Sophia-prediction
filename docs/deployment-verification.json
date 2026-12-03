@@ -1,113 +1,47 @@
 {
-  "checkedAt": "2026-12-03T18:53:01.762Z",
-  "url": "https://sophia-prediction.vercel.app",
-  "health": {
-    "status": 200,
-    "body": {
-      "ok": true,
+  "checkedAt": "2026-12-03T20:15:52.660Z",
+  "origin": "https://sophia-prediction.vercel.app",
+  "checks": {
+    "health": {
+      "status": 200,
       "storage": "postgres",
-      "cluster": "devnet",
-      "services": {
-        "points": true,
-        "predict": true,
-        "pyth": true,
-        "telegram": true,
-        "discord": true,
-        "perps": false,
-        "research": false,
-        "announcements": true,
-        "developerApi": true
-      },
-      "notes": {
-        "predict": "Requires a connected wallet, devnet funds, and successful simulation; no transaction is implied by readiness.",
-        "pyth": "Configured means a key is present; connectivity is verified during a price request."
-      }
-    }
-  },
-  "concurrentState": {
-    "statuses": [
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200,
-      200
-    ],
-    "arenas": 0
-  },
-  "workspace": {
-    "examplesExcluded": true,
-    "exampleModeStatus": 200
-  },
-  "/brand": {
-    "status": 200,
-    "contentType": "text/html; charset=utf-8"
-  },
-  "/brand/social/sophia-open-graph.png": {
-    "status": 200,
-    "contentType": "image/png"
-  },
-  "/favicon.ico": {
-    "status": 200,
-    "contentType": "image/vnd.microsoft.icon"
-  },
-  "telegramRejectsUnauthenticated": true,
-  "telegramAuthenticatedNoMessage": {
-    "status": 200,
-    "body": {
-      "ok": true
-    }
-  },
-  "discordRejectsUnsigned": true,
-  "unauthenticatedAction": {
-    "status": 401,
-    "body": {
-      "error": "Create a profile to continue"
-    }
-  },
-  "worker": {
-    "status": 200,
-    "body": {
-      "results": []
-    }
-  },
-  "discord": {
-    "applicationVerified": true,
-    "embeddedEnabled": true,
-    "interactionEndpoint": "https://sophia-prediction.vercel.app/api/platform/discord/interactions",
-    "commands": [
-      {
-        "name": "prediction",
-        "type": 1
-      },
-      {
-        "name": "launch",
-        "type": 4,
-        "handler": 2
-      }
-    ],
-    "activityMapping": {
-      "prefix": "/",
-      "target": "sophia-prediction.vercel.app",
-      "verifiedVia": "Discord Developer Portal saved successfully",
-      "platforms": [
-        "Web",
-        "iOS",
-        "Android"
-      ]
+      "currency": "USDC",
+      "cluster": "devnet"
     },
-    "nativeLaunchVerified": false
+    "workspace": {
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "pointsOmitted": true,
+      "privateFundingOmitted": true,
+      "examplesExcluded": true
+    },
+    "/": {
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    "/brand": {
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    "/brand/social/sophia-open-graph.png": {
+      "status": 200,
+      "type": "image/png"
+    },
+    "/favicon.ico": {
+      "status": 200,
+      "type": "image/vnd.microsoft.icon"
+    },
+    "invalidInvitation": 404,
+    "telegramRejectsUnsigned": 401,
+    "discordRejectsUnsigned": 401
   },
-  "telegramWebhook": {
-    "ok": true,
-    "url": "https://sophia-prediction.vercel.app/api/platform/telegram/webhook",
-    "pendingUpdateCount": 0
-  },
-  "scheduling": {
-    "immediateDispatch": true,
-    "vercelFallback": "0 8 * * *",
-    "githubFiveMinuteRetries": "Blocked by GitHub account billing lock"
-  }
+  "financialAcceptance": "Pending an explicitly approved funded wallet lifecycle; no transaction was sent by this verifier."
 }
