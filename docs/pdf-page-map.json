@@ -1116,7 +1116,7 @@
       "implementationReferences": [
         "components/oracle-challenges.tsx",
         "components/leagues.tsx",
-        "lib/receipts.ts"
+        "lib/receipt.ts"
       ],
       "acceptanceRegister": "docs/pdf-acceptance.md",
       "fullyAccepted": false
@@ -1128,7 +1128,7 @@
       "implementationReferences": [
         "components/oracle-challenges.tsx",
         "components/leagues.tsx",
-        "lib/receipts.ts"
+        "lib/receipt.ts"
       ],
       "acceptanceRegister": "docs/pdf-acceptance.md",
       "fullyAccepted": false

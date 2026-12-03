@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T18:09:20.667Z",
+  "checkedAt": "2026-12-03T18:53:01.762Z",
   "url": "https://sophia-prediction.vercel.app",
   "health": {
     "status": 200,
@@ -25,8 +25,21 @@
     }
   },
   "concurrentState": {
-    "statuses": [200, 200, 200, 200, 200, 200, 200, 200],
-    "arenas": 8
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "arenas": 0
+  },
+  "workspace": {
+    "examplesExcluded": true,
+    "exampleModeStatus": 200
   },
   "/brand": {
     "status": 200,
@@ -79,7 +92,11 @@
       "prefix": "/",
       "target": "sophia-prediction.vercel.app",
       "verifiedVia": "Discord Developer Portal saved successfully",
-      "platforms": ["Web", "iOS", "Android"]
+      "platforms": [
+        "Web",
+        "iOS",
+        "Android"
+      ]
     },
     "nativeLaunchVerified": false
   },
