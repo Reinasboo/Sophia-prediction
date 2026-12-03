@@ -48,23 +48,38 @@ async function initialize() {
         idle_timeout: 20,
         prepare: false,
       });
-      await storage.pg.unsafe("CREATE SCHEMA IF NOT EXISTS sophia_private");
-      await storage.pg.unsafe(
-        "CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_links(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,platform TEXT NOT NULL,external_id TEXT,external_name TEXT,expires BIGINT NOT NULL,confirmed INTEGER NOT NULL DEFAULT 0)",
-      );
-      await storage.pg.unsafe(
-        `CREATE TABLE IF NOT EXISTS sophia_private.runtime_app_state(id INTEGER PRIMARY KEY CHECK(id=1),json JSONB NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_sessions(token TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_challenges(token TEXT PRIMARY KEY,message TEXT NOT NULL,expires BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,window_start BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_state_revision(id INTEGER PRIMARY KEY CHECK(id=1),version BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_accounts(platform TEXT NOT NULL,external_id TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(platform,external_id));CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_updates(id TEXT PRIMARY KEY,created_at BIGINT NOT NULL);REVOKE ALL ON ALL TABLES IN SCHEMA sophia_private FROM PUBLIC;`,
-      );
-      await storage.pg.unsafe(
-        `DO $$ DECLARE t text; r text; BEGIN FOREACH t IN ARRAY ARRAY['app_state','sessions','challenges','rate_limits','state_revision','platform_accounts','platform_updates','platform_links'] LOOP EXECUTE format('ALTER TABLE sophia_private.runtime_%I ENABLE ROW LEVEL SECURITY',t); FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated') LOOP EXECUTE format('REVOKE ALL ON TABLE sophia_private.runtime_%I FROM %I',t,r); END LOOP; END LOOP; END $$;`,
-      );
-      await storage.pg.unsafe(
-        "INSERT INTO sophia_private.runtime_app_state VALUES(1,$1::jsonb) ON CONFLICT DO NOTHING",
-        [JSON.stringify(seed())],
-      );
-      await storage.pg.unsafe(
-        "INSERT INTO sophia_private.runtime_state_revision VALUES(1,1) ON CONFLICT DO NOTHING",
-      );
+      await storage.pg.begin(async (tx) => {
+        await tx.unsafe("SELECT pg_advisory_xact_lock(1397706824)");
+        const ready = await tx.unsafe(
+          "SELECT to_regclass('sophia_private.runtime_schema_meta') AS ready",
+        );
+        if (ready[0]?.ready) {
+          const version = await tx.unsafe(
+            "SELECT version FROM sophia_private.runtime_schema_meta WHERE id=1",
+          );
+          if (Number(version[0]?.version) >= 1) return;
+        }
+        await tx.unsafe("CREATE SCHEMA IF NOT EXISTS sophia_private");
+        await tx.unsafe(
+          "CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_links(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,platform TEXT NOT NULL,external_id TEXT,external_name TEXT,expires BIGINT NOT NULL,confirmed INTEGER NOT NULL DEFAULT 0)",
+        );
+        await tx.unsafe(
+          `CREATE TABLE IF NOT EXISTS sophia_private.runtime_app_state(id INTEGER PRIMARY KEY CHECK(id=1),json JSONB NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_sessions(token TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_challenges(token TEXT PRIMARY KEY,message TEXT NOT NULL,expires BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,window_start BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_state_revision(id INTEGER PRIMARY KEY CHECK(id=1),version BIGINT NOT NULL);CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_accounts(platform TEXT NOT NULL,external_id TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(platform,external_id));CREATE TABLE IF NOT EXISTS sophia_private.runtime_platform_updates(id TEXT PRIMARY KEY,created_at BIGINT NOT NULL);REVOKE ALL ON ALL TABLES IN SCHEMA sophia_private FROM PUBLIC;`,
+        );
+        await tx.unsafe(
+          `DO $$ DECLARE t text; r text; BEGIN FOREACH t IN ARRAY ARRAY['app_state','sessions','challenges','rate_limits','state_revision','platform_accounts','platform_updates','platform_links'] LOOP EXECUTE format('ALTER TABLE sophia_private.runtime_%I ENABLE ROW LEVEL SECURITY',t); FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated') LOOP EXECUTE format('REVOKE ALL ON TABLE sophia_private.runtime_%I FROM %I',t,r); END LOOP; END LOOP; END $$;`,
+        );
+        await tx.unsafe(
+          "INSERT INTO sophia_private.runtime_app_state VALUES(1,$1::jsonb) ON CONFLICT DO NOTHING",
+          [JSON.stringify(seed())],
+        );
+        await tx.unsafe(
+          "INSERT INTO sophia_private.runtime_state_revision VALUES(1,1) ON CONFLICT DO NOTHING",
+        );
+        await tx.unsafe(
+          "CREATE TABLE IF NOT EXISTS sophia_private.runtime_schema_meta(id INTEGER PRIMARY KEY,version INTEGER NOT NULL);ALTER TABLE sophia_private.runtime_schema_meta ENABLE ROW LEVEL SECURITY;REVOKE ALL ON sophia_private.runtime_schema_meta FROM PUBLIC;INSERT INTO sophia_private.runtime_schema_meta VALUES(1,1) ON CONFLICT(id) DO UPDATE SET version=1",
+        );
+      });
     } else {
       const dir = process.env.SOPHIA_DATA_DIR || ".data";
       mkdirSync(dir, { recursive: true });

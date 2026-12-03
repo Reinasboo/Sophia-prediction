@@ -43,10 +43,10 @@ npm run start -- --port 3000
 | Solana proofs | Hash-only memo transaction, simulation, user review/signature, server verification | User-approved wallet signature |
 | Polymarket | Public Gamma API import into independent private points rooms | Public API connectivity verified; individual imports depend on current open markets |
 | Pyth | Authenticated timestamp observations, freshness/confidence checks, immutable reference, exact-integer settlement | Key configured; provider returned HTTP 429 on live verification |
-| Telegram | HMAC-verified Mini App identity, webhook-secret validation, market-link import, room/deep links; `@Sophiapredbot` verified | HTTPS deployment, webhook registration, in-Telegram test |
-| Discord | Embedded App SDK authorization, server token exchange, Ed25519-verified slash-command interactions | App credentials, Activity URL mapping, command registration, in-Discord test |
+| Telegram | `@Sophiapredbot`: branded profile, commands, WebApp menu, registered HTTPS webhook; authenticated and rejected webhook requests verified | In-Telegram user acceptance test |
+| Discord | Activities enabled; root mapped to production; Web/iOS/Android enabled; native `/launch`, seven `/prediction` subcommands, signed interactions and PKCE authentication | In-Discord user acceptance test |
 | Jupiter Perps | Explicit external advanced-trading boundary | In-app execution deliberately unavailable; no executed position is simulated |
-| Hosting | Production build, Dockerfile, Compose, health endpoint | Hosting target and deployment credentials |
+| Hosting | Vercel production deployed with shared Supabase PostgreSQL; health, concurrent reads and endpoints verified | GitHub billing lock prevents five-minute scheduled Actions; daily Vercel retry fallback configured |
 
 `docs/integration-verification.json` records real read-only checks: devnet genesis, executable program, collateral mint, SDK market reads, and public Polymarket API. It contains no fabricated transaction signatures.
 

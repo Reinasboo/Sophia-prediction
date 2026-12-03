@@ -45,7 +45,7 @@ Docker is not installed in the current workstation; the container configuration 
 4. Register `/prediction` subcommands `create`, `import`, `room`, `leaderboard`, `challenge`, `link`, and `connect` (the latter two require a string `code` option) through the official application setup.
 5. Authorize the Activity and confirm that a prediction appears in the same web room.
 
-Platform registration, deployment, and wallet-signature acceptance checks require the user's external accounts. They have not been represented as completed.
+Production is deployed at https://sophia-prediction.vercel.app and https://www.sophiax402.dev. Telegram and Discord registration is complete. Discord Activities are enabled with root mapping `/` to `sophia-prediction.vercel.app`, Web/iOS/Android support, and its native `/launch` entry point. Native user acceptance tests and wallet-signed transactions remain separate checks. See `deployment-verification.json` for actual endpoint results.
 
 ## Backup
 
@@ -57,7 +57,7 @@ On Groups, the collective owner generates a connection command. A Telegram group
 
 On the room's Rules tab, its creator can explicitly share the question and invite link with connected destinations. This freezes the approved destination IDs; adding another chat later requires the creator to enable sharing again. Disabling sharing cancels pending jobs. Disconnecting a destination prevents its pending jobs from sending.
 
-Run `npm run announcements:once` from a scheduler to process up to ten queued jobs, or POST to `/api/jobs/announcements` with `Authorization: Bearer CRON_SECRET`. The worker reads the same persistent store as the app. The local generated `CRON_SECRET` is already in `.env.local`; put it in the host's secret environment. Use `TELEGRAM_BOT_TOKEN` for Telegram and `DISCORD_BOT_TOKEN` for Discord; an OAuth client secret cannot send bot messages. No scheduler is automatically registered by the app.
+Run `npm run announcements:once` from a scheduler to process up to ten queued jobs, or POST to `/api/jobs/announcements` with `Authorization: Bearer CRON_SECRET`. The worker reads the same persistent store as the app. Use `TELEGRAM_BOT_TOKEN` for Telegram and `DISCORD_BOT_TOKEN` for Discord; an OAuth client secret cannot send bot messages. Production actions trigger immediate background dispatch. A daily Vercel cron at 08:00 UTC provides fallback retries within the Hobby plan. The five-minute GitHub Actions workflow is configured with repository secrets, but GitHub currently blocks its jobs because of an account billing lock; it cannot provide timely retries until that lock is cleared.
 
 Jobs are committed with the domain event. Workers claim a job transactionally before sending. Delivery is marked SENT only after a provider confirms a message ID. Known rate limits retry with a bounded delay; rejection is FAILED. Network ambiguity and abandoned in-flight jobs become UNKNOWN and are held for operator review rather than automatically duplicated. Delivery status is visible to the room creator under Rules. No live announcements were sent during agent validation.
 

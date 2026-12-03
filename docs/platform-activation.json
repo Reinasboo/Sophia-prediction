@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-03T17:49:13.813Z",
+  "app": "https://sophia-prediction.vercel.app",
+  "telegram": {
+    "ok": true,
+    "username": "Sophiapredbot",
+    "webhook": "https://sophia-prediction.vercel.app/api/platform/telegram/webhook",
+    "commands": 9,
+    "menuApp": "https://sophia-prediction.vercel.app",
+    "avatar": true,
+    "pendingUpdates": 0,
+    "lastError": null
+  },
+  "discord": {
+    "ok": true,
+    "applicationId": "1578088893373218911",
+    "interactionEndpoint": "https://sophia-prediction.vercel.app/api/platform/discord/interactions",
+    "command": "prediction",
+    "subcommands": 7,
+    "installUrl": "https://discord.com/oauth2/authorize?client_id=1578088893373218911&scope=bot%20applications.commands&permissions=19456",
+    "activityMappingRequired": {
+      "prefix": "/",
+      "target": "sophia-prediction.vercel.app"
+    }
+  }
+}

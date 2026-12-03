@@ -1,7 +1,7 @@
 {
   "name": "sophia",
   "version": "1.0.0",
-  "description": "Sophia — multiplayer conviction, scenario and consequence arena",
+  "description": "Sophia \u2014 multiplayer conviction, scenario and consequence arena",
   "main": "index.js",
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
@@ -51,7 +51,10 @@
   "private": true,
   "overrides": {
     "toml": "5.0.1",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "rpc-websockets": {
+      "uuid": "11.1.1"
+    }
   },
   "engines": {
     "node": ">=24.0.0"
