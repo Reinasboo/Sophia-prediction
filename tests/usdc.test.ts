@@ -111,8 +111,8 @@ test("only private verified receipts can create USDC predictions, exactly once, 
   })) as { id: string };
   assert.equal(
     (await publicState()).arenas.some((a) => a.id === room.id),
-    false,
-    "Unlaunched pools must not appear as public markets",
+    true,
+    "Published USDC markets are discoverable before trading launches",
   );
   const payload = {
     arenaId: room.id,
@@ -166,6 +166,11 @@ test("only private verified receipts can create USDC predictions, exactly once, 
   );
   assert.equal(state.profiles.find((p) => p.id === userId)!.points, undefined);
   const visible = await publicState(userId);
+  assert.equal(
+    visible.predictions.find((p) => p.arenaId === room.id)?.revealed?.side,
+    "YES",
+    "Open forecasts publish the original answer immediately",
+  );
   assert.equal("verifiedFunding" in visible, false);
   assert.equal("points" in visible.me!, false);
   assert.equal(

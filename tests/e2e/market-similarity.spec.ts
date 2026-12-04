@@ -32,7 +32,7 @@ test("the arena composer explains accessible similar questions without blocking 
   expect(existing.status()).toBe(200);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Create arena", exact: true }).click();
+  await page.getByRole("button", { name: "Create an event", exact: true }).click();
   await page.getByLabel("The question", { exact: true }).fill(title);
   const warning = page.getByRole("status", {
     name: "Similar questions to review",

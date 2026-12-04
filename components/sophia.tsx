@@ -47,7 +47,6 @@ import {
   CheckCircle2,
   Info,
   LoaderCircle,
-  Sparkles,
   Target,
   Radio,
   FileText,
@@ -131,11 +130,28 @@ function stageLabel(arena: Arena, now: number) {
   )
     return "Awaiting result";
   if (
+    arena.currency === "USDC" &&
+    arena.marketAddress &&
+    !arena.resolution &&
+    arena.stage !== "DISPUTED" &&
+    arena.stage !== "VOIDED"
+  )
+    return "Trading open";
+  if (
+    arena.currency === "USDC" &&
+    arena.vaultAddress &&
+    !arena.marketAddress &&
+    arena.stage !== "VOIDED" &&
+    !arena.resolution
+  )
+    return now < Date.parse(arena.commitDeadline)
+      ? "Funding open"
+      : "Awaiting launch";
+  if (
     arena.stage === "COMMITMENT_OPEN" &&
     Date.parse(arena.commitDeadline) <= now
   )
     return "Ready for review";
-  if (arena.stage === "LIVE" && arena.marketAddress) return "Market open";
   return stageLabels[arena.stage];
 }
 const nav = [
@@ -243,8 +259,12 @@ function Conviction({ a, compact = false }: { a: Arena; compact?: boolean }) {
         <span>
           Group prediction{" "}
           <strong>
-            {share === undefined ? "Sealed" : `${Math.round(share)}%`}{" "}
-            {share === undefined ? <Lock size={11} /> : <small>YES</small>}
+            {share === undefined
+              ? a.forecastVisibility === "open" ? "Pending" : "Sealed"
+              : `${Math.round(share)}%`}{" "}
+            {share === undefined
+              ? a.forecastVisibility !== "open" && <Lock size={11} />
+              : <small>YES</small>}
           </strong>
         </span>
         <span>
@@ -834,7 +854,9 @@ export default function Sophia() {
             },
             mindshift
               ? "Updated view saved. Your first prediction stays on your record."
-              : "Prediction saved. Your answer stays hidden until the reveal.",
+              : a.forecastVisibility === "open"
+                ? "Your original prediction is now visible."
+                : "Prediction saved. Your answer stays hidden until the reveal.",
           );
           if (result) setTab("Conviction");
         }}
@@ -847,7 +869,9 @@ export default function Sophia() {
         <p>
           {mindshift
             ? "Tell your group what changed your mind. Your first prediction is still used for your original score."
-            : "Fund your prediction with USDC. Your written reasoning stays hidden until the group reveal; blockchain transactions are public."}
+            : a.forecastVisibility === "open"
+              ? "Fund your prediction with USDC. Your answer and reasoning are visible when submitted."
+              : "Fund your prediction with USDC. Your written reasoning stays hidden until the group reveal; blockchain transactions are public."}
         </p>
         <div className="side-selector">
           <label>
@@ -921,7 +945,7 @@ export default function Sophia() {
           {busy ? (
             <LoaderCircle className="spin" size={16} />
           ) : (
-            <Lock size={15} />
+            <Wallet size={15} />
           )}{" "}
           {mindshift ? "Save updated view" : "Confirm USDC prediction"}
         </button>
@@ -959,6 +983,9 @@ export default function Sophia() {
           <div className="detail-kicker">
             <Badge tone="orange">{a.category}</Badge>
             <Badge tone="green">{stageLabel(a, clock)}</Badge>
+            {a.visibility === "public" && a.currency === "USDC" && (
+              <Badge>Public market</Badge>
+            )}
             {a.sample && <Badge>Illustrative arena</Badge>}
             {a.source === "polymarket" && <Badge>Imported reference</Badge>}
           </div>
@@ -1000,7 +1027,7 @@ export default function Sophia() {
                 aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
-                {t}
+                {t === "Conviction" ? "Market" : t}
                 {t === "Path" && <span>{a.path.length}</span>}
               </button>
             ))}
@@ -1023,6 +1050,24 @@ export default function Sophia() {
               <LinkIcon size={14} />
               Invite
             </button>
+            {me?.id === a.creatorId &&
+              a.currency === "USDC" &&
+              a.visibility === "private" && (
+                <button
+                  className="button small"
+                  disabled={busy}
+                  onClick={() =>
+                    perform(
+                      "publish",
+                      { arenaId: a.id },
+                      "Market published. Anyone can now find and open it in Discover.",
+                    )
+                  }
+                >
+                  <Globe size={14} />
+                  Publish publicly
+                </button>
+              )}
           </div>
         </div>
         <div
@@ -1063,10 +1108,12 @@ export default function Sophia() {
             )}
             {tab === "Conviction" && (
               <>
-                {!a.sample && joined && me && (
+                {!a.sample && (joined || a.visibility === "public") && me && (
                   <ChainArena
                     arena={a}
                     user={me}
+                    walletConnected={!!walletName}
+                    connectWallet={connectWallet}
                     refresh={load}
                     notify={setToast}
                     fail={setError}
@@ -1090,7 +1137,9 @@ export default function Sophia() {
                       <Badge tone="orange">
                         {a.snapshot
                           ? "Commitment-weighted YES"
-                          : "Predictions are sealed"}
+                          : a.forecastVisibility === "open"
+                            ? "Open forecasts · snapshot pending"
+                            : "Predictions are sealed"}
                       </Badge>
                     </div>
                     <span className="versus">vs.</span>
@@ -1109,11 +1158,12 @@ export default function Sophia() {
                   </div>
                   <Conviction a={a} />
                   <div className="insight">
-                    <Sparkles size={16} />
                     <span>
                       {a.snapshot && a.crowd !== undefined
                         ? `Your group is ${Math.abs(Math.round(a.snapshot.share - a.crowd))} percentage points ${a.snapshot.share >= a.crowd ? "more" : "less"} convinced than the crowd.`
-                        : "Your group’s answers stay hidden until predictions are revealed."}
+                        : a.forecastVisibility === "open"
+                          ? "Original forecasts are visible as they are submitted. The group comparison is recorded when forecasting closes."
+                          : "Your group’s answers stay hidden until predictions are revealed."}
                     </span>
                   </div>
                   {a.sample && (
@@ -1507,8 +1557,8 @@ export default function Sophia() {
             )}
             {tab === "Sophia" && (
               <section className="panel sophia-panel">
-                <div className="eyebrow accent">THE SECOND CHAPTER</div>
-                <h2>The event is only the beginning.</h2>
+                <div className="eyebrow accent">PRICE REACTION</div>
+                <h2>Predict the price move after the event.</h2>
                 <p>
                   Predicting the event and understanding the reaction are
                   different skills. This round measures the second.
@@ -1519,6 +1569,8 @@ export default function Sophia() {
                       <ChainArena
                         arena={a}
                         user={me}
+                        walletConnected={!!walletName}
+                        connectWallet={connectWallet}
                         layer="sophia"
                         refresh={load}
                         notify={setToast}
@@ -2088,11 +2140,18 @@ export default function Sophia() {
               </section>
             ) : !joined ? (
               <section className="panel join-panel">
-                <div className="eyebrow accent">YOUR CIRCLE IS WAITING</div>
-                <h2>Have a different take?</h2>
+                <div className="eyebrow accent">
+                  {a.visibility === "public" ? "OPEN TO EVERYONE" : "YOUR CIRCLE IS WAITING"}
+                </div>
+                <h2>
+                  {a.visibility === "public"
+                    ? "Take a position."
+                    : "Have a different take?"}
+                </h2>
                 <p>
-                  Join the room, bring your reasoning, and put your forecasting
-                  skills to the test.
+                  {a.visibility === "public"
+                    ? "Join this public market to record your forecast. Connect a devnet wallet to trade with USDC when trading opens."
+                    : "Join the room, bring your reasoning, and put your forecasting skills to the test."}
                 </p>
                 <button
                   className="button full"
@@ -2101,7 +2160,7 @@ export default function Sophia() {
                     perform("join", { arenaId: a.id }, "You joined the arena")
                   }
                 >
-                  Join this arena
+                  {a.visibility === "public" ? "Join this market" : "Join this arena"}
                 </button>
               </section>
             ) : a.stage === "COMMITMENT_OPEN" &&
@@ -2442,7 +2501,6 @@ export default function Sophia() {
             {examples ? "Return to workspace" : "Explore examples"}
           </button>
           <div className="sidebar-note">
-            <span className="tiny-orbit">✳</span>
             <strong>
               Good instincts deserve
               <br />a track record.
@@ -2495,7 +2553,7 @@ export default function Sophia() {
             </span>
             <span className="topbar-divider" />
             <span className="topbar-motto">
-              Independent forecasts. Shared perspective.
+              One event. Multiple connected markets.
             </span>
           </div>
           <div className="topbar-right">
@@ -2592,40 +2650,24 @@ export default function Sophia() {
             <>
               {path === "/" && (
                 <>
-                  <div className="discover-heading">
-                    <div>
-                      <div className="eyebrow">
-                        CONNECTED PREDICTION MARKETS
+                  {examples && (
+                    <div className="discover-heading example-discover-heading">
+                      <div>
+                        <div className="eyebrow">GUIDED EXAMPLE</div>
+                        <h1>Explore a connected event network.</h1>
+                        <p>
+                          Follow the event, the response, the consequences and
+                          the outcomes that can happen together.
+                        </p>
                       </div>
-                      <h1>
-                        Your prediction.
-                        <br />
-                        <em>The bigger picture.</em>
-                      </h1>
-                      <p>
-                        Explore the event. Trade the response. Follow what
-                        happens next.
-                      </p>
                     </div>
-                    <div className="heading-actions">
-                      <button
-                        className="button secondary"
-                        onClick={() => open("import")}
-                      >
-                        <LinkIcon size={15} />
-                        Import market
-                      </button>
-                      <button className="button" onClick={() => open("create")}>
-                        <Plus size={17} />
-                        Create arena
-                      </button>
-                    </div>
-                  </div>
+                  )}
                   {!examples && (
                     <WorkspaceStart
                       state={data}
                       user={me || null}
                       create={() => open("create")}
+                      importMarket={() => open("import")}
                       explore={() => switchExamples(true)}
                       open={(id) => go(`/arena/${id}`)}
                       networks={() => go("/networks")}
@@ -2648,16 +2690,24 @@ export default function Sophia() {
                           Explore the arenas
                           <span className="count">{filtered.length}</span>
                         </h2>
-                        <button
-                          className="text-link"
-                          onClick={() => {
-                            setCategory("All arenas");
-                            setFilter("All arenas");
-                            setSearch("");
-                          }}
-                        >
-                          View all arenas <ChevronRight size={13} />
-                        </button>
+                        <div className="feed-actions">
+                          <button
+                            className="text-link"
+                            onClick={() => open("import")}
+                          >
+                            Import a market
+                          </button>
+                          <button
+                            className="text-link"
+                            onClick={() => {
+                              setCategory("All arenas");
+                              setFilter("All arenas");
+                              setSearch("");
+                            }}
+                          >
+                            View all <ChevronRight size={13} />
+                          </button>
+                        </div>
                       </div>
                       <div className="category-tabs">
                         {categories.map((c) => (
@@ -2726,18 +2776,18 @@ export default function Sophia() {
                             category !== "All arenas" ||
                             filter !== "All arenas"
                               ? "No arenas match these filters."
-                              : "The next question could be yours."
+                              : "Your next event starts here."
                           }
                           action={
                             <div className="empty-actions">
-                              {button("Create a question", () =>
+                              {button("Create an event network", () =>
                                 open("create"),
                               )}
                               <button
                                 className="button secondary"
                                 onClick={() => switchExamples(true)}
                               >
-                                Explore examples
+                                Explore a guided example
                               </button>
                             </div>
                           }
@@ -2746,7 +2796,7 @@ export default function Sophia() {
                           category !== "All arenas" ||
                           filter !== "All arenas"
                             ? "Try another category or clear your search."
-                            : "Public arenas will appear here as the community creates them. Your invitation-only rooms live in My arenas."}
+                            : "No public markets are open yet. Create an event network, or explore a guided example to see how connected markets work."}
                         </Empty>
                       )}
                     </section>
@@ -3282,8 +3332,8 @@ export default function Sophia() {
                       title="Your group’s story starts here."
                       action={button("Start an arena", () => open("create"))}
                     >
-                      New rooms, sealed forecasts, evidence, and results will
-                      appear as your circle participates.
+                      Market creation, forecasts, evidence, and results appear
+                      here as your group participates.
                     </Empty>
                   )}
                 </>

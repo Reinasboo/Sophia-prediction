@@ -193,7 +193,7 @@ test("group challenges lock membership on acceptance and seasons preserve their 
   );
 });
 test("verified USDC lifecycle preserves sealing, immutable snapshots, resolution and idempotent scoring", async () => {
-  const a = (await act(alice, "create", definition)) as {
+  const a = (await act(alice, "create", { ...definition, forecastVisibility: "sealed" })) as {
     id: string;
     invite: string;
   };

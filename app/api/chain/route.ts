@@ -33,7 +33,9 @@ export async function POST(req: NextRequest) {
     if (input.action === "read") {
       const a = (await readState()).arenas.find((a) => a.id === input.arenaId);
       const pool = input.layer === "event" ? a : a?.sophia;
-      if (!a?.members.includes(userId) || !pool?.vaultAddress)
+      if (!a ||
+        (!a.members.includes(userId) && a.visibility !== "public") ||
+        !pool?.vaultAddress)
         throw Error("Vault not available");
       const client = await predictClient();
       const v =

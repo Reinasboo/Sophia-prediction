@@ -5,7 +5,7 @@ test("all primary screens render and discovery is accessible", async ({
 }, info) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Your prediction/ }),
+    page.getByRole("heading", { name: "See the event. Map what follows." }),
   ).toBeVisible();
   await page.screenshot({
     path: `test-results/${info.project.name}-discover.png`,
@@ -53,7 +53,9 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   );
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Your prediction/ }),
+    page.getByRole("heading", {
+      name: "Explore a connected event network.",
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Technology", exact: true }).click();
   await expect(
@@ -130,7 +132,7 @@ test("onboarding and a persistent private arena with invitation", async ({
   page,
 }, info) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Create arena", exact: true }).click();
+  await page.getByRole("button", { name: "Create an event", exact: true }).click();
   await page
     .getByLabel("Your display name")
     .fill(`Test forecaster ${Date.now()}`);

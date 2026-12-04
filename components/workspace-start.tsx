@@ -2,10 +2,9 @@
 import {
   ArrowUpRight,
   Check,
-  LockKeyhole,
-  Users,
+  Plus,
   Target,
-  ArrowRight,
+  Orbit,
 } from "lucide-react";
 import type { State, Profile } from "@/lib/domain";
 import { useState } from "react";
@@ -19,6 +18,7 @@ export function WorkspaceStart({
   state,
   user,
   create,
+  importMarket,
   explore,
   open,
   networks,
@@ -26,6 +26,7 @@ export function WorkspaceStart({
   state: State;
   user: Profile | null;
   create: () => void;
+  importMarket: () => void;
   explore: () => void;
   open: (id: string) => void;
   networks: () => void;
@@ -99,13 +100,21 @@ export function WorkspaceStart({
       <section className="workspace-brief" aria-label="Your workspace">
         <div className="workspace-brief-heading">
           <div>
-            <span className="eyebrow">YOUR FORECASTING DESK</span>
-            <h2>{tasks.length ? "Your next moves." : "You’re up to date."}</h2>
+            <span className="eyebrow">YOUR EVENT DESK</span>
+            <h1>{tasks.length ? "Your next moves." : "You’re up to date."}</h1>
           </div>
-          <span>
-            {rooms.length} {rooms.length === 1 ? "arena" : "arenas"} ·{" "}
-            {originals.length} original forecasts
-          </span>
+          <div className="workspace-brief-actions">
+            <span>
+              {rooms.length} {rooms.length === 1 ? "market" : "markets"} ·{" "}
+              {originals.length} original forecasts
+            </span>
+            <button className="button secondary" onClick={importMarket}>
+              Import market <ArrowUpRight size={14} />
+            </button>
+            <button className="button" onClick={create}>
+              Create event <Plus size={14} />
+            </button>
+          </div>
         </div>
         {tasks.length ? (
           <div className="workspace-tasks">
@@ -131,91 +140,124 @@ export function WorkspaceStart({
   return (
     <section className="workspace-welcome" aria-label="Get started with Sophia">
       <div className="workspace-welcome-story">
-        <div className="eyebrow">
-          {user ? `YOUR WORKSPACE IS READY` : "ONE EVENT. FOUR WAYS TO TRADE."}
+        <div className="welcome-overline">
+          <span className="eyebrow">THE EVENT IS THE STARTING POINT</span>
+          <span className="welcome-index">SOPHIA / 01—04</span>
         </div>
-        <h2>
+        <h1>
           {user ? (
-            "Start your first prediction."
+            <>
+              Start with a question.
+              <br />
+              <em>See what follows.</em>
+            </>
           ) : (
             <>
               See the event.
               <br />
-              Connect the outcomes.
+              <em>Map what follows.</em>
             </>
           )}
-        </h2>
+        </h1>
         <p>
-          A policy decision can move an entire market. Explore what happens, who
-          responds, and which consequences follow. Build your view with
-          independently funded USDC markets.
+          Connect what happens, who responds, what changes, and which outcomes
+          arrive together—in one readable market network.
         </p>
         <div className="workspace-welcome-actions">
-          <button className="button" onClick={create}>
-            Create your first arena
+          <button className="button" onClick={networks}>
+            Explore market networks
             <ArrowUpRight size={17} />
           </button>
-          <button className="text-link" onClick={networks}>
-            Explore market networks <ArrowRight size={15} />
+          <button className="button secondary" onClick={create}>
+            Create an event
+            <Plus size={15} />
           </button>
         </div>
-        <div className="workspace-example-link">
-          <button className="text-link" onClick={explore}>
-            Explore examples
-            <ArrowRight size={15} />
+        <div className="workspace-tool-links">
+          <button className="workspace-example-link" onClick={explore}>
+            Explore a guided example
+            <ArrowUpRight size={13} />
+          </button>
+          <button className="workspace-example-link" onClick={importMarket}>
+            Import a public market
+            <Plus size={13} />
           </button>
         </div>
         <div className="workspace-assurance">
           <Check size={14} />
-          USDC predictions<span>·</span>Solana devnet<span>·</span>Private by
-          default
+          USDC markets<span>·</span>Solana devnet<span>·</span>Wallet-approved
         </div>
       </div>
       <div className="workspace-method network-primer">
         <div className="primer-heading">
-          <span className="eyebrow">THE OPPORTUNITY NETWORK</span>
-          <span>01 — 04</span>
-        </div>
-        <div className="primer-event">
-          <span className="primer-orbit" aria-hidden="true">
-            <Target size={22} />
+          <span className="eyebrow">
+            <Orbit size={13} /> OPPORTUNITY NETWORK
           </span>
-          <strong>
-            One event.
-            <br />
-            <span>Many possible outcomes.</span>
-          </strong>
+          <span>ILLUSTRATIVE · NO LIVE MARKETS</span>
         </div>
-        <div
-          className="primer-branches"
-          aria-label="Explore the four market dimensions"
-        >
-          {MARKET_DIMENSIONS.map((d, index) => (
-            <button
-              key={d}
-              aria-pressed={dimension === d}
-              onClick={() => setDimension(d)}
-            >
-              <span>0{index + 1}</span>
-              <strong>
-                {d === "consequence"
-                  ? "Consequences"
-                  : d === "correlation"
-                    ? "Combinations"
-                    : d === "action"
-                      ? "Actions"
-                      : "Events"}
-              </strong>
-              <ArrowUpRight size={14} />
-            </button>
-          ))}
+        <div className="primer-map">
+          <svg
+            className="primer-connections"
+            viewBox="0 0 600 230"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M300 49 C300 96 74 80 74 172" />
+            <path d="M300 49 C300 96 224 80 224 172" />
+            <path d="M300 49 C300 96 376 80 376 172" />
+            <path d="M300 49 C300 96 526 80 526 172" />
+          </svg>
+          <div className="primer-event-card">
+            <span className="primer-event-mark">
+              <Target size={16} />
+            </span>
+            <span className="primer-event-copy">
+              <small>THE CENTRAL EVENT</small>
+              <strong>U.S. tariffs on China</strong>
+            </span>
+            <span className="primer-event-count">4 dimensions</span>
+          </div>
+          <div
+            className="primer-branches"
+            aria-label="Explore the four market dimensions"
+          >
+            {MARKET_DIMENSIONS.map((d, index) => {
+              const labels = ["Events", "Actions", "Consequences", "Combinations"];
+              const examples = [
+                "Will tariffs take effect?",
+                "Will China retaliate?",
+                "Will gold rise?",
+                "Gold up as yuan falls?",
+              ];
+              return (
+                <button
+                  key={d}
+                  className={`primer-market primer-market-${d}`}
+                  aria-pressed={dimension === d}
+                  onClick={() => setDimension(d)}
+                >
+                  <span className="primer-market-topline">
+                    <i>0{index + 1}</i>
+                    <small>{labels[index]}</small>
+                    <ArrowUpRight size={13} />
+                  </span>
+                  <strong>{examples[index]}</strong>
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="primer-description" aria-live="polite">
-          <strong>{DIMENSION_COPY[dimension].question}</strong>
-          <p>{DIMENSION_COPY[dimension].description}</p>
+          <span className="primer-description-index">
+            0{MARKET_DIMENSIONS.indexOf(dimension) + 1}
+          </span>
+          <div>
+            <strong>{DIMENSION_COPY[dimension].question}</strong>
+            <p>{DIMENSION_COPY[dimension].description}</p>
+          </div>
         </div>
         <p className="primer-note">
-          Each market has its own rules, liquidity and USDC pool.
+          A shared event. Separate rules, liquidity and USDC pools.
         </p>
       </div>
     </section>

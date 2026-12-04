@@ -2,6 +2,8 @@
 
 **One event. Multiple connected markets.**
 
+[Open Sophia](https://www.sophiax402.dev) · Solana devnet · USDC
+
 Sophia is a multiplayer prediction-market product built around the way real events unfold. It connects forecasts about what happens, who responds, what changes, and which outcomes arrive together—while preserving independent rules, USDC pools and resolution for every market.
 
 ## The opportunity network
@@ -39,7 +41,7 @@ Read the full [product thesis](docs/why-sophia.md), [architecture](docs/architec
 - Evidence-backed relationships with typed hypotheses, support/challenge, confidence, invalidation conditions and review history.
 - Combination markets with explicit YES/NO source outcomes, `ALL`/`ANY` logic and defined observation windows.
 - Private strategies, wallet-scoped exposure, catalyst monitoring, followed-event updates and lifecycle evidence.
-- Sealed original forecasts, cryptographic commitment receipts, immutable reveal snapshots and append-only Mindshift history.
+- Open original forecasts by default, optional sealed group forecasts, cryptographic commitment receipts, immutable snapshots and append-only Mindshift history.
 - Solana devnet USDC pools with wallet-reviewed transactions, transaction reconciliation and on-chain settlement evidence.
 - Telegram and Discord entry points sharing permission-checked product workflows.
 - A versioned developer API and fetch-only TypeScript SDK for agent access.

@@ -93,6 +93,7 @@ export type SophiaRound = {
   status: "OPEN" | "PENDING" | "SETTLED" | "VOID";
 };
 export type Arena = {
+  forecastVisibility?: "open" | "sealed";
   marketDimension?: import("./market-network").MarketDimension;
   observationStart?: string;
   correlation?: import("./market-network").CorrelationDefinition;

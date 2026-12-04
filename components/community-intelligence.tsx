@@ -25,14 +25,8 @@ export function CommunityIntelligence({ state }: { state: State }) {
       </p>
       {!pairs.length ? (
         <div className="intelligence-empty">
-          <div className="intelligence-orbits" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <span>?</span>
-          </div>
           <div>
-            <h3>A record comes before a reputation.</h3>
+            <h3>No group comparison yet.</h3>
             <p>
               Complete a battle between independent groups to create the first
               connection. Patterns require {COMMUNITY_MINIMUM} shared resolved

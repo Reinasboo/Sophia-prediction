@@ -10,6 +10,10 @@ import {
 } from "@solana/web3.js";
 import { AnchorProvider } from "@anchor-lang/core";
 import { PmAmmClient } from "@pm-amm/sdk";
+import {
+  MAX_WALLET_PRIORITY_FEE_LAMPORTS,
+  validateWalletModifiedTransaction,
+} from "./wallet-transaction-integrity";
 const PROGRAM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 let selected: { wallet: Wallet; account: WalletAccount } | undefined;
@@ -30,6 +34,92 @@ type SignTransaction = {
     }[]
   ) => Promise<{ signedTransaction: Uint8Array }[]>;
 };
+type V0MessageShape = {
+  recentBlockhash: string;
+  header: {
+    numRequiredSignatures: number;
+    numReadonlySignedAccounts: number;
+    numReadonlyUnsignedAccounts: number;
+  };
+  staticAccountKeys: PublicKey[];
+  compiledInstructions: {
+    programIdIndex: number;
+    accountKeyIndexes: Uint8Array;
+    data: Uint8Array;
+  }[];
+  addressTableLookups: {
+    accountKey: PublicKey;
+    writableIndexes: Uint8Array;
+    readonlyIndexes: Uint8Array;
+  }[];
+};
+function changedMessageFields(
+  original: VersionedTransaction,
+  returned: VersionedTransaction,
+) {
+  if (original.version !== 0 || returned.version !== 0)
+    return ["transaction version"];
+  const before = original.message as unknown as V0MessageShape;
+  const after = returned.message as unknown as V0MessageShape;
+  const changed: string[] = [];
+  const describeInstructions = (message: V0MessageShape) =>
+    message.compiledInstructions.map((instruction) => {
+      const programId =
+        message.staticAccountKeys[instruction.programIdIndex]?.toBase58() ||
+        "unknown program";
+      if (programId !== "ComputeBudget111111111111111111111111111111")
+        return programId;
+      const names: Record<number, string> = {
+        0: "request-units",
+        1: "heap-frame",
+        2: "compute-unit-limit",
+        3: "compute-unit-price",
+        4: "loaded-account-data-limit",
+      };
+      return `ComputeBudget/${names[instruction.data[0]] || "unknown"}`;
+    });
+  if (before.recentBlockhash !== after.recentBlockhash)
+    changed.push("recent blockhash");
+  if (
+    before.header.numRequiredSignatures !==
+      after.header.numRequiredSignatures ||
+    before.header.numReadonlySignedAccounts !==
+      after.header.numReadonlySignedAccounts ||
+    before.header.numReadonlyUnsignedAccounts !==
+      after.header.numReadonlyUnsignedAccounts
+  )
+    changed.push("signer permissions");
+  const beforeKeys = before.staticAccountKeys.map((key) => key.toBase58());
+  const afterKeys = after.staticAccountKeys.map((key) => key.toBase58());
+  if (JSON.stringify(beforeKeys) !== JSON.stringify(afterKeys))
+    changed.push("account list or order");
+  if (before.compiledInstructions.length !== after.compiledInstructions.length)
+    changed.push(
+      `instruction count ${before.compiledInstructions.length} → ${after.compiledInstructions.length}; prepared [${describeInstructions(before).join(", ")}], returned [${describeInstructions(after).join(", ")}]`,
+    );
+  else if (
+    before.compiledInstructions.some((instruction, index) => {
+      const next = after.compiledInstructions[index];
+      return (
+        instruction.programIdIndex !== next.programIdIndex ||
+        Buffer.from(instruction.accountKeyIndexes).toString("hex") !==
+          Buffer.from(next.accountKeyIndexes).toString("hex") ||
+        Buffer.from(instruction.data).toString("hex") !==
+          Buffer.from(next.data).toString("hex")
+      );
+    })
+  )
+    changed.push("instruction details");
+  const lookups = (message: V0MessageShape) =>
+    message.addressTableLookups.map((lookup) => ({
+      account: lookup.accountKey.toBase58(),
+      writable: Array.from(lookup.writableIndexes),
+      readonly: Array.from(lookup.readonlyIndexes),
+    }));
+  if (JSON.stringify(lookups(before)) !== JSON.stringify(lookups(after)))
+    changed.push("address lookup tables");
+  return changed.length ? changed : ["message encoding"];
+}
 async function api(data: unknown) {
   const r = await fetch("/api/wallet", {
     method: "POST",
@@ -228,12 +318,29 @@ export async function protocolAction(
       });
       const tx = VersionedTransaction.deserialize(signed[0].signedTransaction);
       const before = VersionedTransaction.deserialize(transaction);
-      if (
-        !Buffer.from(tx.message.serialize()).equals(
-          Buffer.from(before.message.serialize()),
+      const integrity = validateWalletModifiedTransaction(before, tx);
+      if (!integrity.ok) {
+        const changed = changedMessageFields(before, tx).join(", ");
+        throw Error(
+          `Your wallet changed the prepared transaction (${integrity.reason || changed}). Sophia stopped before submission.`,
+        );
+      }
+      if (integrity.priorityFeeLamports > 0n) {
+        const feeSol = (Number(integrity.priorityFeeLamports) / 1e9).toFixed(
+          9,
+        );
+        const maxFeeSol = (
+          Number(MAX_WALLET_PRIORITY_FEE_LAMPORTS) / 1e9
+        ).toFixed(9);
+        if (
+          !window.confirm(
+            `Phantom added a SOL network-priority fee of ${feeSol} SOL.\n\nSophia has verified that it only adds the standard Compute Budget priority-fee instruction; the pool setup instructions, accounts, signer, and transaction lifetime are unchanged.\n\nMaximum allowed priority fee: ${maxFeeSol} SOL. The fee is paid only if the transaction is submitted and confirmed. Continue?`,
+          )
         )
-      )
-        throw Error("The wallet changed the prepared transaction");
+          throw Error(
+            "Pool setup cancelled before submission. Phantom added a SOL priority fee that you did not approve in Sophia.",
+          );
+      }
       return Buffer.from(signed[0].signedTransaction).toString("base64");
     },
     (intent) => {

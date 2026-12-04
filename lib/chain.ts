@@ -117,7 +117,7 @@ export async function syncChain(
   if (
     !arena ||
     arena.sample ||
-    !arena.members.includes(userId) ||
+    (!arena.members.includes(userId) && arena.visibility !== "public") ||
     !user?.wallet
   )
     throw Error("Join your own arena and verify a wallet first");

@@ -10,7 +10,7 @@ test("broken page links show a useful recovery screen", async ({ page }) => {
     .getByRole("link", { name: "Go to workspace", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: /Your prediction/ }),
+    page.getByRole("heading", { name: "See the event. Map what follows." }),
   ).toBeVisible();
 });
 
@@ -25,7 +25,7 @@ test("real workspace starts without fictional participation and examples require
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: "See the event. Connect the outcomes.",
+      name: "See the event. Map what follows.",
     }),
   ).toBeVisible();
   await expect(
@@ -191,7 +191,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
 }) => {
   await page.request.post("/api/session", { data: { name: "Draft owner" } });
   await page.goto("/");
-  await page.getByRole("button", { name: "Create arena", exact: true }).click();
+  await page.getByRole("button", { name: "Create an event", exact: true }).click();
   await page
     .getByLabel("The question", { exact: true })
     .fill("Will our next release ship by the agreed deadline?");
@@ -210,7 +210,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
     .fill("Official published release notes.");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "Create arena", exact: true }).click();
+  await page.getByRole("button", { name: "Create an event", exact: true }).click();
   await expect(page.getByLabel("The question", { exact: true })).toHaveValue(
     "Will our next release ship by the agreed deadline?",
   );

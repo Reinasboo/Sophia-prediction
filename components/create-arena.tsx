@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 type Draft = {
+  forecastVisibility: string;
   observationStart: string;
   marketDimension: string;
   correlationStart: string;
@@ -48,6 +49,7 @@ const localDate = (hours: number) => {
     .slice(0, 16);
 };
 const blankDraft = (): Draft => ({
+  forecastVisibility: "open",
   observationStart: localDate(0),
   marketDimension: "event",
   correlationStart: localDate(0),
@@ -60,7 +62,7 @@ const blankDraft = (): Draft => ({
   description: "",
   category: "Other",
   group: "",
-  visibility: "private",
+  visibility: "public",
   deadline: localDate(24),
   commitDeadline: localDate(2),
   minimum: "2",
@@ -515,6 +517,18 @@ export function CreateArena({
                   </option>
                 </select>
               </label>
+              <label className="field">
+                Original forecasts
+                <select
+                  name="forecastVisibility"
+                  value={draft.forecastVisibility}
+                  onChange={(e) => update("forecastVisibility", e.target.value)}
+                >
+                  <option value="open">Open · visible when submitted</option>
+                  <option value="sealed">Sealed · hidden until group reveal</option>
+                </select>
+                <small>Trading and on-chain transactions stay public in either mode.</small>
+              </label>
             </div>
             <div className="composer-privacy">
               {draft.visibility === "private" ? (
@@ -531,7 +545,7 @@ export function CreateArena({
                 <p>
                   {draft.visibility === "private"
                     ? "You’ll receive an invitation link after creating the arena."
-                    : "This market appears in Discover after its USDC pool is funded and its on-chain launch is verified. You will set up the pool in your wallet after saving these rules."}
+                    : "Anyone can find and open this market in Discover as soon as you publish it. USDC trading opens after the pool is funded and its on-chain launch is verified."}
                 </p>
               </div>
             </div>
@@ -603,6 +617,7 @@ export function CreateArena({
                 `${draft.asset} · ${Number(draft.window) / 60} minutes · opened separately after resolution`,
               ],
               ["Participation", "USDC · Solana devnet"],
+              ["Original forecasts", draft.forecastVisibility === "sealed" ? "Sealed until group reveal" : "Visible when submitted"],
               [
                 "Market dimension",
                 DIMENSION_COPY[draft.marketDimension as MarketDimension]
@@ -688,7 +703,9 @@ export function CreateArena({
                   Creating arena…
                 </>
               ) : (
-                "Create and get invite link"
+                draft.visibility === "public"
+                  ? "Publish public market"
+                  : "Create and get invite link"
               )}
             </button>
           </div>

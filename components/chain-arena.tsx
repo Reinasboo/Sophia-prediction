@@ -26,6 +26,8 @@ type ChainState = {
 export function ChainArena({
   arena,
   user,
+  walletConnected,
+  connectWallet,
   refresh,
   notify,
   fail,
@@ -33,6 +35,8 @@ export function ChainArena({
 }: {
   arena: Arena;
   user: Profile;
+  walletConnected: boolean;
+  connectWallet: () => Promise<void>;
   refresh: () => Promise<void>;
   notify: (s: string) => void;
   fail: (s: string) => void;
@@ -45,6 +49,27 @@ export function ChainArena({
   const pool = layer === "event" ? arena : arena.sophia;
   const vault = pool?.vaultAddress,
     market = pool?.marketAddress;
+  const commitDurationSecs =
+    layer === "event"
+      ? Math.floor((Date.parse(arena.commitDeadline) - clock) / 1000)
+      : 180;
+  const marketDurationSecs =
+    layer === "event"
+      ? Math.floor(
+          (Date.parse(arena.deadline) - Date.parse(arena.commitDeadline)) /
+            1000,
+        )
+      : arena.window;
+  const poolSetupIssue =
+    commitDurationSecs < 60
+      ? "Pool funding needs at least one minute. Update the prediction close time before setting up this pool."
+      : commitDurationSecs > 7 * 24 * 60 * 60
+        ? "This pool’s funding window is longer than PREDICT allows. Set predictions to close within seven days, then set up the pool."
+        : marketDurationSecs < 600
+          ? "Allow at least ten minutes between predictions closing and the event deadline."
+          : marketDurationSecs > 30 * 24 * 60 * 60
+            ? "This market would run longer than PREDICT allows. Set its event deadline within 30 days after funding closes."
+            : "";
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 15000);
     return () => clearInterval(timer);
@@ -92,13 +117,7 @@ export function ChainArena({
                   : arena.window,
             }
           : undefined;
-      if (
-        config &&
-        (config.commitDurationSecs < 60 || config.marketDurationSecs < 300)
-      )
-        throw Error(
-          "This pool needs at least one minute for funding and five minutes for trading. Create a new arena with later deadlines.",
-        );
+      if (config && poolSetupIssue) throw Error(poolSetupIssue);
       const recoveryKey = `sophia:pool:${user.id}:${arena.id}:${layer}`;
       const saved =
         kind === "create-vault" ? localStorage.getItem(recoveryKey) : null;
@@ -162,7 +181,7 @@ export function ChainArena({
       type="button"
       key={kind}
       className="button secondary small"
-      disabled={busy || disabled || !user.wallet}
+      disabled={busy || disabled || !walletConnected || !user.wallet}
       onClick={() => run(kind)}
     >
       {label}
@@ -184,10 +203,21 @@ export function ChainArena({
           ? "A separate USDC pool for the price reaction. UP is YES; DOWN is NO. Predictions close before the measurement starts."
           : "Back your prediction with USDC. Stakes set the opening odds, and the winning side shares the settled pool."}
       </p>
-      {!user.wallet ? (
-        <div className="notice">
+      {!walletConnected ? (
+        <div className="notice wallet-required">
           <Wallet size={17} />
-          Connect your devnet wallet using the button at the top.
+          <span>
+            {user.wallet
+              ? "Reconnect your wallet to approve USDC transactions."
+              : "Connect a devnet wallet to approve USDC transactions."}
+          </span>
+          <button
+            type="button"
+            className="button secondary small"
+            onClick={() => void connectWallet()}
+          >
+            Connect wallet
+          </button>
         </div>
       ) : !vault ? (
         <>
@@ -195,12 +225,16 @@ export function ChainArena({
             action(
               "create-vault",
               "Set up USDC pool",
-              layer === "event" &&
-                Date.parse(arena.commitDeadline) - clock < 60_000,
+              !!poolSetupIssue,
             )
           ) : (
             <p className="fine-print">
               The creator needs to set up the USDC pool before predictions open.
+            </p>
+          )}
+          {!vault && creator && poolSetupIssue && (
+            <p className="fine-print" role="status">
+              {poolSetupIssue}
             </p>
           )}
         </>
@@ -217,6 +251,14 @@ export function ChainArena({
               <div className="data-row">
                 <span>Minimum to launch</span>
                 <strong>{formatUsdc(chain.minimumAtomic)}</strong>
+              </div>
+              <div className="data-row">
+                <span>YES funding</span>
+                <strong>{formatUsdc(chain.yesAtomic)}</strong>
+              </div>
+              <div className="data-row">
+                <span>NO funding</span>
+                <strong>{formatUsdc(chain.noAtomic)}</strong>
               </div>
               <div className="data-row">
                 <span>Funding closes</span>
@@ -280,7 +322,7 @@ export function ChainArena({
             </p>
           )}
           {market && (
-            <details className="market-launch-guide">
+            <details className="market-launch-guide" open>
               <summary>Trade YES and NO</summary>
               <label className="field">
                 Trade amount

@@ -61,7 +61,6 @@ export function Orbit() {
           THE NEXT CHAPTER
         </text>
       </g>
-      <path d="M93 93h32m-16-16v32M492 81h22m-11-11v22" stroke="#896251" />
     </svg>
   );
 }
@@ -72,18 +71,27 @@ export function ArenaArt({
   kind: string;
   large?: boolean;
 }) {
+  const networkKind = kind.startsWith("network-") ? kind.slice(8) : null;
   const color =
-    kind === "bitcoin"
-      ? "#d78e2c"
-      : kind === "solana"
-        ? "#b7b4df"
-        : kind === "ethereum"
-          ? "#8b93ce"
-          : kind === "stadium"
-            ? "#a2b8a2"
-            : kind === "ai"
-              ? "#b6b7a7"
-              : "#c5aa87";
+    networkKind === "event"
+      ? "#e5a26e"
+      : networkKind === "action"
+        ? "#8eb8ac"
+        : networkKind === "consequence"
+          ? "#d7bc75"
+          : networkKind === "correlation"
+            ? "#a9a0d5"
+            : kind === "bitcoin"
+              ? "#d78e2c"
+              : kind === "solana"
+                ? "#b7b4df"
+                : kind === "ethereum"
+                  ? "#8b93ce"
+                  : kind === "stadium"
+                    ? "#a2b8a2"
+                    : kind === "ai"
+                      ? "#b6b7a7"
+                      : "#c5aa87";
   return (
     <div
       className={`arena-art art-${kind} ${large ? "large" : ""}`}
@@ -101,7 +109,148 @@ export function ArenaArt({
           </pattern>
         </defs>
         <rect width="400" height="210" fill={`url(#p-${kind})`} opacity=".16" />
-        {kind === "bitcoin" ? (
+        {networkKind === "event" ? (
+          <g transform="translate(205 105)">
+            <path
+              d="M-145-54h190l32 30v104h-222z"
+              fill="#242a2a"
+              stroke={color}
+              strokeWidth="2"
+            />
+            <path
+              d="M45-54v31h32M-112-28h88m-88 22h127m-127 22h116m-116 22h71"
+              stroke="#f0d8c5"
+              strokeOpacity=".7"
+              strokeWidth="2"
+            />
+            <path
+              d="M78-4h86M102 22h62M122 48h42"
+              stroke={color}
+              strokeWidth="2"
+            />
+            <circle cx="89" cy="-4" r="5" fill={color} />
+            <circle cx="111" cy="22" r="5" fill={color} />
+            <circle cx="130" cy="48" r="5" fill={color} />
+            <path d="M91 1 107 17m8 9 11 17" stroke={color} strokeWidth="1.5" />
+            <path d="M-132 94h270" stroke="#e9cdb9" strokeOpacity=".4" />
+          </g>
+        ) : networkKind === "action" ? (
+          <g transform="translate(200 105)">
+            <circle
+              cx="-91"
+              cy="0"
+              r="54"
+              fill="#263331"
+              stroke={color}
+              strokeWidth="2"
+            />
+            <circle
+              cx="91"
+              cy="0"
+              r="54"
+              fill="#263331"
+              stroke={color}
+              strokeWidth="2"
+            />
+            <path
+              d="M-57-7h113l-15-15m15 15-15 15M57 31H-56l15-15m-15 15 15 15"
+              fill="none"
+              stroke={color}
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M-106-4h30m-15-15v30M78-12h27m-13-13v27"
+              stroke="#e1e5d9"
+              strokeWidth="2"
+              opacity=".8"
+            />
+            <circle cx="0" cy="-73" r="7" fill="#f1dbc7" />
+            <circle cx="0" cy="73" r="7" fill={color} />
+            <path
+              d="M0-66v31m0 60v-16"
+              stroke="#ddd5c8"
+              strokeDasharray="3 5"
+            />
+          </g>
+        ) : networkKind === "consequence" ? (
+          <g transform="translate(200 105)">
+            <path
+              d="M-143 64V-48M-143 64h286"
+              stroke="#e1d4ba"
+              strokeOpacity=".6"
+            />
+            <path
+              d="m-124 35 39-18 34 11 37-45 34 15 37-38 42 8"
+              fill="none"
+              stroke={color}
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m-124 48 51-9 38 3 40-14 40 3 43-14 38 7"
+              fill="none"
+              stroke="#d5c8ab"
+              strokeWidth="2"
+              strokeDasharray="5 6"
+            />
+            <circle
+              cx="57"
+              cy="-55"
+              r="13"
+              fill="#d0a752"
+              stroke="#ffe09c"
+              strokeWidth="2"
+            />
+            <path
+              d="M57-64v18m-6-13h9a4 4 0 0 1 0 8h-7a4 4 0 0 0 0 8h10"
+              stroke="#fff1cb"
+              strokeWidth="1.6"
+              fill="none"
+            />
+            <circle cx="-51" cy="-20" r="5" fill={color} />
+            <circle cx="99" cy="-38" r="5" fill={color} />
+          </g>
+        ) : networkKind === "correlation" ? (
+          <g transform="translate(200 105)">
+            <path d="M-142-62h284v124h-284z" fill="#232630" stroke="#77718f" />
+            <path
+              d="M-126 37 126-38M-126-36 126 40"
+              stroke="#d9d4df"
+              strokeOpacity=".13"
+              strokeDasharray="4 6"
+            />
+            <path
+              d="m-120 28 44-16 45 21 39-32 48 14 44-34 42-8"
+              fill="none"
+              stroke="#e8bd76"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m-120-25 45 9 42-23 45 20 43-12 49 25 38 19"
+              fill="none"
+              stroke={color}
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle
+              cx="1"
+              cy="1"
+              r="6"
+              fill="#f1ecdf"
+              stroke={color}
+              strokeWidth="2"
+            />
+            <path d="M-120 74h88m64 0h88" stroke="#aaa4bd" strokeWidth="1.5" />
+            <circle cx="-120" cy="74" r="3" fill="#e8bd76" />
+            <circle cx="120" cy="74" r="3" fill={color} />
+          </g>
+        ) : kind === "bitcoin" ? (
           <g transform="translate(205 105) rotate(-18)">
             <circle r="77" fill="#9b5c20" />
             <circle r="70" fill="#ce8a34" stroke="#edbf6c" strokeWidth="2" />
@@ -209,19 +358,27 @@ export function ArenaArt({
         )}
       </svg>
       <span className="art-caption">
-        {kind === "bitcoin"
-          ? "BTC / THE CONVICTION TRADE"
-          : kind === "solana"
-            ? "SOL / THE NEXT FRONTIER"
-            : kind === "stadium"
-              ? "FOOTBALL / EVERY POINT MATTERS"
-              : kind === "ai"
-                ? "TECHNOLOGY / THE OPEN QUESTION"
-                : kind === "ethereum"
-                  ? "ETH / THE SECOND CHAPTER"
-                  : kind === "gaming"
-                    ? "FRIENDS / GAME ON"
-                    : "MACRO / A WORLD IN MOTION"}
+        {networkKind === "event"
+          ? "EVENT / THE POLICY AT THE CENTRE"
+          : networkKind === "action"
+            ? "RESPONSE / WHAT HAPPENS NEXT"
+            : networkKind === "consequence"
+              ? "CONSEQUENCE / FOLLOW THE SIGNAL"
+              : networkKind === "correlation"
+                ? "COMBINATION / TWO OUTCOMES, ONE THESIS"
+                : kind === "bitcoin"
+                  ? "BTC / THE CONVICTION TRADE"
+                  : kind === "solana"
+                    ? "SOL / THE NEXT FRONTIER"
+                    : kind === "stadium"
+                      ? "FOOTBALL / EVERY POINT MATTERS"
+                      : kind === "ai"
+                        ? "TECHNOLOGY / THE OPEN QUESTION"
+                        : kind === "ethereum"
+                          ? "ETH / THE SECOND CHAPTER"
+                          : kind === "gaming"
+                            ? "FRIENDS / GAME ON"
+                            : "MACRO / A WORLD IN MOTION"}
       </span>
     </div>
   );

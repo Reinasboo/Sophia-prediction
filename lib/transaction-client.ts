@@ -42,6 +42,17 @@ export async function executeWalletTransaction(
     action: "prepare",
     data: { ...input, idempotencyKey: entry.key },
   });
+  if (
+    ["CANCELLED", "FAILED"].includes(intent.status) ||
+    (intent.status === "EXPIRED" && !intent.signature)
+  ) {
+    entry = { key: crypto.randomUUID() };
+    localStorage.setItem(key, JSON.stringify(entry));
+    intent = await command({
+      action: "prepare",
+      data: { ...input, idempotencyKey: entry.key },
+    });
+  }
   entry = { ...entry, id: intent.id };
   localStorage.setItem(key, JSON.stringify(entry));
   if (intent.status === "PREPARED") {
@@ -60,7 +71,20 @@ export async function executeWalletTransaction(
         localStorage.removeItem(key);
         throw Error("Transaction cancelled before signing");
       }
-      entry.signed = await sign(intent.unsignedTransaction);
+      try {
+        entry.signed = await sign(intent.unsignedTransaction);
+      } catch (error) {
+        // A rejected or altered message was never submitted. Retire this
+        // unsigned intent so a retry gets a fresh prepared transaction.
+        try {
+          await command({ action: "cancel", id: intent.id });
+        } catch {
+          // Local recovery still needs a new idempotency key if cancellation
+          // cannot reach the server.
+        }
+        localStorage.removeItem(key);
+        throw error;
+      }
       // Keep the exact approved bytes before the request that can broadcast them.
       localStorage.setItem(key, JSON.stringify(entry));
     }

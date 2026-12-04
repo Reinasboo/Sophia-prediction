@@ -9,6 +9,12 @@ One event creates a network of independently funded USDC markets:
 
 `/networks` is the discovery/creation surface. Every arena also has a Network tab. The centre event links to four dimension columns, each containing real accessible arenas and their actual setup/trading/resolution status. The tariffs example is explicitly educational and creates no fabricated positions, liquidity or activity. Adding a market opens the existing rules/review/USDC pool creation workflow with its parent and dimension preserved.
 
+New arenas default to public USDC markets. Creators can still choose invite-only visibility, or publish an existing private USDC arena from its detail page. Public markets appear in Discover as soon as they are published, including while pool setup or funding is in progress. Opening a listing does not imply trading is active: the verified pool lifecycle controls funding, launch and trade actions. Private markets remain filtered from public state.
+
+Verified wallets can buy, sell and redeem outcome tokens in public markets without joining the forecasting group. Group membership is still required for the original forecast, evidence contributions and private market access. Active trading controls are expanded by default. Funding totals for YES and NO are displayed separately so creators can see whether opening odds are viable.
+
+New markets default to open original forecasts: the answer, confidence and reasoning become visible on submission. Creators can explicitly select sealed forecasts before creation. Existing arenas without a forecast visibility setting retain their sealed behavior; publishing a private arena does not reveal previously sealed submissions. Both modes preserve the original hash and timestamp, with group snapshots frozen through the existing reveal lifecycle. Forecast visibility does not change the underlying pool's on-chain funding cutoff.
+
 Each market retains its own membership, source, rules, observation start, deadline, funding, liquidity, USDC claims and outcome. Linking markets never moves collateral between pools. A connection expresses a thesis rather than proof of causation. Original gold/FX questions can use published human-verifiable data sources; the separate automated Pyth reaction feature currently supports BTC, ETH and SOL. A resolver still has to publish evidence and sign its protocol outcome.
 
 ## Combination contracts

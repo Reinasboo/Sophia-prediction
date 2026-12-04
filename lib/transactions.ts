@@ -19,6 +19,7 @@ import { act } from "./services";
 import { syncChain, verifyEventResolution } from "./chain";
 import { apiError } from "./api-error";
 import { strategyKey } from "./desk-types";
+import { validateWalletModifiedTransaction } from "./wallet-transaction-integrity";
 
 const now = () => new Date().toISOString();
 const signingTerminal = new Set<TransactionStatus>([
@@ -128,13 +129,25 @@ export function verifySignedTransaction(
     throw Error(
       "The verified wallet must be this transaction’s only signer and fee payer",
     );
-  const message = Buffer.from(tx.message.serialize());
-  const actual = createHash("sha256")
-    .update(message.toString("base64"))
+  const prepared = VersionedTransaction.deserialize(
+    Buffer.from(intent.unsignedTransaction, "base64"),
+  );
+  const preparedMessage = Buffer.from(prepared.message.serialize());
+  const preparedHash = createHash("sha256")
+    .update(preparedMessage.toString("base64"))
     .digest("hex");
   if (
-    actual.length !== intent.messageHash.length ||
-    !timingSafeEqual(Buffer.from(actual), Buffer.from(intent.messageHash)) ||
+    preparedHash.length !== intent.messageHash.length ||
+    !timingSafeEqual(Buffer.from(preparedHash), Buffer.from(intent.messageHash))
+  )
+    throw Error("Prepared transaction integrity check failed");
+  const integrity = validateWalletModifiedTransaction(prepared, tx);
+  if (!integrity.ok)
+    throw Error(
+      `Signed transaction differs from the prepared transaction. ${integrity.reason || "Unsupported wallet modification."}`,
+    );
+  const message = Buffer.from(tx.message.serialize());
+  if (
     tx.message.recentBlockhash !== intent.blockhash
   )
     throw Error("Signed transaction differs from the prepared transaction");
@@ -173,6 +186,25 @@ export async function submitTransaction(
     "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
   )
     throw Error("Transactions require Solana devnet");
+  const finalSimulation = await rpc.simulateTransaction(signed.tx, {
+    sigVerify: true,
+    replaceRecentBlockhash: false,
+    commitment: "confirmed",
+  });
+  if (finalSimulation.value.err) {
+    const error = `Wallet-approved transaction failed final simulation; it was not sent: ${JSON.stringify(finalSimulation.value.err)}`;
+    await mutate((s) => {
+      const current = s.transactionIntents!.find(
+        (i) => i.id === id && i.userId === userId,
+      );
+      if (current && current.status === "PREPARED") {
+        current.status = "FAILED";
+        current.error = error;
+        current.updated = now();
+      }
+    });
+    throw Error(error);
+  }
   await mutate((s) => {
     const current = s.transactionIntents!.find(
       (i) => i.id === id && i.userId === userId,

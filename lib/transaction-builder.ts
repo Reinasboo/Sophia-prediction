@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { createRequire } from "node:module";
 import {
   ComputeBudgetProgram,
   PublicKey,
@@ -61,7 +62,9 @@ export async function buildTransaction(
     !arena ||
     arena.sample ||
     arena.currency !== "USDC" ||
-    !arena.members.includes(userId)
+    (!arena.members.includes(userId) &&
+      !(arena.visibility === "public" &&
+        ["buy-yes", "buy-no", "sell-yes", "sell-no", "claim"].includes(input.kind)))
   )
     throw Error("Join the USDC arena and verify your wallet first");
   const pool = input.layer === "event" ? arena : arena.sophia;
@@ -129,9 +132,21 @@ export async function buildTransaction(
               1000,
           )
         : arena.window;
-    if (commitDurationSecs < 60 || marketDurationSecs < 600)
+    if (commitDurationSecs < 60)
       throw Error(
-        "Allow at least one minute for funding and ten minutes between funding close and the event deadline",
+        "Pool funding must remain open for at least one minute. Move the prediction close time later before setting up this pool.",
+      );
+    if (commitDurationSecs > 7 * 24 * 60 * 60)
+      throw Error(
+        "PREDICT pools can accept commitments for up to 7 days. Move the prediction close time within the next 7 days before setting up this pool.",
+      );
+    if (marketDurationSecs < 600)
+      throw Error(
+        "Allow at least ten minutes between predictions closing and the event deadline so the USDC market can launch.",
+      );
+    if (marketDurationSecs > 30 * 24 * 60 * 60)
+      throw Error(
+        "PREDICT markets can run for up to 30 days after funding closes. Move the event deadline closer before setting up this pool.",
       );
     const vaultId = BigInt(`0x${randomBytes(6).toString("hex")}`);
     vaultAddress = client.betVaultPda(vaultId).toBase58();
@@ -347,10 +362,19 @@ export async function buildTransaction(
     replaceRecentBlockhash: false,
     commitment: "confirmed",
   });
-  if (simulation.value.err)
-    throw Error(
-      `Transaction simulation failed: ${JSON.stringify(simulation.value.err)}. No signature requested.`,
+  if (simulation.value.err) {
+    const failedLog = simulation.value.logs?.find((line) =>
+      line.includes("custom program error:"),
     );
+    const sdk = createRequire(import.meta.url)("@pm-amm/sdk") as typeof import("@pm-amm/sdk");
+    const mapped = failedLog ? sdk.mapAnchorError(new Error(failedLog)) : null;
+    const detail = mapped
+      ? `${mapped.name}: ${mapped.msg || "The PREDICT program rejected this instruction."}`
+      : JSON.stringify(simulation.value.err);
+    throw Error(
+      `Transaction simulation failed: ${detail}. No signature requested.`,
+    );
+  }
   const units = simulation.value.unitsConsumed;
   if (!units) throw Error("The RPC did not return a simulation measurement");
   const tx = make(Math.min(1_400_000, Math.ceil(units * 1.15)));

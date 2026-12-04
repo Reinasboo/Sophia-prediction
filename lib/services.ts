@@ -112,9 +112,7 @@ export async function publicState(userId?: string, examples = false) {
   const s = workspaceView(await readState(), examples);
   const permitted = s.arenas.filter(
     (a) =>
-      (a.visibility === "public" &&
-        a.currency === "USDC" &&
-        !!a.marketAddress) ||
+      (a.visibility === "public" && a.currency === "USDC") ||
       a.sample ||
       a.members.includes(userId || ""),
   );
@@ -185,6 +183,7 @@ export const createSchema = z
     ]),
     group: text(2, 60),
     visibility: z.enum(["public", "private"]),
+    forecastVisibility: z.enum(["open", "sealed"]).default("open"),
     deadline: date,
     commitDeadline: date,
     minimum: z.number().int().min(2).max(100),
@@ -271,14 +270,7 @@ export async function act(userId: string, action: string, input: unknown) {
         stage: "COMMITMENT_OPEN",
         created: now(),
         members: [userId],
-        image:
-          p.category === "Crypto"
-            ? p.asset.toLowerCase()
-            : p.category === "Sports"
-              ? "stadium"
-              : p.category === "Technology"
-                ? "ai"
-                : "architecture",
+        image: `network-${p.marketDimension || "event"}`,
         evidence: [],
         path: [],
         transactions: [],
@@ -443,6 +435,22 @@ export async function act(userId: string, action: string, input: unknown) {
       throw Error(
         "Example arenas are read-only. Remix one to start your own room.",
       );
+    if (action === "publish") {
+      if (a.creatorId !== userId)
+        throw Error("Only this market’s creator can publish it");
+      if (a.currency !== "USDC")
+        throw Error("Only USDC markets can be published on Discover");
+      if (a.visibility === "public") return a;
+      if (a.parentArenaId &&
+        s.arenas.find((market) => market.id === a.parentArenaId)?.visibility !== "public")
+        throw Error("Publish the parent event before publishing this connected market");
+      if (a.correlation?.legs.some((leg) =>
+        s.arenas.find((market) => market.id === leg.arenaId)?.visibility !== "public"))
+        throw Error("Publish the source markets before publishing this combination");
+      a.visibility = "public";
+      addActivity(s, userId, "publish", "published a public USDC market", a.id);
+      return a;
+    }
     if (action === "join") {
       if (!a.members.includes(userId)) {
         a.members.push(userId);
@@ -683,6 +691,7 @@ export async function act(userId: string, action: string, input: unknown) {
         arenaId: a.id,
         hash: hash(JSON.stringify(payload)),
         sealed: seal(payload),
+        revealed: a.forecastVisibility === "open" ? payload : undefined,
         created: now(),
         updates: [],
         stake: Number(funding.amountAtomic) / 1_000_000,
@@ -698,7 +707,9 @@ export async function act(userId: string, action: string, input: unknown) {
         s,
         userId,
         "prediction",
-        "sealed an independent prediction",
+        a.forecastVisibility === "open"
+          ? "published an original prediction"
+          : "sealed an independent prediction",
         a.id,
       );
       return { hash: record.hash, id: record.id };

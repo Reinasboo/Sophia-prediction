@@ -74,6 +74,7 @@ test("PostgreSQL runtime uses the same persistent services and transactional rol
     category: "Other",
     group: "Database test group",
     visibility: "private",
+    forecastVisibility: "sealed",
     source: "private",
     deadline: new Date(Date.now() + 86400000).toISOString(),
     commitDeadline: new Date(Date.now() + 3600000).toISOString(),

@@ -1,5 +1,27 @@
 # Validation record
 
+## Release and custom domain — December 4, 2026
+
+Anonymous HTTPS reads confirmed that `https://sophiax402.dev` redirects to `https://www.sophiax402.dev`, with HTTP 200 from health and public state. Production uses PostgreSQL and Solana devnet. APP_URL was updated to the canonical custom domain for generated invitation and social URLs.
+
+The full service run passed 64 of 65 checks; its sole failure was an old database fixture implicitly expecting sealed defaults. After explicitly selecting sealed mode in that privacy fixture, the targeted PostgreSQL rerun passed. All 65 cases therefore passed across the full run and corrected rerun. The source-secret scan passed for 301 files. Live state shows five public markets, one attached USDC pool and no launched trading market; a full live funded trade and payout cycle is still outstanding.
+
+## Market interface clarity — December 4, 2026
+
+Removed decorative star glyphs, the sparkle icon, cross-shaped illustration accents and the ornamental question-mark orbit. The primary arena tab now reads Market. Open-forecast views distinguish pending group snapshots from sealed answers, and the reaction-round heading describes the price prediction directly. Market badges distinguish funding open, awaiting launch and trading open, with expiry and resolution states taking precedence. TypeScript and diff whitespace checks passed. A source scan found no remaining star/sparkle glyphs or sparkle icon references in app, components or public assets.
+
+## Open forecasts and public trade access — December 4, 2026
+
+New markets default to open original forecasts, with sealed forecasts available as an explicit creation setting. Legacy markets retain their prior sealed behavior. The service publishes open answers on submission while preserving their hashes, timestamps and immutable scoring records. Public outcome-token trading no longer requires forecasting-group membership. The USDC, service and workspace checks passed all 15 cases, including immediate open visibility and explicitly sealed lifecycle privacy; TypeScript passed.
+
+A direct unsigned devnet simulation of `launchBetVault` for pool `7v7gNJhjAmHi1fwzG3MzsiCWemxsvMTWRqBaMU87CuPV` returned program error 6031, `CommitPhaseNotEnded`. The live pool read showed 25 USDC YES, 0 USDC NO and a funding cutoff of December 11, 2026 at 05:20:08 UTC. No launch was signed or broadcast. Removing application gates does not change these on-chain conditions.
+
+## Public market discovery — December 4, 2026
+
+Public USDC markets now appear in Discover as soon as they are published, including while pool funding is open and before the creator launches the trading market. New markets default to public; creators can publish an existing private USDC market from its detail page. Public join copy distinguishes opening a listing from active USDC trading.
+
+Production deployment `dpl_BVjWwWFJB7Hj1Hc7Ji6FpP8f4GUy` reached Ready. A production state read confirmed that the recently created U.S.–China maritime-fees market is public, has a pool, and is present before its trading market launches. Its creator-set funding deadline is December 11, 2026 at 05:20 UTC. Trading remains gated by the verified pool lifecycle and the creator-signed launch. Production app access is configured to allow custom domains without Vercel SSO protection.
+
 ## Event desk, exposure and funded proof - December 4, 2026
 
 The Connected trading desk now has interactive network mapping, private multi-market strategies with independent wallet-reviewed execution, verified wallet exposure, scenario payout estimates, source-backed catalyst monitoring, event updates and a read-only on-chain lifecycle report. Private strategy and review state is excluded from the public stream. Scoped agent API endpoints and the OpenAPI schema expose desk actions, exposure, live quotes and acceptance checks without accepting private keys.
