@@ -1,0 +1,165 @@
+"use client";
+import { ArrowUpRight, Plus, GitBranch, Clock3, Link2 } from "lucide-react";
+import type { Arena } from "@/lib/domain";
+import {
+  MARKET_DIMENSIONS,
+  DIMENSION_COPY,
+  networkRoot,
+  networkMembers,
+  correlationOutcome,
+  type MarketDimension,
+} from "@/lib/market-network";
+export function MarketNetwork({
+  arena,
+  arenas,
+  userId,
+  create,
+  open,
+}: {
+  arena: Arena;
+  arenas: Arena[];
+  userId?: string;
+  create: (root: Arena, dimension: MarketDimension) => void;
+  open: (id: string) => void;
+}) {
+  const root = networkRoot(arena, arenas),
+    markets = networkMembers(arena, arenas);
+  return (
+    <section className="market-network" aria-label="Connected market network">
+      <div className="network-intro">
+        <span className="eyebrow accent">
+          ONE EVENT. MULTIPLE CONNECTED MARKETS.
+        </span>
+        <h2>Trade the whole story.</h2>
+        <p>
+          Follow the event, the response, the consequences, and the outcomes
+          that happen together.
+        </p>
+      </div>
+      <button className="network-event" onClick={() => open(root.id)}>
+        <span className="network-event-icon">
+          <GitBranch size={23} />
+        </span>
+        <span>
+          <small>THE EVENT AT THE CENTRE</small>
+          <strong>{root.title}</strong>
+          <span>
+            {markets.length} connected{" "}
+            {markets.length === 1 ? "market" : "markets"} · USDC on Solana
+            devnet
+          </span>
+        </span>
+        <ArrowUpRight size={19} />
+      </button>
+      <div className="network-dimensions">
+        {MARKET_DIMENSIONS.map((dimension, index) => {
+          const copy = DIMENSION_COPY[dimension],
+            entries = markets.filter(
+              (a) =>
+                (a.marketDimension ||
+                  (a.parentArenaId ? "consequence" : "event")) === dimension,
+            );
+          return (
+            <section
+              key={dimension}
+              className={`network-dimension dimension-${dimension}`}
+            >
+              <div className="network-dimension-heading">
+                <span>0{index + 1}</span>
+                <Link2 size={15} />
+              </div>
+              <h3>{copy.title}</h3>
+              <p className="network-question">{copy.question}</p>
+              <p className="fine-print">{copy.description}</p>
+              <div className="network-markets">
+                {entries.map((a) => (
+                  <button
+                    className={`network-market ${a.id === arena.id ? "selected" : ""}`}
+                    key={a.id}
+                    onClick={() => open(a.id)}
+                  >
+                    <span className="network-market-state">
+                      {a.resolution
+                        ? `Resolved ${a.resolution.side}`
+                        : a.marketAddress && Date.parse(a.deadline) > Date.now()
+                          ? "Trading open"
+                          : a.vaultAddress
+                            ? "Pool connected"
+                            : "Awaiting USDC pool"}
+                    </span>
+                    <strong>{a.title}</strong>
+                    <span>
+                      <Clock3 size={12} />
+                      {new Date(a.deadline).toLocaleDateString()}
+                      <ArrowUpRight size={13} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {!entries.length && (
+                <div className="network-empty">
+                  No{" "}
+                  {dimension === "consequence"
+                    ? "asset or consequence"
+                    : dimension}{" "}
+                  markets yet.
+                </div>
+              )}
+              {!root.sample && userId && root.members.includes(userId) && (
+                <button
+                  className="network-add"
+                  onClick={() => create(root, dimension)}
+                >
+                  <Plus size={14} />
+                  Add{" "}
+                  {dimension === "consequence"
+                    ? "asset / consequence"
+                    : dimension}{" "}
+                  market
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+      {arena.correlation && (
+        <section className="panel correlation-conditions">
+          <div className="eyebrow accent">COMBINATION CONTRACT</div>
+          <h3>Every condition must happen.</h3>
+          <p>
+            From {new Date(arena.correlation.windowStart).toLocaleString()} to{" "}
+            {new Date(arena.correlation.windowEnd).toLocaleString()}. The linked
+            markets’ published rules define their observation windows.
+          </p>
+          {arena.correlation.legs.map((leg, i) => (
+            <button
+              className="correlation-leg"
+              key={leg.arenaId}
+              onClick={() => open(leg.arenaId)}
+            >
+              <span>{i ? "AND" : "IF"}</span>
+              <strong>
+                {arenas.find((a) => a.id === leg.arenaId)?.title ||
+                  "Linked outcome unavailable"}
+              </strong>
+              <span className="badge">{leg.side}</span>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}
+          <p className="fine-print">
+            {correlationOutcome(arena.correlation, arenas).reason} A missing,
+            voided or disputed source prevents resolution. Connections describe
+            a thesis, not proof of causation or a statistical correlation
+            estimate.
+          </p>
+        </section>
+      )}
+      <p className="network-disclosure">
+        Each market has its own USDC pool, liquidity, deadline and resolution. A
+        connection does not share funds or guarantee a return. Test USDC has no
+        real value. Original asset markets can use published non-crypto data
+        sources; the separate Pyth reaction round supports BTC, ETH and SOL.
+      </p>
+    </section>
+  );
+}

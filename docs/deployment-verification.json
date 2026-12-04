@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T20:15:52.660Z",
+  "checkedAt": "2026-12-04T09:32:59.530Z",
   "origin": "https://sophia-prediction.vercel.app",
   "checks": {
     "health": {
@@ -21,6 +21,7 @@
       ],
       "pointsOmitted": true,
       "privateFundingOmitted": true,
+      "privateTransactionJournalOmitted": true,
       "examplesExcluded": true
     },
     "/": {
@@ -40,6 +41,12 @@
       "type": "image/vnd.microsoft.icon"
     },
     "invalidInvitation": 404,
+    "agents": {
+      "status": 200,
+      "schema": "3.1.0",
+      "transactionCommand": "transactionCommand",
+      "unauthenticatedTransactions": 401
+    },
     "telegramRejectsUnsigned": 401,
     "discordRejectsUnsigned": 401
   },

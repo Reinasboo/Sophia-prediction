@@ -65,6 +65,10 @@ export function pageMetadata(
   };
 }
 const routes: Record<string, [string, string]> = {
+  "/networks": [
+    "Connected market networks",
+    "One event. Trade event outcomes, actor responses, asset consequences and defined combinations across a connected USDC market network.",
+  ],
   "/my-arenas": ["My arenas", "Your independent forecasts and saved arenas."],
   "/paths": [
     "Path explorer",

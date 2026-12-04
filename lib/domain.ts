@@ -93,6 +93,9 @@ export type SophiaRound = {
   status: "OPEN" | "PENDING" | "SETTLED" | "VOID";
 };
 export type Arena = {
+  marketDimension?: import("./market-network").MarketDimension;
+  observationStart?: string;
+  correlation?: import("./market-network").CorrelationDefinition;
   currency?: "USDC";
   chainResolution?: { side: Side; marketAddress: string; at: string };
   invitation?: { expires: string; maxUses: number; uses: number };

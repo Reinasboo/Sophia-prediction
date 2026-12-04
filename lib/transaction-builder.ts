@@ -17,6 +17,7 @@ import { checkFundingIntent } from "./usdc-funding";
 import { usdcAtomic } from "./usdc";
 import { quoteSwap, minOutput } from "./predict-helpers";
 import { poolLifecycle } from "./pool-lifecycle";
+import { correlationOutcome } from "./market-network";
 import { TRANSACTION_KINDS, type TransactionIntent } from "./transaction-types";
 
 export const prepareTransactionSchema = z.object({
@@ -189,6 +190,15 @@ export async function buildTransaction(
           "Only the published resolver can resolve an expired market",
         );
       const side = input.kind === "resolve-yes" ? "YES" : "NO";
+      if (input.layer === "event" && arena.correlation) {
+        const expected = correlationOutcome(arena.correlation, state.arenas);
+        if (!expected.side || expected.side !== side)
+          throw Error(
+            expected.side
+              ? `This combination must resolve ${expected.side}`
+              : expected.reason,
+          );
+      }
       if (input.layer === "event") {
         if (!input.resolution || !arena.snapshot || arena.resolution)
           throw Error(

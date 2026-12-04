@@ -28,6 +28,7 @@ export default async function Page({
     "profile",
     "integrations",
     "transactions",
+    "networks",
   ];
   if (
     !(path.length === 1 && pages.includes(path[0])) &&

@@ -1,5 +1,13 @@
 # Validation record
 
+## Connected market networks — December 4, 2026
+
+One event now connects four market dimensions: event, action, asset/consequence and correlation. `/networks` and the arena Network tab expose the same real accessible markets. Creation preserves the parent and selected dimension. Combination contracts select required source outcomes and a shared observation window, retain separate USDC pools and claims, and enforce source membership/privacy, full window containment, distinct conditions and same-network binding. Server resolution preparation and app acceptance check the combination against verified source outcomes; missing/disputed/voided/conflicting sources fail safely. Generic PREDICT resolver authority remains explicitly disclosed.
+
+The service suite passed 53 tests. The full desktop/mobile browser suite passed 37 cases, with one intentionally desktop-skipped mobile-only case. Network browser coverage includes all four dimensions, actual persisted correlation conditions, unfunded-state labels, accessibility, responsive overflow and the dimension-aware creation action. The final network layout adjustment was checked separately on both viewport sizes. Test API clients now have isolated client identities so a fast local suite does not exhaust the unchanged production sign-up limit. Desktop/mobile network screenshots were inspected.
+
+The user's additional pasted product brief is tracked separately in `opportunity-graph-acceptance.md`. Typed relationship intelligence, exposure/strategy tooling and live funded acceptance are not claimed complete by this foundation release.
+
 ## Agent and transaction journal release — December 4, 2026
 
 The shared browser/agent transaction path now prepares simulated exact-message Solana v0 transactions, checks external-wallet signatures, durably records signed bytes before broadcasting, and reconciles confirmation and application saves independently. A private owner-bound recovery screen exposes statuses and Explorer links. Scoped agents can create arenas, contribute evidence, prepare/submit/reconcile transactions and request server-verified reaction results. The public OpenAPI, llms.txt integration guide and TypeScript fetch client describe the executable endpoints.

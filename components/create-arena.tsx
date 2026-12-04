@@ -2,6 +2,12 @@
 import { useEffect, useState, useRef } from "react";
 import type { Arena } from "@/lib/domain";
 import {
+  MARKET_DIMENSIONS,
+  DIMENSION_COPY,
+  networkMembers,
+  type MarketDimension,
+} from "@/lib/market-network";
+import {
   ArrowLeft,
   ArrowRight,
   Check,
@@ -12,6 +18,13 @@ import {
 } from "lucide-react";
 
 type Draft = {
+  observationStart: string;
+  marketDimension: string;
+  correlationStart: string;
+  firstMarket: string;
+  firstSide: string;
+  secondMarket: string;
+  secondSide: string;
   title: string;
   description: string;
   category: string;
@@ -33,6 +46,13 @@ const localDate = (hours: number) => {
     .slice(0, 16);
 };
 const blankDraft = (): Draft => ({
+  observationStart: localDate(0),
+  marketDimension: "event",
+  correlationStart: localDate(0),
+  firstMarket: "",
+  firstSide: "YES",
+  secondMarket: "",
+  secondSide: "YES",
   title: "",
   description: "",
   category: "Other",
@@ -63,10 +83,14 @@ export function CreateArena({
   userId,
   onSubmit,
   parent,
+  dimension,
+  arenas = [],
 }: {
   busy: boolean;
   userId: string;
   parent?: Arena;
+  dimension?: MarketDimension;
+  arenas?: Arena[];
   onSubmit: (values: Record<string, unknown>) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<Draft>(blankDraft);
@@ -74,7 +98,16 @@ export function CreateArena({
     [saved, setSaved] = useState(false),
     [review, setReview] = useState(false),
     [error, setError] = useState("");
-  const key = `sophia-arena-draft:${userId}${parent ? `:consequence:${parent.id}` : ""}`;
+  const key = `sophia-arena-draft:${userId}${parent ? `:consequence:${parent.id}:${dimension || "consequence"}` : ""}`;
+  const linkedMarkets = parent
+    ? networkMembers(parent, arenas).filter(
+        (a) =>
+          !a.sample &&
+          a.currency === "USDC" &&
+          a.marketDimension !== "correlation" &&
+          a.members.includes(userId),
+      )
+    : [];
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (review) heading.current?.focus();
@@ -82,6 +115,17 @@ export function CreateArena({
   useEffect(() => {
     setDraft({
       ...blankDraft(),
+      marketDimension: dimension || (parent ? "consequence" : "event"),
+      ...(parent
+        ? {
+            correlationStart: new Date(
+              Date.parse(parent.observationStart || parent.created) -
+                new Date().getTimezoneOffset() * 60000,
+            )
+              .toISOString()
+              .slice(0, 16),
+          }
+        : {}),
       ...(parent
         ? {
             group: parent.group,
@@ -162,6 +206,11 @@ export function CreateArena({
       Date.parse(draft.deadline) <= Date.parse(draft.commitDeadline)
     )
       return "The event deadline must be after predictions close.";
+    if (
+      !Number.isFinite(Date.parse(draft.observationStart)) ||
+      Date.parse(draft.observationStart) >= Date.parse(draft.deadline)
+    )
+      return "Start the observation window before the event deadline.";
     if (Date.parse(draft.deadline) - Date.parse(draft.commitDeadline) < 600_000)
       return "Allow at least ten minutes between predictions closing and the event deadline so the USDC market can launch.";
     if (
@@ -169,6 +218,20 @@ export function CreateArena({
       draft.noCondition.trim().toLowerCase()
     )
       return "YES and NO need different, mutually exclusive outcome conditions.";
+    if (
+      draft.marketDimension === "correlation" &&
+      (!parent ||
+        !draft.firstMarket ||
+        !draft.secondMarket ||
+        draft.firstMarket === draft.secondMarket)
+    )
+      return "Choose two different markets in this event network for your combination.";
+    if (
+      draft.marketDimension === "correlation" &&
+      (!Number.isFinite(Date.parse(draft.correlationStart)) ||
+        Date.parse(draft.correlationStart) >= Date.parse(draft.deadline))
+    )
+      return "Choose a valid start and end for the combination window.";
     return "";
   };
   if (!ready) return <p className="muted">Preparing your arena…</p>;
@@ -237,6 +300,78 @@ export function CreateArena({
               maxLength: 160,
               placeholder: "Will a specific outcome happen by a specific date?",
             })}
+            <label className="field">
+              Market dimension
+              <select
+                aria-label="Market dimension"
+                value={draft.marketDimension}
+                onChange={(e) => update("marketDimension", e.target.value)}
+              >
+                {MARKET_DIMENSIONS.filter(
+                  (d) => parent || d !== "correlation",
+                ).map((d) => (
+                  <option value={d} key={d}>
+                    {DIMENSION_COPY[d].title}
+                  </option>
+                ))}
+              </select>
+              <small>
+                {
+                  DIMENSION_COPY[draft.marketDimension as MarketDimension]
+                    ?.description
+                }
+              </small>
+            </label>
+            {draft.marketDimension === "correlation" && (
+              <div className="composer-correlation">
+                <h3>Connect two outcomes</h3>
+                <p>
+                  YES requires both outcomes. Their event deadlines must fall
+                  inside this combination’s window. Existing market rules
+                  determine how each outcome is measured.
+                </p>
+                {field("correlationStart", "Combination window starts", {
+                  type: "datetime-local",
+                })}
+                {(["first", "second"] as const).map((order, i) => (
+                  <div className="form-grid" key={order}>
+                    <label className="field">
+                      {i ? "Second condition market" : "First condition market"}
+                      <select
+                        required
+                        value={draft[`${order}Market`]}
+                        onChange={(e) =>
+                          update(`${order}Market`, e.target.value)
+                        }
+                      >
+                        <option value="">Choose a connected market</option>
+                        {linkedMarkets.map((a) => (
+                          <option value={a.id} key={a.id}>
+                            {a.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field">
+                      Required outcome
+                      <select
+                        value={draft[`${order}Side`]}
+                        onChange={(e) => update(`${order}Side`, e.target.value)}
+                      >
+                        <option value="YES">YES</option>
+                        <option value="NO">NO</option>
+                      </select>
+                    </label>
+                  </div>
+                ))}
+                <p className="fine-print">
+                  The event deadline below is this combination’s window end.
+                  Close predictions before either linked event deadline.
+                  Unsupported, disputed or voided source outcomes leave the
+                  combination unresolved.
+                </p>
+              </div>
+            )}
             {area(
               "description",
               "Context",
@@ -301,6 +436,9 @@ export function CreateArena({
                 type: "datetime-local",
               })}
               {field("deadline", "Event deadline", { type: "datetime-local" })}
+              {field("observationStart", "Observation window starts", {
+                type: "datetime-local",
+              })}
             </div>
             <div className="form-grid">
               {field("minimum", "Minimum forecasters", {
@@ -409,6 +547,11 @@ export function CreateArena({
                 `${draft.asset} · ${Number(draft.window) / 60} minutes · opened separately after resolution`,
               ],
               ["Participation", "USDC · Solana devnet"],
+              [
+                "Market dimension",
+                DIMENSION_COPY[draft.marketDimension as MarketDimension]
+                  ?.title || "Event markets",
+              ],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -445,10 +588,34 @@ export function CreateArena({
                 }
                 const ok = await onSubmit({
                   ...draft,
+                  ...(draft.marketDimension === "correlation"
+                    ? {
+                        correlation: {
+                          operator: "ALL",
+                          windowStart: new Date(
+                            draft.correlationStart,
+                          ).toISOString(),
+                          windowEnd: new Date(draft.deadline).toISOString(),
+                          legs: [
+                            {
+                              arenaId: draft.firstMarket,
+                              side: draft.firstSide,
+                            },
+                            {
+                              arenaId: draft.secondMarket,
+                              side: draft.secondSide,
+                            },
+                          ],
+                        },
+                      }
+                    : {}),
                   ...(parent ? { parentArenaId: parent.id } : {}),
                   source:
                     draft.visibility === "private" ? "private" : "original",
                   deadline: new Date(draft.deadline).toISOString(),
+                  observationStart: new Date(
+                    draft.observationStart,
+                  ).toISOString(),
                   commitDeadline: new Date(draft.commitDeadline).toISOString(),
                   minimum: Number(draft.minimum),
                   window: Number(draft.window),

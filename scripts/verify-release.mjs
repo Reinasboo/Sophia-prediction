@@ -12,6 +12,7 @@ report.checks.workspace = {
   statuses: states.map((r) => r.status),
   pointsOmitted: states.every((r) => r.body.profiles?.every((p) => !("points" in p))),
   privateFundingOmitted: states.every((r) => !("verifiedFunding" in r.body)),
+  privateTransactionJournalOmitted: states.every((r) => !("transactionIntents" in r.body)),
   examplesExcluded: states.every((r) => r.body.arenas?.every((a) => !a.sample) && r.body.profiles?.every((p) => !p.sample)),
 };
 for (const path of ["/", "/brand", "/brand/social/sophia-open-graph.png", "/favicon.ico"]) {
@@ -19,6 +20,8 @@ for (const path of ["/", "/brand", "/brand/social/sophia-open-graph.png", "/favi
   report.checks[path] = { status: r.status, type: r.headers.get("content-type") }; await r.arrayBuffer();
 }
 report.checks.invalidInvitation = (await json("/api/invitations?code=invalid")).status;
+const specification = await json("/api/v1/openapi.json");
+report.checks.agents = { status: specification.status, schema: specification.body.openapi, transactionCommand: specification.body.paths?.["/transactions"]?.post?.operationId, unauthenticatedTransactions: (await json("/api/v1/transactions")).status };
 report.checks.telegramRejectsUnsigned = (await json("/api/platform/telegram/webhook", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.checks.discordRejectsUnsigned = (await json("/api/platform/discord/interactions", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.financialAcceptance = "Pending an explicitly approved funded wallet lifecycle; no transaction was sent by this verifier.";

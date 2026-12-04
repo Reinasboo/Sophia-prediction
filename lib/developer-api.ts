@@ -103,6 +103,10 @@ export async function developerArenaPage(
   return {
     data: s.arenas.slice(offset, offset + limit).map((a) => ({
       id: a.id,
+      parentArenaId: a.parentArenaId,
+      marketDimension:
+        a.marketDimension || (a.parentArenaId ? "consequence" : "event"),
+      marketAddress: a.marketAddress,
       title: a.title,
       category: a.category,
       source: a.source,

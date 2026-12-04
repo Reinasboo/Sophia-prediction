@@ -69,9 +69,11 @@ test("wallet ownership rejects bad signatures and replay, then restores the orig
 }) => {
   const a = await playwright.request.newContext({
       baseURL: "http://127.0.0.1:3100",
+      extraHTTPHeaders: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     }),
     b = await playwright.request.newContext({
       baseURL: "http://127.0.0.1:3100",
+      extraHTTPHeaders: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     });
   const original = await (
     await a.post("/api/session", { data: { name: "Wallet test owner" } })
@@ -144,12 +146,15 @@ test("two users can join and collaborate while unfunded predictions and private 
 }) => {
   const a = await playwright.request.newContext({
       baseURL: "http://127.0.0.1:3100",
+      extraHTTPHeaders: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     }),
     b = await playwright.request.newContext({
       baseURL: "http://127.0.0.1:3100",
+      extraHTTPHeaders: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     }),
     stranger = await playwright.request.newContext({
       baseURL: "http://127.0.0.1:3100",
+      extraHTTPHeaders: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     });
   await a.post("/api/session", { data: { name: "API Alice" } });
   await b.post("/api/session", { data: { name: "API Bob" } });

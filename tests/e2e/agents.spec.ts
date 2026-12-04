@@ -10,6 +10,7 @@ test("agents discover the live schema, create an arena, contribute evidence and 
   const guide = await page.request.get("/llms.txt");
   expect(await guide.text()).toContain("external signing provider");
   await page.request.post("/api/session", {
+    headers: { "x-forwarded-for": `e2e-${crypto.randomUUID()}` },
     data: { name: "Agent API operator" },
   });
   const keyResponse = await page.request.post("/api/developer/keys", {

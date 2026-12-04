@@ -56,6 +56,13 @@ import type { State, Arena, Profile, Prediction, Side } from "@/lib/domain";
 import { stats, brier } from "@/lib/domain";
 import { ChainArena } from "./chain-arena";
 import { TransactionCenter } from "./transaction-center";
+import { MarketNetwork } from "./market-network";
+import {
+  MARKET_DIMENSIONS,
+  DIMENSION_COPY,
+  networkRoot,
+  type MarketDimension,
+} from "@/lib/market-network";
 import { formatUsdc } from "@/lib/usdc";
 import { BattleScore } from "./battle-score";
 import { Leagues } from "./leagues";
@@ -134,6 +141,7 @@ function stageLabel(arena: Arena, now: number) {
 const nav = [
   { label: "Discover", path: "/", icon: Compass },
   { label: "My arenas", path: "/my-arenas", icon: Layers3 },
+  { label: "Market networks", path: "/networks", icon: GitBranch },
   { label: "Transactions", path: "/transactions", icon: Wallet },
   { label: "Path explorer", path: "/paths", icon: GitBranch },
   { label: "Sophia rounds", path: "/sophia", icon: OrbitIcon },
@@ -297,6 +305,7 @@ export default function Sophia() {
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [shareArenaId, setShareArenaId] = useState<string>();
   const [consequenceParent, setConsequenceParent] = useState<Arena>();
+  const [networkDimension, setNetworkDimension] = useState<MarketDimension>();
   const loadVersion = useRef(0);
   const onboardingDestination = useRef<Modal>(null);
   const [connection, setConnection] = useState<
@@ -581,7 +590,10 @@ export default function Sophia() {
     }
   };
   const open = (m: Modal) => {
-    if (m === "create") setConsequenceParent(undefined);
+    if (m === "create") {
+      setConsequenceParent(undefined);
+      setNetworkDimension(undefined);
+    }
     setMobile(false);
     setError("");
     if (!me && m !== "onboard" && m !== "wallet") {
@@ -970,6 +982,7 @@ export default function Sophia() {
           <div className="tab-bar">
             {[
               "Conviction",
+              "Network",
               "Path",
               "Evidence",
               "Oracle",
@@ -1009,8 +1022,23 @@ export default function Sophia() {
             </button>
           </div>
         </div>
-        <div className="detail-layout">
+        <div
+          className={`detail-layout ${tab === "Network" ? "network-layout" : ""}`}
+        >
           <div className="detail-main">
+            {tab === "Network" && (
+              <MarketNetwork
+                arena={a}
+                arenas={data!.arenas}
+                userId={me?.id}
+                open={(id) => go(`/arena/${id}`)}
+                create={(root, dimension) => {
+                  setConsequenceParent(root);
+                  setNetworkDimension(dimension);
+                  setModal("create");
+                }}
+              />
+            )}
             {tab === "Research" && (
               <ResearchAgent
                 arenaId={a.id}
@@ -1213,6 +1241,7 @@ export default function Sophia() {
                   canCreate={joined && !a.sample}
                   create={() => {
                     setConsequenceParent(a);
+                    setNetworkDimension("consequence");
                     setModal("create");
                   }}
                   open={(id) => go(`/arena/${id}`)}
@@ -2903,6 +2932,86 @@ export default function Sophia() {
                   )}
                 </>
               )}
+              {path === "/networks" && (
+                <>
+                  {pageHead(
+                    "CONNECTED TRADING OPPORTUNITIES",
+                    "One event. Multiple markets.",
+                    "Trade what happens, who responds, what changes, and which outcomes happen together.",
+                    <button className="button" onClick={() => open("create")}>
+                      Create an event network <Plus size={15} />
+                    </button>,
+                  )}
+                  <div className="network-overview-dimensions">
+                    {MARKET_DIMENSIONS.map((d, i) => (
+                      <section key={d}>
+                        <span className="eyebrow">0{i + 1}</span>
+                        <h2>{DIMENSION_COPY[d].title}</h2>
+                        <p>{DIMENSION_COPY[d].question}</p>
+                      </section>
+                    ))}
+                  </div>
+                  {data?.arenas
+                    .filter((a) => !a.parentArenaId && !a.sample)
+                    .map((root) => (
+                      <MarketNetwork
+                        key={root.id}
+                        arena={root}
+                        arenas={data.arenas}
+                        userId={me?.id}
+                        open={(id) => go(`/arena/${id}`)}
+                        create={(parent, dimension) => {
+                          setConsequenceParent(parent);
+                          setNetworkDimension(dimension);
+                          setModal("create");
+                        }}
+                      />
+                    ))}
+                  {!data?.arenas.some((a) => !a.parentArenaId && !a.sample) && (
+                    <section className="panel network-example">
+                      <span className="eyebrow accent">
+                        EXAMPLE NETWORK · NOT A LIVE MARKET
+                      </span>
+                      <h2>US announces new tariffs on China</h2>
+                      <p>The event that creates the opportunity network.</p>
+                      <div className="network-example-grid">
+                        <div>
+                          <h3>Event</h3>
+                          <p>Will China retaliate?</p>
+                          <p>Will tariffs take effect?</p>
+                        </div>
+                        <div>
+                          <h3>Action</h3>
+                          <p>Will China impose restrictions?</p>
+                          <p>Will the Fed respond?</p>
+                        </div>
+                        <div>
+                          <h3>Asset & consequence</h3>
+                          <p>Will gold rise?</p>
+                          <p>Will the yuan weaken?</p>
+                        </div>
+                        <div>
+                          <h3>Correlation</h3>
+                          <p>Will gold rise while the yuan falls?</p>
+                          <p>Will both happen within a defined window?</p>
+                        </div>
+                      </div>
+                      <p className="fine-print">
+                        Start with an event and publish clear sources,
+                        thresholds and dates for every branch. Each market
+                        requires its own funded USDC pool before trading. This
+                        example has no positions or fabricated liquidity.
+                      </p>
+                      <button
+                        className="button secondary"
+                        onClick={() => open("create")}
+                      >
+                        Start your event network <ArrowUpRight size={15} />
+                      </button>
+                    </section>
+                  )}
+                </>
+              )}
               {path === "/sophia" && (
                 <>
                   {pageHead(
@@ -3819,6 +3928,8 @@ export default function Sophia() {
               <CreateArena
                 userId={me!.id}
                 parent={consequenceParent}
+                dimension={networkDimension}
+                arenas={data?.arenas || []}
                 busy={busy}
                 onSubmit={async (v) => {
                   const result = await perform(

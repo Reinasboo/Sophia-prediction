@@ -1,4 +1,9 @@
 import { consumeUsdcFunding } from "./usdc-funding";
+import {
+  MARKET_DIMENSIONS,
+  validateCorrelation,
+  correlationOutcome,
+} from "./market-network";
 import { randomUUID, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { enqueueAnnouncement } from "./announcements";
@@ -182,6 +187,19 @@ export const createSchema = z
     resolutionSource: text(5, 2000),
     source: z.enum(["original", "private"]).default("original"),
     parentArenaId: id.optional(),
+    observationStart: date.optional(),
+    marketDimension: z.enum(MARKET_DIMENSIONS).default("event"),
+    correlation: z
+      .object({
+        operator: z.literal("ALL"),
+        windowStart: date,
+        windowEnd: date,
+        legs: z
+          .array(z.object({ arenaId: id, side }))
+          .min(2)
+          .max(4),
+      })
+      .optional(),
   })
   .refine((p) => p.yesCondition.toLowerCase() !== p.noCondition.toLowerCase(), {
     message: "YES and NO must have different, mutually exclusive conditions",
@@ -220,6 +238,8 @@ export async function act(userId: string, action: string, input: unknown) {
         );
       const a: Arena = {
         ...p,
+        observationStart:
+          p.correlation?.windowStart || p.observationStart || now(),
         currency: "USDC",
         id: randomUUID(),
         creatorId: userId,
@@ -240,6 +260,22 @@ export async function act(userId: string, action: string, input: unknown) {
         transactions: [],
         disputes: [],
       };
+      if (
+        p.marketDimension === "correlation" &&
+        (!p.parentArenaId || !p.correlation)
+      )
+        throw Error(
+          "A correlation market needs a parent event and at least two linked outcome conditions",
+        );
+      if (p.marketDimension !== "correlation" && p.correlation)
+        throw Error(
+          "Combination conditions belong only to correlation markets",
+        );
+      validateCorrelation(a, [...s.arenas, a], userId);
+      if (Date.parse(a.observationStart!) >= Date.parse(a.deadline))
+        throw Error(
+          "The observation window must start before the event deadline",
+        );
       s.arenas.unshift(a);
       addActivity(s, userId, "arena", "created a new conviction room", a.id);
       return a;
@@ -898,6 +934,15 @@ export async function act(userId: string, action: string, input: unknown) {
         })
         .parse(data);
       if (a.sample) throw Error("Sample outcomes are read-only");
+      if (a.correlation) {
+        const outcome = correlationOutcome(a.correlation, s.arenas);
+        if (!outcome.side || outcome.side !== p.side)
+          throw Error(
+            outcome.side
+              ? `This combination must resolve ${outcome.side}`
+              : outcome.reason,
+          );
+      }
       const resolverWallets = (process.env.RESOLVER_WALLETS || "").split(",");
       if (
         a.currency !== "USDC" &&
@@ -970,6 +1015,9 @@ export async function act(userId: string, action: string, input: unknown) {
     if (action === "fork") {
       const clone: Arena = {
         ...a,
+        marketDimension:
+          a.marketDimension === "correlation" ? "event" : a.marketDimension,
+        correlation: undefined,
         currency: "USDC",
         chainResolution: undefined,
         announcementGroupId: undefined,

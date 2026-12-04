@@ -29,6 +29,13 @@ export async function GET(
         version: "1",
         data: {
           id: a.id,
+          parentArenaId: a.parentArenaId,
+          marketDimension:
+            a.marketDimension || (a.parentArenaId ? "consequence" : "event"),
+          correlation: a.correlation,
+          currency: a.currency,
+          vaultAddress: a.vaultAddress,
+          marketAddress: a.marketAddress,
           title: a.title,
           description: a.description,
           category: a.category,
@@ -37,6 +44,7 @@ export async function GET(
           visibility: a.visibility,
           stage: a.stage,
           deadline: a.deadline,
+          observationStart: a.observationStart,
           commitDeadline: a.commitDeadline,
           rules: {
             yes: a.yesCondition,
