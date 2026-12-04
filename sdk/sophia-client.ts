@@ -39,6 +39,29 @@ export class SophiaClient {
   listTransactions() {
     return this.request<AgentTransaction[]>("/transactions");
   }
+  getEventDesk(rootId: string) {
+    return this.request<import("../lib/desk-types").DeskView>(
+      `/desk?rootId=${encodeURIComponent(rootId)}`,
+    );
+  }
+  deskCommand(action: string, data: Record<string, unknown>) {
+    return this.request<unknown>("/desk", { action, data });
+  }
+  getExposure(rootId: string) {
+    return this.request<import("../lib/portfolio-types").ExposureReport>(
+      `/portfolio?rootId=${encodeURIComponent(rootId)}`,
+    );
+  }
+  quoteStrategy(strategyId: string) {
+    return this.request<import("../lib/portfolio-types").StrategyQuote>(
+      `/portfolio?strategyId=${encodeURIComponent(strategyId)}`,
+    );
+  }
+  verifyFundedLifecycle(arenaId: string) {
+    return this.request<import("../lib/acceptance-types").LifecycleProof>(
+      `/acceptance?arenaId=${encodeURIComponent(arenaId)}`,
+    );
+  }
   getTransaction(id: string) {
     return this.request<AgentTransaction>(
       `/transactions/${encodeURIComponent(id)}`,
@@ -52,6 +75,7 @@ export class SophiaClient {
     idempotencyKey: string;
     prediction?: { confidence: number; reason: string };
     resolution?: { url: string; reason: string };
+    strategy?: { id: string; legId: string; attempt: number };
   }) {
     return this.request<AgentTransaction & { unsignedTransaction?: string }>(
       "/transactions",

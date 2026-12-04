@@ -8,6 +8,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { State, Profile } from "@/lib/domain";
+import { useState } from "react";
+import {
+  MARKET_DIMENSIONS,
+  DIMENSION_COPY,
+  type MarketDimension,
+} from "@/lib/market-network";
 
 export function WorkspaceStart({
   state,
@@ -15,13 +21,16 @@ export function WorkspaceStart({
   create,
   explore,
   open,
+  networks,
 }: {
   state: State;
   user: Profile | null;
   create: () => void;
   explore: () => void;
   open: (id: string) => void;
+  networks: () => void;
 }) {
+  const [dimension, setDimension] = useState<MarketDimension>("event");
   const rooms = state.arenas.filter(
     (a) => !a.sample && a.members.includes(user?.id || ""),
   );
@@ -123,29 +132,34 @@ export function WorkspaceStart({
     <section className="workspace-welcome" aria-label="Get started with Sophia">
       <div className="workspace-welcome-story">
         <div className="eyebrow">
-          {user ? `YOUR WORKSPACE IS READY` : "PREDICT WITH FRIENDS"}
+          {user ? `YOUR WORKSPACE IS READY` : "ONE EVENT. FOUR WAYS TO TRADE."}
         </div>
         <h2>
           {user ? (
             "Start your first prediction."
           ) : (
             <>
-              Make predictions.
+              See the event.
               <br />
-              Build a track record.
+              Connect the outcomes.
             </>
           )}
         </h2>
         <p>
-          Create a question, invite your circle, and seal your forecasts before
-          seeing anyone else’s. Build a record of what you believed—and what
-          actually happened.
+          A policy decision can move an entire market. Explore what happens, who
+          responds, and which consequences follow. Build your view with
+          independently funded USDC markets.
         </p>
         <div className="workspace-welcome-actions">
           <button className="button" onClick={create}>
             Create your first arena
             <ArrowUpRight size={17} />
           </button>
+          <button className="text-link" onClick={networks}>
+            Explore market networks <ArrowRight size={15} />
+          </button>
+        </div>
+        <div className="workspace-example-link">
           <button className="text-link" onClick={explore}>
             Explore examples
             <ArrowRight size={15} />
@@ -157,34 +171,52 @@ export function WorkspaceStart({
           default
         </div>
       </div>
-      <div className="workspace-method">
-        <span className="eyebrow">HOW IT WORKS</span>
-        {[
-          {
-            icon: Users,
-            title: "Choose a question",
-            body: "Define an outcome and a source everyone can verify.",
-          },
-          {
-            icon: LockKeyhole,
-            title: "Make your own prediction",
-            body: "Commit USDC in your wallet. Written reasoning stays hidden until the reveal.",
-          },
-          {
-            icon: Target,
-            title: "See how you did",
-            body: "Review your original thinking against the result.",
-          },
-        ].map((step, i) => (
-          <div className="workspace-method-step" key={step.title}>
-            <span className="method-number">0{i + 1}</span>
-            <step.icon size={21} />
-            <div>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </div>
-          </div>
-        ))}
+      <div className="workspace-method network-primer">
+        <div className="primer-heading">
+          <span className="eyebrow">THE OPPORTUNITY NETWORK</span>
+          <span>01 — 04</span>
+        </div>
+        <div className="primer-event">
+          <span className="primer-orbit" aria-hidden="true">
+            <Target size={22} />
+          </span>
+          <strong>
+            One event.
+            <br />
+            <span>Many possible outcomes.</span>
+          </strong>
+        </div>
+        <div
+          className="primer-branches"
+          aria-label="Explore the four market dimensions"
+        >
+          {MARKET_DIMENSIONS.map((d, index) => (
+            <button
+              key={d}
+              aria-pressed={dimension === d}
+              onClick={() => setDimension(d)}
+            >
+              <span>0{index + 1}</span>
+              <strong>
+                {d === "consequence"
+                  ? "Consequences"
+                  : d === "correlation"
+                    ? "Combinations"
+                    : d === "action"
+                      ? "Actions"
+                      : "Events"}
+              </strong>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}
+        </div>
+        <div className="primer-description" aria-live="polite">
+          <strong>{DIMENSION_COPY[dimension].question}</strong>
+          <p>{DIMENSION_COPY[dimension].description}</p>
+        </div>
+        <p className="primer-note">
+          Each market has its own rules, liquidity and USDC pool.
+        </p>
       </div>
     </section>
   );

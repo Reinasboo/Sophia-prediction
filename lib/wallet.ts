@@ -179,6 +179,7 @@ export async function protocolAction(
     layer?: "event" | "sophia";
     prediction?: Record<string, unknown>;
     resolution?: { url: string; reason: string };
+    strategy?: { id: string; legId: string; attempt: number };
   },
 ) {
   if (!selected) throw Error("Connect and verify your devnet wallet first");
@@ -216,6 +217,7 @@ export async function protocolAction(
       amount,
       prediction: context.prediction,
       resolution: context.resolution,
+      strategy: context.strategy,
     },
     async (unsigned) => {
       const transaction = new Uint8Array(Buffer.from(unsigned, "base64"));

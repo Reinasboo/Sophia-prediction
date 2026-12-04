@@ -18,6 +18,7 @@ import { usdcAtomic } from "./usdc";
 import { quoteSwap, minOutput } from "./predict-helpers";
 import { poolLifecycle } from "./pool-lifecycle";
 import { correlationOutcome } from "./market-network";
+import { strategyKey } from "./desk-types";
 import { TRANSACTION_KINDS, type TransactionIntent } from "./transaction-types";
 
 export const prepareTransactionSchema = z.object({
@@ -30,6 +31,13 @@ export const prepareTransactionSchema = z.object({
     .min(8)
     .max(120)
     .regex(/^[a-zA-Z0-9:_-]+$/),
+  strategy: z
+    .object({
+      id: z.string().uuid(),
+      legId: z.string().uuid(),
+      attempt: z.number().int().min(0).max(100),
+    })
+    .optional(),
   prediction: z.record(z.string(), z.unknown()).optional(),
   resolution: z
     .object({
@@ -68,6 +76,22 @@ export async function buildTransaction(
   )
     throw Error("Transactions require Solana devnet");
   const creator = arena.creatorId === userId;
+  if (input.strategy) {
+    const strategy = state.strategies?.find(
+      (s) => s.id === input.strategy!.id && s.userId === userId,
+    );
+    const leg = strategy?.legs.find((l) => l.id === input.strategy!.legId);
+    if (
+      !leg ||
+      leg.attempt !== input.strategy.attempt ||
+      leg.arenaId !== arena.id ||
+      input.layer !== "event" ||
+      input.kind !== (leg.side === "YES" ? "buy-yes" : "buy-no") ||
+      usdcAtomic(input.amount) !== usdcAtomic(leg.amount) ||
+      input.idempotencyKey !== strategyKey(strategy!.id, leg.id, leg.attempt)
+    )
+      throw Error("This transaction does not match the saved strategy leg");
+  }
   let vaultAddress = pool.vaultAddress,
     marketAddress = pool.marketAddress;
   let instruction: TransactionInstruction,

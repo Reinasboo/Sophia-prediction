@@ -243,6 +243,9 @@ export function groupForecast(
   };
 }
 export type State = {
+  strategies?: import("./desk-types").Strategy[];
+  catalysts?: import("./desk-types").Catalyst[];
+  networkWatches?: import("./desk-types").NetworkWatch[];
   marketRelationships?: import("./relationships").MarketRelationship[];
   transactionIntents?: import("./transaction-types").TransactionIntent[];
   verifiedFunding?: (UsdcFunding & {

@@ -1,8 +1,11 @@
 "use client";
+import { useState } from "react";
 import { ArrowUpRight, Plus, GitBranch, Clock3, Link2 } from "lucide-react";
 import type { Arena } from "@/lib/domain";
 import type { MarketRelationship } from "@/lib/relationships";
 import { RelationshipPanel } from "./relationship-panel";
+import { NetworkDesk } from "./network-desk";
+import { OpportunityMap } from "./opportunity-map";
 import {
   MARKET_DIMENSIONS,
   DIMENSION_COPY,
@@ -19,10 +22,12 @@ export function MarketNetwork({
   open,
   relationships = [],
   act,
+  wallet,
 }: {
   arena: Arena;
   arenas: Arena[];
   userId?: string;
+  wallet?: string;
   create: (root: Arena, dimension: MarketDimension) => void;
   open: (id: string) => void;
   relationships?: MarketRelationship[];
@@ -34,6 +39,7 @@ export function MarketNetwork({
 }) {
   const root = networkRoot(arena, arenas),
     markets = networkMembers(arena, arenas);
+  const [view, setView] = useState<"Map" | "Markets">("Map");
   return (
     <section className="market-network" aria-label="Connected market network">
       <div className="network-intro">
@@ -46,92 +52,123 @@ export function MarketNetwork({
           that happen together.
         </p>
       </div>
-      <button className="network-event" onClick={() => open(root.id)}>
-        <span className="network-event-icon">
-          <GitBranch size={23} />
-        </span>
+      <div className="network-view-toolbar">
         <span>
-          <small>THE EVENT AT THE CENTRE</small>
-          <strong>{root.title}</strong>
-          <span>
-            {markets.length} connected{" "}
-            {markets.length === 1 ? "market" : "markets"} · USDC on Solana
-            devnet
-          </span>
+          {markets.length} markets ·{" "}
+          {relationships.filter((r) => r.rootId === root.id).length}{" "}
+          relationships
         </span>
-        <ArrowUpRight size={19} />
-      </button>
-      <div className="network-dimensions">
-        {MARKET_DIMENSIONS.map((dimension, index) => {
-          const copy = DIMENSION_COPY[dimension],
-            entries = markets.filter(
-              (a) =>
-                (a.marketDimension ||
-                  (a.parentArenaId ? "consequence" : "event")) === dimension,
-            );
-          return (
-            <section
-              key={dimension}
-              className={`network-dimension dimension-${dimension}`}
+        <div role="group" aria-label="Network display">
+          {(["Map", "Markets"] as const).map((name) => (
+            <button
+              key={name}
+              aria-pressed={view === name}
+              onClick={() => setView(name)}
             >
-              <div className="network-dimension-heading">
-                <span>0{index + 1}</span>
-                <Link2 size={15} />
-              </div>
-              <h3>{copy.title}</h3>
-              <p className="network-question">{copy.question}</p>
-              <p className="fine-print">{copy.description}</p>
-              <div className="network-markets">
-                {entries.map((a) => (
-                  <button
-                    className={`network-market ${a.id === arena.id ? "selected" : ""}`}
-                    key={a.id}
-                    onClick={() => open(a.id)}
-                  >
-                    <span className="network-market-state">
-                      {a.resolution
-                        ? `Resolved ${a.resolution.side}`
-                        : a.marketAddress && Date.parse(a.deadline) > Date.now()
-                          ? "Trading open"
-                          : a.vaultAddress
-                            ? "Pool connected"
-                            : "Awaiting USDC pool"}
-                    </span>
-                    <strong>{a.title}</strong>
-                    <span>
-                      <Clock3 size={12} />
-                      {new Date(a.deadline).toLocaleDateString()}
-                      <ArrowUpRight size={13} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {!entries.length && (
-                <div className="network-empty">
-                  No{" "}
-                  {dimension === "consequence"
-                    ? "asset or consequence"
-                    : dimension}{" "}
-                  markets yet.
-                </div>
-              )}
-              {!root.sample && userId && root.members.includes(userId) && (
-                <button
-                  className="network-add"
-                  onClick={() => create(root, dimension)}
-                >
-                  <Plus size={14} />
-                  Add{" "}
-                  {dimension === "consequence"
-                    ? "asset / consequence"
-                    : dimension}{" "}
-                  market
-                </button>
-              )}
-            </section>
-          );
-        })}
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
+      {view === "Map" ? (
+        <OpportunityMap
+          root={root}
+          markets={markets}
+          relationships={relationships}
+          open={open}
+        />
+      ) : (
+        <>
+          <button className="network-event" onClick={() => open(root.id)}>
+            <span className="network-event-icon">
+              <GitBranch size={23} />
+            </span>
+            <span>
+              <small>THE EVENT AT THE CENTRE</small>
+              <strong>{root.title}</strong>
+              <span>
+                {markets.length} connected{" "}
+                {markets.length === 1 ? "market" : "markets"} · USDC on Solana
+                devnet
+              </span>
+            </span>
+            <ArrowUpRight size={19} />
+          </button>
+          <div className="network-dimensions">
+            {MARKET_DIMENSIONS.map((dimension, index) => {
+              const copy = DIMENSION_COPY[dimension],
+                entries = markets.filter(
+                  (a) =>
+                    (a.marketDimension ||
+                      (a.parentArenaId ? "consequence" : "event")) ===
+                    dimension,
+                );
+              return (
+                <section
+                  key={dimension}
+                  className={`network-dimension dimension-${dimension}`}
+                >
+                  <div className="network-dimension-heading">
+                    <span>0{index + 1}</span>
+                    <Link2 size={15} />
+                  </div>
+                  <h3>{copy.title}</h3>
+                  <p className="network-question">{copy.question}</p>
+                  <p className="fine-print">{copy.description}</p>
+                  <div className="network-markets">
+                    {entries.map((a) => (
+                      <button
+                        className={`network-market ${a.id === arena.id ? "selected" : ""}`}
+                        key={a.id}
+                        onClick={() => open(a.id)}
+                      >
+                        <span className="network-market-state">
+                          {a.resolution
+                            ? `Resolved ${a.resolution.side}`
+                            : a.marketAddress &&
+                                Date.parse(a.deadline) > Date.now()
+                            ? "Pool launched · check availability"
+                              : a.vaultAddress
+                                ? "Pool connected"
+                                : "Awaiting USDC pool"}
+                        </span>
+                        <strong>{a.title}</strong>
+                        <span>
+                          <Clock3 size={12} />
+                          {new Date(a.deadline).toLocaleDateString()}
+                          <ArrowUpRight size={13} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {!entries.length && (
+                    <div className="network-empty">
+                      No{" "}
+                      {dimension === "consequence"
+                        ? "asset or consequence"
+                        : dimension}{" "}
+                      markets yet.
+                    </div>
+                  )}
+                  {!root.sample && userId && root.members.includes(userId) && (
+                    <button
+                      className="network-add"
+                      onClick={() => create(root, dimension)}
+                    >
+                      <Plus size={14} />
+                      Add{" "}
+                      {dimension === "consequence"
+                        ? "asset / consequence"
+                        : dimension}{" "}
+                      market
+                    </button>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        </>
+      )}
       {act && (
         <RelationshipPanel
           root={root}
@@ -141,6 +178,14 @@ export function MarketNetwork({
           act={act}
         />
       )}
+      <NetworkDesk
+        key={`${root.id}:${userId || "guest"}`}
+        root={root}
+        markets={markets}
+        relationships={relationships}
+        userId={userId}
+        wallet={wallet}
+      />
       {arena.correlation && (
         <section className="panel correlation-conditions">
           <div className="eyebrow accent">COMBINATION CONTRACT</div>

@@ -18,6 +18,7 @@ import { verifyUsdcFunding } from "./usdc-funding";
 import { act } from "./services";
 import { syncChain, verifyEventResolution } from "./chain";
 import { apiError } from "./api-error";
+import { strategyKey } from "./desk-types";
 
 const now = () => new Date().toISOString();
 const signingTerminal = new Set<TransactionStatus>([
@@ -35,6 +36,12 @@ async function ownedIntent(userId: string, id: string) {
 }
 export async function prepareTransaction(userId: string, raw: unknown) {
   const input = prepareTransactionSchema.parse(raw);
+  if (input.strategy)
+    input.idempotencyKey = strategyKey(
+      input.strategy.id,
+      input.strategy.legId,
+      input.strategy.attempt,
+    );
   const requestHash = hash(JSON.stringify(input));
   const existing = (await readState()).transactionIntents?.find(
     (i) => i.userId === userId && i.idempotencyKey === input.idempotencyKey,

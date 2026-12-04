@@ -10,7 +10,7 @@ test("broken page links show a useful recovery screen", async ({ page }) => {
     .getByRole("link", { name: "Go to workspace", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: /your prediction/ }),
+    page.getByRole("heading", { name: /Your prediction/ }),
   ).toBeVisible();
 });
 
@@ -25,7 +25,7 @@ test("real workspace starts without fictional participation and examples require
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: "Make predictions. Build a track record.",
+      name: "See the event. Connect the outcomes.",
     }),
   ).toBeVisible();
   await expect(

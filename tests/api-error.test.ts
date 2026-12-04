@@ -21,4 +21,12 @@ test("database errors do not expose connection internals to users", () => {
     apiError(Error("This invitation has expired.")),
     "This invitation has expired.",
   );
+  assert.equal(
+    apiError(
+      Error(
+        "RPC request failed at https://rpc.example/?api-key=private-fixture",
+      ),
+    ),
+    "We couldn’t complete that request. Please try again.",
+  );
 });

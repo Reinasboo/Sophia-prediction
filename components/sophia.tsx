@@ -364,7 +364,10 @@ export default function Sophia() {
     events.onopen = () => setConnection("live");
     events.onerror = () => setConnection("reconnecting");
     events.onmessage = () => {
-      if (!document.hidden) load();
+      if (!document.hidden) {
+        load();
+        window.dispatchEvent(new Event("sophia-workspace-revision"));
+      }
     };
     const visible = () => {
       if (!document.hidden) load();
@@ -392,7 +395,7 @@ export default function Sophia() {
     const controls = () =>
       Array.from(
         drawer?.querySelectorAll<HTMLElement>(
-          "button:not(:disabled),a[href]",
+          "button:not(:disabled),a[href],summary",
         ) || [],
       ).filter((el) => el.getClientRects().length);
     controls()[0]?.focus();
@@ -1033,6 +1036,7 @@ export default function Sophia() {
                 act={perform}
                 arenas={data!.arenas}
                 userId={me?.id}
+                wallet={me?.wallet}
                 open={(id) => go(`/arena/${id}`)}
                 create={(root, dimension) => {
                   setConsequenceParent(root);
@@ -2340,26 +2344,55 @@ export default function Sophia() {
           </div>
           <ChevronRight size={14} />
         </button>
-        <span className="nav-label">THE ARENA</span>
+        <span className="nav-label">WORKSPACE</span>
         <nav aria-label="Arena navigation">
-          {nav.map(({ label, path: p, icon: Icon }) => (
-            <button
-              key={p}
-              className={path === p ? "active" : ""}
-              aria-current={path === p ? "page" : undefined}
-              onClick={() => go(p)}
-            >
-              <Icon size={18} />
-              {label}
-              {label === "Sophia rounds" && (
-                <span className="nav-count">
-                  {data?.arenas.filter((a) => a.stage === "SOPHIA_OPEN")
-                    .length || 0}
-                </span>
-              )}
-            </button>
-          ))}
+          {nav
+            .filter(
+              (n) => !["/paths", "/sophia", "/leaderboard"].includes(n.path),
+            )
+            .map(({ label, path: p, icon: Icon }) => (
+              <button
+                key={p}
+                className={path === p ? "active" : ""}
+                aria-current={path === p ? "page" : undefined}
+                onClick={() => go(p)}
+              >
+                <Icon size={18} />
+                {label}
+                {label === "Sophia rounds" && (
+                  <span className="nav-count">
+                    {data?.arenas.filter((a) => a.stage === "SOPHIA_OPEN")
+                      .length || 0}
+                  </span>
+                )}
+              </button>
+            ))}
         </nav>
+        <details
+          className="nav-disclosure"
+          open={["/paths", "/sophia", "/leaderboard"].includes(path)}
+        >
+          <summary>
+            Research & track record <ChevronDown size={14} />
+          </summary>
+          <nav aria-label="Research navigation">
+            {nav
+              .filter((n) =>
+                ["/paths", "/sophia", "/leaderboard"].includes(n.path),
+              )
+              .map(({ label, path: p, icon: Icon }) => (
+                <button
+                  key={p}
+                  className={path === p ? "active" : ""}
+                  aria-current={path === p ? "page" : undefined}
+                  onClick={() => go(p)}
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              ))}
+          </nav>
+        </details>
         <div className="nav-divider" />
         <span className="nav-label">
           YOUR COLLECTIVE
@@ -2562,13 +2595,16 @@ export default function Sophia() {
                   <div className="discover-heading">
                     <div>
                       <div className="eyebrow">
-                        MAKE YOUR CALL. KEEP YOUR RECORD.
+                        CONNECTED PREDICTION MARKETS
                       </div>
                       <h1>
-                        What’s your <em>prediction?</em>
+                        Your prediction.
+                        <br />
+                        <em>The bigger picture.</em>
                       </h1>
                       <p>
-                        Make predictions with friends. See what you get right.
+                        Explore the event. Trade the response. Follow what
+                        happens next.
                       </p>
                     </div>
                     <div className="heading-actions">
@@ -2592,6 +2628,7 @@ export default function Sophia() {
                       create={() => open("create")}
                       explore={() => switchExamples(true)}
                       open={(id) => go(`/arena/${id}`)}
+                      networks={() => go("/networks")}
                     />
                   )}
                   <DiscoverFeature
@@ -2963,6 +3000,7 @@ export default function Sophia() {
                         arena={root}
                         arenas={data.arenas}
                         userId={me?.id}
+                        wallet={me?.wallet}
                         open={(id) => go(`/arena/${id}`)}
                         create={(parent, dimension) => {
                           setConsequenceParent(parent);

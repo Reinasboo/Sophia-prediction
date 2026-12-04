@@ -63,8 +63,11 @@ export async function agentAction(
   return act(userId, action, data);
 }
 export function agentError(error: unknown) {
-  const message = apiError(error);
-  const unauthorized = /token|scope|Bearer|revoked/i.test(message);
+  const rawMessage = error instanceof Error ? error.message : "";
+  const unauthorized = /token|scope|Bearer|revoked/i.test(rawMessage);
+  const message = unauthorized
+    ? "A valid developer token with the required scope is required."
+    : apiError(error);
   const limited = message.includes("Too many");
   return NextResponse.json(
     {

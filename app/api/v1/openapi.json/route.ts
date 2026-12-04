@@ -4,6 +4,7 @@ import { createSchema } from "@/lib/services";
 import { prepareTransactionSchema } from "@/lib/transaction-builder";
 import { agentActionSchema } from "@/lib/agent-api";
 import { siteOrigin } from "@/lib/site-metadata";
+import { deskCommandSchema } from "@/lib/trading-desk";
 import {
   relationshipSchema,
   relationshipReviewSchema,
@@ -54,6 +55,9 @@ export async function GET() {
           },
         },
         schemas: {
+          DeskCommand: z.toJSONSchema(deskCommandSchema, {
+            unrepresentable: "any",
+          }),
           Relationship: z.toJSONSchema(relationshipSchema, {
             unrepresentable: "any",
           }),
@@ -70,6 +74,59 @@ export async function GET() {
         },
       },
       paths: {
+        "/desk": {
+          get: {
+            ...operation(
+              "getEventDesk",
+              "profile:read and arenas:read",
+              "Read your private strategies, shared accessible catalysts and personal follow updates for a root event.",
+            ),
+            parameters: [
+              {
+                name: "rootId",
+                in: "query",
+                required: true,
+                schema: { type: "string" },
+              },
+            ],
+          },
+          post: operation(
+            "eventDeskCommand",
+            "evidence:write for catalyst commands; arenas:write for strategy and following commands",
+            "Create an immutable private multi-market strategy, explicitly retry an eligible failed leg, record source-backed catalyst status, follow an event or mark updates reviewed. Saving never spends funds.",
+            { $ref: "#/components/schemas/DeskCommand" },
+          ),
+        },
+        "/portfolio": {
+          get: {
+            ...operation(
+              "getNetworkExposureOrQuotes",
+              "profile:read and arenas:read",
+              "With rootId, read current devnet wallet tokens and pool commitments with slot context. With strategyId, return indicative per-leg USDC quotes valid for 15 seconds, including fees and 1% slippage minimums. Requires original network membership; no transactions are sent.",
+            ),
+            parameters: [
+              { name: "rootId", in: "query", schema: { type: "string" } },
+              { name: "strategyId", in: "query", schema: { type: "string" } },
+            ],
+          },
+        },
+        "/acceptance": {
+          get: {
+            ...operation(
+              "verifyFundedLifecycle",
+              "arenas:read",
+              "Reread exact app-recorded transaction messages, token balance changes and protocol accounts. Verify creation, two-wallet funding, launch, outside trading, resolution, settlement and USDC payout. Returns incomplete until every gate has authoritative evidence. Sends no transaction.",
+            ),
+            parameters: [
+              {
+                name: "arenaId",
+                in: "query",
+                required: true,
+                schema: { type: "string" },
+              },
+            ],
+          },
+        },
         "/arenas": {
           get: {
             ...operation(

@@ -1,5 +1,13 @@
 # Validation record
 
+## Event desk, exposure and funded proof - December 4, 2026
+
+The Connected trading desk now has interactive network mapping, private multi-market strategies with independent wallet-reviewed execution, verified wallet exposure, scenario payout estimates, source-backed catalyst monitoring, event updates and a read-only on-chain lifecycle report. Private strategy and review state is excluded from the public stream. Scoped agent API endpoints and the OpenAPI schema expose desk actions, exposure, live quotes and acceptance checks without accepting private keys.
+
+Unit suite: 62 passing. Production build and TypeScript passed. Full Playwright desktop/mobile suite: 39 passed, one desktop-only mobile navigation check skipped. It exercises agent schema and scoped permissions, strategy/catalyst workflows, honest unfunded acceptance, market map behavior and accessibility, responsive navigation, invitations and brand/social assets. `test-results/desktop-event-desk.png` and `mobile-event-desk.png` were reviewed after the responsive central-event card was constrained to the phone viewport. Source-secret scan and `git diff --check` passed.
+
+The lifecycle verifier compares each successful devnet message against the saved prepared-message SHA-256 digest; it can prove applied transactions after sealed signed bytes have been discarded. Receipt audit spans every app-recorded participant wallet in the public event and validates USDC balance deltas. The current live environment still has no funded pool or recorded transaction. On-chain acceptance remains open for the three user-funded wallets and explicit wallet signatures; fixture tests are not presented as live activity.
+
 ## Typed relationships and combination rules — December 4, 2026
 
 Connections now retain source/target, one of five relationship types, direction, conditions, window, author-assessed confidence, HTTPS evidence, declared provenance and invalidation conditions. Member reviews append history; only the author or event creator may invalidate/restore a connection, and restoration requires evidence and cannot duplicate an active replacement. Private endpoints remain filtered before browser or agent responses. Human/data/model origins are submitter declarations, not verification badges.

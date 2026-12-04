@@ -5,7 +5,7 @@ test("all primary screens render and discovery is accessible", async ({
 }, info) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /your prediction/ }),
+    page.getByRole("heading", { name: /Your prediction/ }),
   ).toBeVisible();
   await page.screenshot({
     path: `test-results/${info.project.name}-discover.png`,
@@ -53,7 +53,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   );
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /your prediction/ }),
+    page.getByRole("heading", { name: /Your prediction/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Technology", exact: true }).click();
   await expect(

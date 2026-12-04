@@ -92,6 +92,22 @@ test("event networks expose four independently funded market dimensions and corr
   const relationship = (await edge.json()).result;
   await page.goto(`/arena/${correlation.id}`);
   await page.getByRole("button", { name: "Network", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Interactive opportunity map" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: `Inspect market: ${action.title}`,
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("button", {
+      name: `Inspect market: ${action.title}`,
+      exact: true,
+    }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Markets", exact: true }).click();
   for (const name of [
     "Event markets",
     "Action markets",

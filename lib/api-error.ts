@@ -34,5 +34,10 @@ export function apiError(
       ? "We’re having trouble connecting. Please try again shortly."
       : fallback;
   }
-  return error instanceof Error ? error.message : fallback;
+  return error instanceof Error &&
+    !/https?:\/\/|postgres(?:ql)?:\/\/|Bearer\s|api[_-]?key=/i.test(
+      error.message,
+    )
+    ? error.message
+    : fallback;
 }

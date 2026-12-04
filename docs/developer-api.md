@@ -14,6 +14,11 @@ Authenticated calls use `Authorization: Bearer sophia_…`. Session cookies do n
 | `GET /api/v1/transactions` | `transactions:read` | Latest 100 owner-bound transaction statuses |
 | `GET /api/v1/transactions/{id}` | `transactions:read` | One transaction, summary and Explorer receipt |
 | `POST /api/v1/transactions` | Command-specific | Prepare, submit, reconcile or cancel a transaction |
+| `GET /api/v1/desk?rootId={eventId}` | `profile:read`, `arenas:read` | Private strategies, accessible catalysts and follow updates |
+| `POST /api/v1/desk` | `arenas:write` or `evidence:write` | Save strategies, retry eligible legs, follow networks, manage catalyst evidence |
+| `GET /api/v1/portfolio?rootId={eventId}` | `profile:read`, `arenas:read` | Verified wallet positions within the joined event network |
+| `GET /api/v1/portfolio?strategyId={id}` | `profile:read`, `arenas:read` | Indicative quotes per saved strategy leg, valid for 15 seconds |
+| `GET /api/v1/acceptance?arenaId={id}` | `arenas:read` | Read-only on-chain lifecycle evidence and incomplete gates |
 
 The public [OpenAPI 3.1 schema](https://sophia-prediction.vercel.app/api/v1/openapi.json), [agent guide](https://sophia-prediction.vercel.app/llms.txt) and fetch-only TypeScript client in `sdk/sophia-client.ts` describe the executable integration. API keys can be created with all eight supported scopes; no wallet-signing scope exists.
 
@@ -42,3 +47,11 @@ Connected markets include `parentArenaId`, `marketDimension`, observation window
 `relationship-create` and `relationship-review` actions require `evidence:write` and membership in both endpoint markets. The OpenAPI `Relationship` schema defines the complete proposal: source/target, typed connection, direction, conditions, time window, confidence, HTTPS evidence, invalidation conditions and declared provenance. Model suggestions must identify their model. Confidence is the author's assessment. These actions record reviewable hypotheses and never create financial positions.
 
 Reviews append history rather than replacing the original thesis. Members can challenge or support; only the author or event creator can invalidate or restore. Restoring requires an evidence URL and cannot duplicate an active replacement connection. Only the author can revise their confidence. Visible arena details include only relationships whose two endpoints are visible to the token owner.
+
+## Event desk and wallet exposure
+
+Use `GET /desk?rootId={eventId}` to read the token owner's strategies, accessible catalysts and followed-event updates. `POST /desk` accepts the public OpenAPI `DeskCommand` union. Strategy and follow commands require `arenas:write`; catalyst creation and updates require `evidence:write`. Strategy legs are independently quoted and traded. A saved strategy never moves funds, reserves liquidity or guarantees atomic execution. On retry, only a failed, cancelled or unsigned-expired previous attempt can be replaced; ambiguous or signed attempts must be reconciled.
+
+`GET /portfolio?rootId={eventId}` reads actual devnet token accounts and positions for joined markets in that network, not every position in the wallet. Failed reads remain unavailable and the response says when coverage is incomplete. `GET /portfolio?strategyId={strategyId}` returns indicative per-leg USDC quotes with observed slot, fee and slippage minimum; quotes expire after 15 seconds and do not reserve liquidity. Scenario payout is token payout at 1 USDC per winning outcome token; it is not cost basis, profit, or a guaranteed claim.
+
+`GET /acceptance?arenaId={id}` is read-only. It compares app-recorded confirmed transaction messages with saved preparation digests, checks actual USDC token-balance changes across participants, rereads pool/market accounts and reports each unmet acceptance gate. The report examines at most 40 recorded event transactions and does not index all protocol activity. An incomplete report means the evidence is missing; a passing test fixture is not live wallet acceptance. The TypeScript fetch client (`sdk/sophia-client.ts`) includes `getEventDesk`, `deskCommand`, `getExposure`, `quoteStrategy` and `verifyFundedLifecycle` methods.

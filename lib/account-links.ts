@@ -150,6 +150,19 @@ export function mergeAccountRecords(
     relationship.createdBy = map(relationship.createdBy);
     for (const entry of relationship.history) entry.by = map(entry.by);
   }
+  for (const strategy of s.strategies || [])
+    strategy.userId = map(strategy.userId);
+  for (const catalyst of s.catalysts || []) {
+    catalyst.createdBy = map(catalyst.createdBy);
+    for (const entry of catalyst.history) entry.by = map(entry.by);
+  }
+  for (const watch of s.networkWatches || []) watch.userId = map(watch.userId);
+  s.networkWatches = s.networkWatches?.filter(
+    (w, i, all) =>
+      all.findIndex(
+        (other) => other.userId === w.userId && other.rootId === w.rootId,
+      ) === i,
+  );
   for (const receipt of s.verifiedFunding || [])
     receipt.userId = map(receipt.userId);
   for (const intent of s.transactionIntents || [])
