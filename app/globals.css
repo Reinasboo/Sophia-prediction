@@ -4720,6 +4720,123 @@ body {
   font-size: 13px;
   line-height: 1.8;
 }
+.relationship-panel {
+  margin-top: 26px;
+}
+.relationship-panel > .section-heading h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin-top: 9px;
+}
+.relationship-card {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+.relationship-kind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--accent);
+  font-size: 11px;
+  margin-bottom: 18px;
+}
+.relationship-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.relationship-pair strong {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.relationship-pair svg {
+  color: var(--accent);
+}
+.relationship-card > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.relationship-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 10px;
+  color: var(--muted);
+  margin: 18px 0;
+}
+.relationship-invalidation {
+  display: flex;
+  gap: 11px;
+  padding: 16px;
+  background: var(--bg);
+  border-left: 2px solid var(--line);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 18px 0;
+}
+.relationship-invalidation > svg {
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.relationship-invalidation strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.relationship-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.relationship-sources .text-link {
+  font-size: 11px;
+}
+.relationship-history,
+.relationship-review,
+.relationship-composer {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: 16px;
+}
+.relationship-panel summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.relationship-panel details[open] > summary {
+  color: var(--text);
+  margin-bottom: 20px;
+}
+.relationship-history > div {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.relationship-history > div > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.relationship-history p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.relationship-composer {
+  margin-top: 24px;
+}
+@media (max-width: 600px) {
+  .relationship-pair {
+    gap: 9px;
+  }
+  .relationship-pair strong {
+    font-size: 12px;
+  }
+}
 .network-event {
   width: 100%;
   display: flex;

@@ -8,6 +8,68 @@ import { networkMembers, correlationOutcome } from "../lib/market-network";
 process.env.SOPHIA_DATA_DIR = mkdtempSync(join(tmpdir(), "sophia-networks-"));
 const { act, publicState } = await import("../lib/services");
 const { mutate } = await import("../lib/store");
+test("AND and OR evaluate every verified YES/NO combination and asymmetric requirements", () => {
+  const start = "2026-01-01T00:00:00.000Z",
+    end = "2026-01-02T00:00:00.000Z";
+  const make = (id: string, side: "YES" | "NO") =>
+    ({
+      id,
+      created: start,
+      observationStart: start,
+      deadline: end,
+      stage: "COMPLETED",
+      marketAddress: id,
+      resolution: { side },
+      chainResolution: { side, marketAddress: id },
+    }) as Arena;
+  for (const first of ["YES", "NO"] as const)
+    for (const second of ["YES", "NO"] as const) {
+      const markets = [make("first", first), make("second", second)];
+      const d = {
+        operator: "ALL" as const,
+        windowStart: start,
+        windowEnd: end,
+        legs: [
+          { arenaId: "first", side: "YES" as const },
+          { arenaId: "second", side: "YES" as const },
+        ],
+      };
+      assert.equal(
+        correlationOutcome(d, markets).side,
+        first === "YES" && second === "YES" ? "YES" : "NO",
+      );
+      assert.equal(
+        correlationOutcome({ ...d, operator: "ANY" }, markets).side,
+        first === "YES" || second === "YES" ? "YES" : "NO",
+      );
+      assert.equal(
+        correlationOutcome(
+          {
+            ...d,
+            legs: [
+              { arenaId: "first", side: "NO" },
+              { arenaId: "second", side: "NO" },
+            ],
+          },
+          markets,
+        ).side,
+        first === "NO" && second === "NO" ? "YES" : "NO",
+      );
+      assert.equal(
+        correlationOutcome(
+          {
+            ...d,
+            legs: [
+              { arenaId: "first", side: "YES" },
+              { arenaId: "second", side: "NO" },
+            ],
+          },
+          markets,
+        ).side,
+        first === "YES" && second === "NO" ? "YES" : "NO",
+      );
+    }
+});
 test("four market dimensions share an event network but retain separate pools, rules and access", async () => {
   const user = "network-owner";
   await mutate((s) =>
@@ -149,6 +211,12 @@ test("four market dimensions share an event network but retain separate pools, r
   result(asset, "YES");
   assert.equal(correlationOutcome(composite.correlation!, all).side, "YES");
   result(asset, "NO");
+  assert.equal(
+    correlationOutcome({ ...composite.correlation!, operator: "ANY" }, all)
+      .side,
+    "YES",
+    "OR has a distinct payoff from AND",
+  );
   assert.equal(correlationOutcome(composite.correlation!, all).side, "NO");
   action.stage = "DISPUTED";
   assert.equal(correlationOutcome(composite.correlation!, all).side, null);

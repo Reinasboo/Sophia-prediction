@@ -1,5 +1,13 @@
 # Validation record
 
+## Typed relationships and combination rules — December 4, 2026
+
+Connections now retain source/target, one of five relationship types, direction, conditions, window, author-assessed confidence, HTTPS evidence, declared provenance and invalidation conditions. Member reviews append history; only the author or event creator may invalidate/restore a connection, and restoration requires evidence and cannot duplicate an active replacement. Private endpoints remain filtered before browser or agent responses. Human/data/model origins are submitter declarations, not verification badges.
+
+Combination contracts now support AND/OR over required YES/NO source outcomes, including neither and asymmetric combinations. Every source must have a matching verified app/on-chain outcome in the defined window. Truth-table tests cover all binary combinations; unavailable, disputed and voided sources keep settlement pending. Conditional/refund and sequential payoff instruments remain unoffered.
+
+The production build and TypeScript passed. The domain/service suite passed 55 tests; the expanded relationship guard test also passed separately. The full browser run passed 36 cases and skipped one desktop-only exclusion; mobile creation hit the test's five-second navigation expectation while its save was still in progress. The test now awaits the actual successful creation response before checking navigation, and both desktop/mobile creation reruns passed. All 37 applicable cases therefore passed across the final checks. Targeted network checks include UI invalidation, scoped agent review, accessibility and overflow. Desktop and mobile screenshots were inspected. The source secret scan passed. Live funded wallet acceptance is still pending and is not implied by these checks.
+
 ## Connected market networks — December 4, 2026
 
 One event now connects four market dimensions: event, action, asset/consequence and correlation. `/networks` and the arena Network tab expose the same real accessible markets. Creation preserves the parent and selected dimension. Combination contracts select required source outcomes and a shared observation window, retain separate USDC pools and claims, and enforce source membership/privacy, full window containment, distinct conditions and same-network binding. Server resolution preparation and app acceptance check the combination against verified source outcomes; missing/disputed/voided/conflicting sources fail safely. Generic PREDICT resolver authority remains explicitly disclosed.

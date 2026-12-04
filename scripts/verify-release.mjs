@@ -21,11 +21,13 @@ for (const path of ["/", "/brand", "/brand/social/sophia-open-graph.png", "/favi
 }
 report.checks.invalidInvitation = (await json("/api/invitations?code=invalid")).status;
 const specification = await json("/api/v1/openapi.json");
-report.checks.agents = { status: specification.status, schema: specification.body.openapi, transactionCommand: specification.body.paths?.["/transactions"]?.post?.operationId, unauthenticatedTransactions: (await json("/api/v1/transactions")).status };
+report.checks.agents = { status: specification.status, schema: specification.body.openapi, transactionCommand: specification.body.paths?.["/transactions"]?.post?.operationId, relationshipSchema: !!specification.body.components?.schemas?.Relationship, combinationOperators: specification.body.components?.schemas?.Arena?.properties?.correlation?.properties?.operator?.enum, unauthenticatedTransactions: (await json("/api/v1/transactions")).status };
 report.checks.telegramRejectsUnsigned = (await json("/api/platform/telegram/webhook", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.checks.discordRejectsUnsigned = (await json("/api/platform/discord/interactions", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.financialAcceptance = "Pending an explicitly approved funded wallet lifecycle; no transaction was sent by this verifier.";
 writeFileSync("docs/deployment-verification.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 if (health.status !== 200 || health.body.services?.currency !== "USDC" || states.some((s) => s.status !== 200) || !report.checks.workspace.pointsOmitted || !report.checks.workspace.privateFundingOmitted || report.checks.invalidInvitation !== 404 || report.checks.telegramRejectsUnsigned !== 401 || report.checks.discordRejectsUnsigned !== 401)
+  process.exitCode = 1;
+if (!report.checks.workspace.privateTransactionJournalOmitted || !report.checks.workspace.examplesExcluded || report.checks.agents.status !== 200 || !report.checks.agents.transactionCommand || !report.checks.agents.relationshipSchema || !report.checks.agents.combinationOperators?.includes("ANY") || report.checks.agents.unauthenticatedTransactions !== 401 || ["/", "/brand", "/brand/social/sophia-open-graph.png", "/favicon.ico"].some((path) => report.checks[path].status !== 200))
   process.exitCode = 1;

@@ -13,17 +13,18 @@ Source: the user-provided `Pasted text.txt` attachment, December 4, 2026, beginn
 
 ## Relationship engine and graph intelligence
 
-- [ ] Explicit source/target edges: causal hypothesis, conditional, correlated, contradictory and sequential.
-- [ ] Direction, conditions, observation window, confidence, provenance, supporting evidence and invalidation conditions for every edge.
-- [ ] Distinguish human submissions, data-derived observations and model suggestions; no unsupported causal claims.
-- [ ] Inspect, challenge and invalidate relationships with retained history and alternative scenarios.
+- [x] Explicit source/target edges: causal hypothesis, conditional, correlated, contradictory and sequential.
+- [x] Direction, conditions, observation window, author-assessed confidence, declared provenance, supporting evidence and invalidation conditions for every edge.
+- [x] Distinguish human submissions, declared data-derived assessments and model suggestions; declarations are not presented as independently verified facts.
+- [x] Inspect, support, challenge, invalidate and restore relationships with retained review history and explicit invalidation scenarios.
 - [ ] Historical relationship analytics with actual sample counts and minimum-evidence boundaries.
 - [ ] Duplicate market detection with transparent similarity reasons.
 - [ ] Freshness and resolution quality indicators derived from available evidence.
 
 ## Trading and risk
 
-- [ ] Dedicated relationship-contract composer supporting AND/OR, neither, asymmetric YES/NO and precisely defined conditional/sequential instruments.
+- [x] Dedicated combination composer supports AND/OR over required YES/NO outcomes, including neither (AND NO/NO) and asymmetric combinations (AND YES/NO).
+- [ ] Precisely defined conditional/refund and sequential payoff instruments with reliable occurrence-time data and complete settlement support.
 - [ ] Sequential contracts require trustworthy event occurrence timestamps; resolution-posting times are not represented as occurrence times.
 - [ ] Real exposure map: positions grouped by common event, actor, catalyst and assumptions, including reinforcing/contradictory exposures and scenario outcomes.
 - [ ] Multi-market strategy builder with per-leg USDC amounts, quotes, separate signing/execution, partial-completion recovery and position tracking; no claim of unsupported atomic execution.

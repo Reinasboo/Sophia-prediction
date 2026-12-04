@@ -21,6 +21,7 @@ type Draft = {
   observationStart: string;
   marketDimension: string;
   correlationStart: string;
+  correlationOperator: string;
   firstMarket: string;
   firstSide: string;
   secondMarket: string;
@@ -49,6 +50,7 @@ const blankDraft = (): Draft => ({
   observationStart: localDate(0),
   marketDimension: "event",
   correlationStart: localDate(0),
+  correlationOperator: "ALL",
   firstMarket: "",
   firstSide: "YES",
   secondMarket: "",
@@ -325,10 +327,29 @@ export function CreateArena({
             {draft.marketDimension === "correlation" && (
               <div className="composer-correlation">
                 <h3>Connect two outcomes</h3>
+                <label className="field">
+                  Combination payoff rule
+                  <select
+                    value={draft.correlationOperator}
+                    onChange={(e) =>
+                      update("correlationOperator", e.target.value)
+                    }
+                  >
+                    <option value="ALL">
+                      AND · both required outcomes must happen
+                    </option>
+                    <option value="ANY">
+                      OR · at least one required outcome must happen
+                    </option>
+                  </select>
+                </label>
                 <p>
-                  YES requires both outcomes. Their event deadlines must fall
-                  inside this combination’s window. Existing market rules
-                  determine how each outcome is measured.
+                  {draft.correlationOperator === "ANY"
+                    ? "YES requires at least one specified outcome."
+                    : "YES requires both specified outcomes."}{" "}
+                  Their event deadlines must fall inside this combination’s
+                  window. Existing market rules determine how each outcome is
+                  measured.
                 </p>
                 {field("correlationStart", "Combination window starts", {
                   type: "datetime-local",
@@ -591,7 +612,7 @@ export function CreateArena({
                   ...(draft.marketDimension === "correlation"
                     ? {
                         correlation: {
-                          operator: "ALL",
+                          operator: draft.correlationOperator,
                           windowStart: new Date(
                             draft.correlationStart,
                           ).toISOString(),

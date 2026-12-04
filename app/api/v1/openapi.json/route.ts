@@ -4,6 +4,10 @@ import { createSchema } from "@/lib/services";
 import { prepareTransactionSchema } from "@/lib/transaction-builder";
 import { agentActionSchema } from "@/lib/agent-api";
 import { siteOrigin } from "@/lib/site-metadata";
+import {
+  relationshipSchema,
+  relationshipReviewSchema,
+} from "@/lib/relationships";
 export const runtime = "nodejs";
 const jsonBody = (schema: unknown) => ({
   required: true,
@@ -50,6 +54,12 @@ export async function GET() {
           },
         },
         schemas: {
+          Relationship: z.toJSONSchema(relationshipSchema, {
+            unrepresentable: "any",
+          }),
+          RelationshipReview: z.toJSONSchema(relationshipReviewSchema, {
+            unrepresentable: "any",
+          }),
           Arena: z.toJSONSchema(createSchema, { unrepresentable: "any" }),
           PrepareTransaction: z.toJSONSchema(prepareTransactionSchema, {
             unrepresentable: "any",

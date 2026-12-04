@@ -33,6 +33,10 @@ export async function GET(
           marketDimension:
             a.marketDimension || (a.parentArenaId ? "consequence" : "event"),
           correlation: a.correlation,
+          relationships: s.marketRelationships.filter(
+            (r) =>
+              r.sourceId === a.id || r.targetId === a.id || r.rootId === a.id,
+          ),
           currency: a.currency,
           vaultAddress: a.vaultAddress,
           marketAddress: a.marketAddress,

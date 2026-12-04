@@ -20,6 +20,8 @@ export const AGENT_ACTIONS = {
   path: "evidence:write",
   "path-vote": "evidence:write",
   settle: "forecasts:write",
+  "relationship-create": "evidence:write",
+  "relationship-review": "evidence:write",
 } as const;
 export const agentActionSchema = z.object({
   action: z.enum(

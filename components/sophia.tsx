@@ -1029,6 +1029,8 @@ export default function Sophia() {
             {tab === "Network" && (
               <MarketNetwork
                 arena={a}
+                relationships={data!.marketRelationships}
+                act={perform}
                 arenas={data!.arenas}
                 userId={me?.id}
                 open={(id) => go(`/arena/${id}`)}
@@ -2956,6 +2958,8 @@ export default function Sophia() {
                     .map((root) => (
                       <MarketNetwork
                         key={root.id}
+                        relationships={data.marketRelationships}
+                        act={perform}
                         arena={root}
                         arenas={data.arenas}
                         userId={me?.id}

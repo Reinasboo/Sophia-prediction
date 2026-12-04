@@ -36,3 +36,9 @@ const { data, pagination } = await response.json();
 ```
 
 Key management is available only to same-origin signed-in web sessions at `/api/developer/keys`; a developer key cannot mint or revoke other keys.
+
+Connected markets include `parentArenaId`, `marketDimension`, observation windows and optional `correlation` rules. Use `operator: "ALL"` for AND or `"ANY"` for OR over two to four distinct required YES/NO outcomes. Every source must belong to the same event network and be accessible to the owner. A public combination cannot expose a private source. Resolution waits for all source outcomes to be verified, including for OR contracts.
+
+`relationship-create` and `relationship-review` actions require `evidence:write` and membership in both endpoint markets. The OpenAPI `Relationship` schema defines the complete proposal: source/target, typed connection, direction, conditions, time window, confidence, HTTPS evidence, invalidation conditions and declared provenance. Model suggestions must identify their model. Confidence is the author's assessment. These actions record reviewable hypotheses and never create financial positions.
+
+Reviews append history rather than replacing the original thesis. Members can challenge or support; only the author or event creator can invalidate or restore. Restoring requires an evidence URL and cannot duplicate an active replacement connection. Only the author can revise their confidence. Visible arena details include only relationships whose two endpoints are visible to the token owner.

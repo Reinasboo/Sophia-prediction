@@ -146,6 +146,10 @@ export function mergeAccountRecords(
     if (c.targetUserId) c.targetUserId = map(c.targetUserId);
   }
   for (const t of s.templates) t.userId = map(t.userId);
+  for (const relationship of s.marketRelationships || []) {
+    relationship.createdBy = map(relationship.createdBy);
+    for (const entry of relationship.history) entry.by = map(entry.by);
+  }
   for (const receipt of s.verifiedFunding || [])
     receipt.userId = map(receipt.userId);
   for (const intent of s.transactionIntents || [])

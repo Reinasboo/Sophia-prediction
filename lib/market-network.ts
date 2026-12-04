@@ -35,7 +35,7 @@ export const DIMENSION_COPY: Record<
   },
 };
 export type CorrelationDefinition = {
-  operator: "ALL";
+  operator: "ALL" | "ANY";
   windowStart: string;
   windowEnd: string;
   legs: { arenaId: string; side: Side }[];
@@ -60,7 +60,8 @@ export function correlationOutcome(
   arenas: Arena[],
 ): { side: Side | null; reason: string } {
   let pending = false,
-    mismatch = false;
+    mismatch = false,
+    match = false;
   for (const leg of definition.legs) {
     const a = arenas.find((a) => a.id === leg.arenaId);
     if (!a || a.stage === "DISPUTED" || a.stage === "VOIDED")
@@ -86,8 +87,25 @@ export function correlationOutcome(
     )
       pending = true;
     else if (a.resolution.side !== leg.side) mismatch = true;
+    else match = true;
   }
-  if (pending) return { side: null, reason: "Waiting for verified outcomes from every linked market." };
+  if (pending)
+    return {
+      side: null,
+      reason: "Waiting for verified outcomes from every linked market.",
+    };
+  if (definition.operator === "ANY")
+    return match
+      ? {
+          side: "YES",
+          reason:
+            "At least one linked market resolved to its required outcome; every source outcome is verified.",
+        }
+      : {
+          side: "NO",
+          reason:
+            "None of the linked markets resolved to its required outcome.",
+        };
   return mismatch
     ? {
         side: "NO",

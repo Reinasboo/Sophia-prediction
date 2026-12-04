@@ -1,6 +1,8 @@
 "use client";
 import { ArrowUpRight, Plus, GitBranch, Clock3, Link2 } from "lucide-react";
 import type { Arena } from "@/lib/domain";
+import type { MarketRelationship } from "@/lib/relationships";
+import { RelationshipPanel } from "./relationship-panel";
 import {
   MARKET_DIMENSIONS,
   DIMENSION_COPY,
@@ -15,12 +17,20 @@ export function MarketNetwork({
   userId,
   create,
   open,
+  relationships = [],
+  act,
 }: {
   arena: Arena;
   arenas: Arena[];
   userId?: string;
   create: (root: Arena, dimension: MarketDimension) => void;
   open: (id: string) => void;
+  relationships?: MarketRelationship[];
+  act?: (
+    action: string,
+    data: Record<string, unknown>,
+    success?: string,
+  ) => Promise<unknown>;
 }) {
   const root = networkRoot(arena, arenas),
     markets = networkMembers(arena, arenas);
@@ -122,10 +132,23 @@ export function MarketNetwork({
           );
         })}
       </div>
+      {act && (
+        <RelationshipPanel
+          root={root}
+          markets={markets}
+          relationships={relationships}
+          userId={userId}
+          act={act}
+        />
+      )}
       {arena.correlation && (
         <section className="panel correlation-conditions">
           <div className="eyebrow accent">COMBINATION CONTRACT</div>
-          <h3>Every condition must happen.</h3>
+          <h3>
+            {arena.correlation.operator === "ANY"
+              ? "At least one condition must happen."
+              : "Every condition must happen."}
+          </h3>
           <p>
             From {new Date(arena.correlation.windowStart).toLocaleString()} to{" "}
             {new Date(arena.correlation.windowEnd).toLocaleString()}. The linked
@@ -137,7 +160,13 @@ export function MarketNetwork({
               key={leg.arenaId}
               onClick={() => open(leg.arenaId)}
             >
-              <span>{i ? "AND" : "IF"}</span>
+              <span>
+                {i
+                  ? arena.correlation?.operator === "ANY"
+                    ? "OR"
+                    : "AND"
+                  : "IF"}
+              </span>
               <strong>
                 {arenas.find((a) => a.id === leg.arenaId)?.title ||
                   "Linked outcome unavailable"}

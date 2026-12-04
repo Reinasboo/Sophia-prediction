@@ -243,6 +243,7 @@ export function groupForecast(
   };
 }
 export type State = {
+  marketRelationships?: import("./relationships").MarketRelationship[];
   transactionIntents?: import("./transaction-types").TransactionIntent[];
   verifiedFunding?: (UsdcFunding & {
     userId: string;

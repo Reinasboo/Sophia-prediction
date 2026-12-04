@@ -59,6 +59,37 @@ test("event networks expose four independently funded market dimensions and corr
       ],
     },
   });
+  const edge = await page.request.post("/api/actions", {
+    data: {
+      action: "relationship-create",
+      data: {
+        arenaId: root.id,
+        sourceId: action.id,
+        targetId: asset.id,
+        type: "causal-hypothesis",
+        direction: "positive",
+        condition:
+          "Restrictions may increase demand for gold under the stated macro assumptions.",
+        invalidation:
+          "A policy reversal or contradictory official demand data invalidates this thesis.",
+        confidence: 65,
+        windowStart: root.created,
+        windowEnd: deadline,
+        evidence: [
+          {
+            title: "Official policy evidence",
+            url: "https://example.com/official-record",
+          },
+        ],
+        provenance: {
+          kind: "human-submitted",
+          method: "Human assessment of the published official policy evidence.",
+        },
+      },
+    },
+  });
+  expect(edge.status()).toBe(200);
+  const relationship = (await edge.json()).result;
   await page.goto(`/arena/${correlation.id}`);
   await page.getByRole("button", { name: "Network", exact: true }).click();
   for (const name of [
@@ -73,6 +104,55 @@ test("event networks expose four independently funded market dimensions and corr
   await expect(
     page.getByRole("heading", { name: "Every condition must happen." }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Why are these connected?" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("article").getByText("May cause", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("65% author confidence", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Review this relationship", { exact: true }).click();
+  await page
+    .getByLabel("Review action", { exact: true })
+    .selectOption("invalidate");
+  await page
+    .getByLabel("What changed?", { exact: true })
+    .fill(
+      "New official evidence contradicts the original policy-response assumption.",
+    );
+  await page.getByRole("button", { name: "Save review", exact: true }).click();
+  await expect(page.locator(".relationship-card .badge")).toHaveText(
+    "invalidated",
+  );
+  const keyResponse = await page.request.post("/api/developer/keys", {
+    data: {
+      action: "create",
+      name: "Relationship agent",
+      scopes: ["evidence:write"],
+    },
+  });
+  expect(keyResponse.status()).toBe(200);
+  const key = await keyResponse.json();
+  const agentReview = await page.request.post(
+    `/api/v1/arenas/${root.id}/actions`,
+    {
+      headers: { Authorization: `Bearer ${key.token}` },
+      data: {
+        action: "relationship-review",
+        data: {
+          id: relationship.id,
+          action: "support",
+          reason:
+            "An agent adds a review without pretending to restore the invalidated thesis.",
+          evidenceUrl: "https://example.com/source-review",
+        },
+      },
+    },
+  );
+  expect(agentReview.status()).toBe(200);
+  expect((await agentReview.json()).data.status).toBe("INVALIDATED");
   await expect(
     page.getByText("Awaiting USDC pool", { exact: true }),
   ).toHaveCount(4);

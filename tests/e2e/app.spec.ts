@@ -154,9 +154,16 @@ test("onboarding and a persistent private arena with invitation", async ({
     .getByLabel("Resolution source", { exact: true })
     .fill("Official published BTC/USD price observation.");
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
+  const creation = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/actions") &&
+      response.request().method() === "POST" &&
+      response.request().postDataJSON()?.action === "create",
+  );
   await page
     .getByRole("button", { name: "Create and get invite link" })
     .click();
+  expect((await creation).status()).toBe(200);
   await expect(page).toHaveURL(/arena\//);
   await expect(
     page.getByRole("heading", {

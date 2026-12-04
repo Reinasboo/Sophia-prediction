@@ -1,4 +1,5 @@
 import { consumeUsdcFunding } from "./usdc-funding";
+import { createRelationship, reviewRelationship } from "./relationships";
 import {
   MARKET_DIMENSIONS,
   validateCorrelation,
@@ -121,6 +122,7 @@ export async function publicState(userId?: string, examples = false) {
   const {
     verifiedFunding: privateFunding,
     transactionIntents: privateTransactions,
+    marketRelationships: privateRelationships,
     accountMerges: privateMerges,
     groupLinkRequests: privateLinks,
     platformGroups: privateDestinations,
@@ -130,6 +132,9 @@ export async function publicState(userId?: string, examples = false) {
   } = s;
   return {
     ...publicRecords,
+    marketRelationships: (s.marketRelationships || []).filter(
+      (r) => ids.has(r.sourceId) && ids.has(r.targetId),
+    ),
     arenas: permitted.map((a) => ({
       ...a,
       invite: a.members.includes(userId || "") || a.sample ? a.invite : "",
@@ -191,7 +196,7 @@ export const createSchema = z
     marketDimension: z.enum(MARKET_DIMENSIONS).default("event"),
     correlation: z
       .object({
-        operator: z.literal("ALL"),
+        operator: z.enum(["ALL", "ANY"]),
         windowStart: date,
         windowEnd: date,
         legs: z
@@ -210,6 +215,22 @@ export async function act(userId: string, action: string, input: unknown) {
     const user = s.profiles.find((p) => p.id === userId);
     if (!user) throw Error("Create a profile to continue");
     const data = (input || {}) as Record<string, unknown>;
+    if (action === "relationship-create" || action === "relationship-review") {
+      const relationship =
+        action === "relationship-create"
+          ? createRelationship(s, userId, data)
+          : reviewRelationship(s, userId, data);
+      addActivity(
+        s,
+        userId,
+        "relationship",
+        action === "relationship-create"
+          ? "proposed an evidence-backed market relationship"
+          : `reviewed a market relationship: ${relationship.status.toLowerCase()}`,
+        relationship.rootId,
+      );
+      return relationship;
+    }
     if (action === "profile") {
       const p = z
         .object({ name: text(2, 40), bio: z.string().trim().max(300) })
