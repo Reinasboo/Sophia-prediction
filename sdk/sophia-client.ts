@@ -24,6 +24,11 @@ export class SophiaClient {
   listArenas(limit = 20, offset = 0) {
     return this.request<unknown[]>(`/arenas?limit=${limit}&offset=${offset}`);
   }
+  findSimilarMarkets(title: string) {
+    return this.request<SimilarMarket[]>(
+      `/arenas/similar?title=${encodeURIComponent(title)}`,
+    );
+  }
   getArena(id: string) {
     return this.request<unknown>(`/arenas/${encodeURIComponent(id)}`);
   }
@@ -126,4 +131,10 @@ export type AgentTransaction = {
     estimatedFeeLamports: number;
     minimumOutputAtomic?: string;
   };
+};
+
+export type SimilarMarket = {
+  id: string;
+  title: string;
+  reason: string;
 };

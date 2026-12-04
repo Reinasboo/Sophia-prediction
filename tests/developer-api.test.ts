@@ -13,6 +13,7 @@ const {
   developerArenaPage,
 } = await import("../lib/developer-api");
 const { publicState } = await import("../lib/services");
+const { findSimilarMarkets } = await import("../lib/market-similarity");
 test("developer keys are hashed, scoped, expiring, revocable, and restricted to visible rooms", async () => {
   await mutate((s) => {
     for (const id of ["api-owner", "api-stranger"])
@@ -26,6 +27,7 @@ test("developer keys are hashed, scoped, expiring, revocable, and restricted to 
     const a = {
       ...s.arenas[0],
       id: "private-api-room",
+      title: "Will the private glacier observatory publish its 2026 result?",
       visibility: "private" as const,
       sample: false,
       members: ["api-owner"],
@@ -53,6 +55,21 @@ test("developer keys are hashed, scoped, expiring, revocable, and restricted to 
     stranger = await developerArenaPage("api-stranger", 0, 100);
   assert.ok(owner.data.some((a) => a.id === "private-api-room"));
   assert.ok(!stranger.data.some((a) => a.id === "private-api-room"));
+  const ownerState = await publicState("api-owner"),
+    strangerState = await publicState("api-stranger"),
+    privateTitle = ownerState.arenas.find(
+      (a) => a.id === "private-api-room",
+    )!.title;
+  assert.ok(
+    findSimilarMarkets(privateTitle, ownerState.arenas).some(
+      (match) => match.id === "private-api-room",
+    ),
+  );
+  assert.ok(
+    !findSimilarMarkets(privateTitle, strangerState.arenas).some(
+      (match) => match.id === "private-api-room",
+    ),
+  );
   assert.ok(!("invite" in owner.data[0]));
   await assert.rejects(() =>
     createDeveloperKey("api-owner", "Forbidden scope", ["wallet:sign"]),

@@ -7,6 +7,9 @@ test("agents discover the live schema, create an arena, contribute evidence and 
   expect(spec.paths["/transactions"].post.operationId).toBe(
     "transactionCommand",
   );
+  expect(spec.paths["/arenas/similar"].get.operationId).toBe(
+    "findSimilarMarkets",
+  );
   const guide = await page.request.get("/llms.txt");
   expect(await guide.text()).toContain("external signing provider");
   await page.request.post("/api/session", {
@@ -53,6 +56,16 @@ test("agents discover the live schema, create an arena, contribute evidence and 
   expect(created.status()).toBe(201);
   const room = (await created.json()).data;
   expect(room.currency).toBe("USDC");
+  const matches = await page.request.get(
+    `/api/v1/arenas/similar?title=${encodeURIComponent(room.title)}`,
+    { headers },
+  );
+  expect(matches.status()).toBe(200);
+  const similar = (await matches.json()).data;
+  expect(similar[0]).toMatchObject({ id: room.id, title: room.title });
+  expect(similar.every((market: { invite?: string }) => !market.invite)).toBe(
+    true,
+  );
   const evidence = await page.request.post(
     `/api/v1/arenas/${room.id}/actions`,
     {

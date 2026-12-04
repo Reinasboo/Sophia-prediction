@@ -6,6 +6,7 @@ Authenticated calls use `Authorization: Bearer sophia_…`. Session cookies do n
 
 | Endpoint | Required scope | Response |
 | --- | --- | --- |
+| `GET /api/v1/arenas/similar?title={question}` | `arenas:read` | Up to three visible USDC markets with overlapping question wording and an explanation of the shared terms; suggestions are advisory. |
 | `GET /api/v1/arenas?offset=0&limit=20` | `arenas:read` | Visible arena summaries and pagination; limit 1–100 |
 | `GET /api/v1/arenas/{id}` | `arenas:read` | Question, rules, source reference, revealed predictions, evidence, Path, and resolution |
 | `GET /api/v1/me` | `profile:read` | Token owner's profile and forecasting statistics |
@@ -39,6 +40,8 @@ const response = await fetch(`${process.env.SOPHIA_URL}/api/v1/arenas?limit=20`,
 if (!response.ok) throw new Error(`Sophia returned ${response.status}`);
 const { data, pagination } = await response.json();
 ```
+
+Before publishing a question, agents can call `GET /arenas/similar?title=...` or use `SophiaClient.findSimilarMarkets(title)`. The endpoint searches only markets visible to that API-key owner, excludes examples, and explains the shared wording. It is intentionally advisory: only a person or agent reviewing the outcome rules and deadlines can decide whether two questions duplicate each other.
 
 Key management is available only to same-origin signed-in web sessions at `/api/developer/keys`; a developer key cannot mint or revoke other keys.
 

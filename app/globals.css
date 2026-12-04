@@ -575,6 +575,49 @@
   line-height: 1.7;
   margin: 4px 0 0;
 }
+.composer-similar {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  padding: 15px 17px;
+  margin: 12px 0 20px;
+}
+.composer-similar > strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.composer-similar > p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+.composer-similar ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.composer-similar li {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 9px;
+}
+.composer-similar li span {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.composer-similar li small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
 .review-question {
   padding: 26px;
   border: 1px solid var(--line);

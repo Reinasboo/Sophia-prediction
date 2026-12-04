@@ -18,7 +18,7 @@ Source: the user-provided `Pasted text.txt` attachment, December 4, 2026, beginn
 - [x] Distinguish human submissions, declared data-derived assessments and model suggestions; declarations are not presented as independently verified facts.
 - [x] Inspect, support, challenge, invalidate and restore relationships with retained review history and explicit invalidation scenarios.
 - [ ] Historical relationship analytics with actual sample counts and minimum-evidence boundaries.
-- [ ] Duplicate market detection with transparent similarity reasons.
+- [x] Duplicate-market advisory with exact/near wording matches and explicit shared-term reasons; publishing stays available because similar wording is not proof of the same outcome.
 - [ ] Freshness and resolution quality indicators derived from available evidence.
 
 ## Trading and risk
@@ -26,16 +26,25 @@ Source: the user-provided `Pasted text.txt` attachment, December 4, 2026, beginn
 - [x] Dedicated combination composer supports AND/OR over required YES/NO outcomes, including neither (AND NO/NO) and asymmetric combinations (AND YES/NO).
 - [ ] Precisely defined conditional/refund and sequential payoff instruments with reliable occurrence-time data and complete settlement support.
 - [ ] Sequential contracts require trustworthy event occurrence timestamps; resolution-posting times are not represented as occurrence times.
-- [ ] Real exposure map: positions grouped by common event, actor, catalyst and assumptions, including reinforcing/contradictory exposures and scenario outcomes.
-- [ ] Multi-market strategy builder with per-leg USDC amounts, quotes, separate signing/execution, partial-completion recovery and position tracking; no claim of unsupported atomic execution.
-- [ ] Liquidity/quote quality, depth, slippage, market freshness and resolution clarity distinguish executable opportunities from unfunded/unavailable ones.
+- [x] Real exposure map reads the connected wallet's verified devnet positions and groups them by common event, actor, catalyst and declared relationship, including reinforcing/opposing directions and scenario payouts. Coverage limits and unavailable reads are explicit.
+- [x] Multi-market strategy builder stores per-leg USDC allocations, fetches independent expiring quotes, routes each leg through external-wallet signing, and preserves partial execution/retry state. It does not claim atomic execution.
+- [x] Executable quote details include fee, average price, impact, minimum output, observed slot and a 15-second expiry; markets without verified executable liquidity are marked unavailable.
+- [ ] Continuous midpoint history, independently verified depth and complete market-freshness scoring.
 
 ## Monitoring and product integration
 
-- [ ] Follow theses, catalysts, decision windows, evidence changes and relationship invalidation.
-- [ ] Meaningful relationship-change alerts and catalyst-linked probability observations with source timestamps.
+- [x] Follow event networks and review relationship changes, evidence, catalysts and resolutions from a durable personal cursor.
+- [x] Relationship/catalyst change alerts retain their reason and timestamp; catalyst-linked probability movement is reported only when before/after observations share the same source identity.
 - [ ] Organise the experience around Discover → Explore → Construct → Trade → Monitor → Resolve and learn, reusing existing Path, Mindshift, evidence and group conviction.
-- [ ] Expose the same validated relationship/strategy/monitoring capabilities to scoped agents and document the executable API.
+- [x] Scoped agents can propose/review relationships, manage strategies/catalysts/follows, read network exposure and obtain quotes through the same validation and access services as the web app; executable OpenAPI and client docs are published.
+
+## Implementation evidence
+
+- Similar-market advisory: `lib/market-similarity.ts`, `components/create-arena.tsx`, `app/api/v1/arenas/similar/route.ts`, `tests/market-similarity.test.ts`, `tests/developer-api.test.ts`, `tests/e2e/market-similarity.spec.ts`.
+- Exposure, multi-market strategy and catalyst desk: `lib/portfolio.ts`, `lib/trading-desk.ts`, `components/network-desk.tsx`, `tests/portfolio.test.ts`, `tests/trading-desk.test.ts`, `tests/e2e/network-desk.spec.ts`.
+- Agent access: `app/api/v1/openapi.json/route.ts`, `sdk/sophia-client.ts`, `docs/developer-api.md`, `public/llms.txt`, `tests/e2e/agents.spec.ts`.
+
+The checked software flows are not evidence of funded acceptance. Live wallet signing, fills, settlement, payout and Explorer receipts remain open in the separate acceptance section below.
 
 ## Live acceptance
 

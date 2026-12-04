@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { Arena } from "@/lib/domain";
+import { findSimilarMarkets } from "@/lib/market-similarity";
 import {
   MARKET_DIMENSIONS,
   DIMENSION_COPY,
@@ -110,6 +111,19 @@ export function CreateArena({
           a.members.includes(userId),
       )
     : [];
+  const similarMarkets = useMemo(
+    () =>
+      findSimilarMarkets(
+        draft.title,
+        arenas.filter(
+          (arena) =>
+            !arena.sample &&
+            arena.currency === "USDC" &&
+            (arena.visibility === "public" || arena.members.includes(userId)),
+        ),
+      ),
+    [arenas, draft.title, userId],
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (review) heading.current?.focus();
@@ -302,6 +316,27 @@ export function CreateArena({
               maxLength: 160,
               placeholder: "Will a specific outcome happen by a specific date?",
             })}
+            {similarMarkets.length > 0 && (
+              <aside
+                className="composer-similar"
+                aria-label="Similar questions to review"
+                role="status"
+              >
+                <strong>Similar questions to review</strong>
+                <p>
+                  These may cover the same event. Compare the rules and dates;
+                  similar wording alone does not make a duplicate.
+                </p>
+                <ul>
+                  {similarMarkets.map((match) => (
+                    <li key={match.id}>
+                      <span>{match.title}</span>
+                      <small>{match.reason}</small>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
             <label className="field">
               Market dimension
               <select

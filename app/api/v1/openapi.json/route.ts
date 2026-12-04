@@ -160,6 +160,23 @@ export async function GET() {
             },
           },
         },
+        "/arenas/similar": {
+          get: {
+            ...operation(
+              "findSimilarMarkets",
+              "arenas:read",
+              "Suggest accessible USDC markets with overlapping question wording. Results are advisory and include the shared terms so an operator can review the rules and dates; they do not block creation or claim semantic identity.",
+            ),
+            parameters: [
+              {
+                name: "title",
+                in: "query",
+                required: true,
+                schema: { type: "string", minLength: 12, maxLength: 160 },
+              },
+            ],
+          },
+        },
         "/arenas/{id}": {
           parameters: [
             {
