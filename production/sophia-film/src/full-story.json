@@ -1,0 +1,122 @@
+[
+  {
+    "id": "opening",
+    "duration": 17,
+    "eyebrow": "THE EVENT IS ONLY THE BEGINNING",
+    "title": "One headline.\nMany futures.",
+    "text": "A policy changes. A government responds. Gold moves. The currency follows. One headline creates a whole network of questions. A market price tells you what the crowd believes. Sophia helps you see how the pieces connect.",
+    "capture": null
+  },
+  {
+    "id": "reveal",
+    "duration": 15,
+    "eyebrow": "INTRODUCING SOPHIA",
+    "title": "The event is\nyour workspace.",
+    "text": "Sophia is a connected prediction market on Solana. Start with one event. Explore the response, the consequences, and the outcomes that can happen together. Keep the whole thesis in view.",
+    "capture": "discover"
+  },
+  {
+    "id": "dimensions",
+    "duration": 20,
+    "eyebrow": "FOUR MARKET DIMENSIONS",
+    "title": "A wider view\nof the opportunity.",
+    "text": "Event markets ask what will happen. Action markets ask what an actor will do. Consequence markets ask what will move or change. Combination markets ask which outcomes happen together, within a defined window. Every question keeps its own rules, deadline, and USDC pool.",
+    "capture": "network"
+  },
+  {
+    "id": "import",
+    "duration": 17,
+    "eyebrow": "BRING YOUR OWN QUESTION",
+    "title": "Start anywhere.\nMake it your own.",
+    "text": "Bring an existing Polymarket question into your group's workspace, or create an original market. Define the yes and no conditions, choose a resolution source, and publish publicly or invite your group. Clear rules come first.",
+    "capture": "rules"
+  },
+  {
+    "id": "conviction",
+    "duration": 18,
+    "eyebrow": "A RECORD OF WHAT YOU BELIEVED",
+    "title": "Your first call.\nStill on record.",
+    "text": "Record your answer, confidence, and reasoning. Forecasts can be open, or sealed for an independent group reveal. Compare the group's position with the market. When evidence changes, update your view. Your original forecast and its timestamp stay intact.",
+    "capture": "market"
+  },
+  {
+    "id": "path",
+    "duration": 19,
+    "eyebrow": "PATHS AND RELATIONSHIPS",
+    "title": "Make the\nconnections explicit.",
+    "text": "Build the paths an event could take. Add catalysts and alternative scenarios. Connect markets with evidence, conditions, and a reason the relationship could fail. Support a thesis, challenge it, or invalidate it as new evidence arrives. The reasoning stays attached.",
+    "capture": "path"
+  },
+  {
+    "id": "evidence",
+    "duration": 19,
+    "eyebrow": "EVIDENCE AND RESEARCH",
+    "title": "A view worth\nchallenging.",
+    "text": "Collect evidence for either outcome. Discuss assumptions, counterarguments, and outdated sources. Request a cited research briefing, and use Oracle challenges to compare a forecast against a frozen market reference. Every claim has somewhere to be examined.",
+    "capture": "evidence"
+  },
+  {
+    "id": "desk",
+    "duration": 22,
+    "eyebrow": "EXPOSURE · STRATEGIES · CATALYSTS",
+    "title": "See the thesis.\nPlan the positions.",
+    "text": "The connected trading desk brings exposure, multi-market strategies, and catalyst monitoring into one event. Inspect your connected wallet's positions. Plan allocations across separate markets. Follow the decisions and announcements that matter. Each strategy leg gets its own quote, wallet approval, and receipt.",
+    "capture": "desk"
+  },
+  {
+    "id": "aftermath",
+    "duration": 15,
+    "eyebrow": "WHAT HAPPENS NEXT?",
+    "title": "The outcome\ncreates another question.",
+    "text": "When the event resolves, the story continues. Sophia rounds separate the original event from the price reaction that follows. Predict the direction within a defined observation window, with its own pool, reference, and outcome.",
+    "capture": "network"
+  },
+  {
+    "id": "competition",
+    "duration": 18,
+    "eyebrow": "GROUPS · BATTLES · SEASONS",
+    "title": "Build a record.\nEarn a reputation.",
+    "text": "Create a group, send an invitation, and challenge another group on the same question. Seasons and leagues compare forecasting accuracy. Prediction history separates the original call from later updates, while reputation shows the sample behind the score.",
+    "capture": "groups"
+  },
+  {
+    "id": "telegram",
+    "duration": 17,
+    "eyebrow": "TELEGRAM",
+    "title": "From the chat\nto the market.",
+    "text": "In Telegram, share a market with your group, open Sophia as a Mini App, and return to the same event workspace. The bot provides commands, market links, and updates. The conversation becomes an entry point to a structured prediction.",
+    "capture": null
+  },
+  {
+    "id": "discord",
+    "duration": 18,
+    "eyebrow": "DISCORD",
+    "title": "The discussion\nbecomes a workspace.",
+    "text": "Launch Sophia from Discord and keep the shared event in context. The Activity connects to the same profile, markets, and evidence. Approved group connections bring updates back to the conversation. One product, wherever your group meets.",
+    "capture": null
+  },
+  {
+    "id": "agents",
+    "duration": 20,
+    "eyebrow": "BUILT FOR PEOPLE AND AGENTS",
+    "title": "The same product.\nA programmable interface.",
+    "text": "Scoped API access lets agents discover markets, contribute evidence, plan strategies, and prepare transactions through the same services. Permissions remain explicit. Wallet signatures authorize the financial actions. Transaction history keeps recovery in one place.",
+    "capture": "transactions"
+  },
+  {
+    "id": "solana",
+    "duration": 23,
+    "eyebrow": "POWERED BY SOLANA + PREDICT",
+    "title": "A thesis with\nfinancial infrastructure.",
+    "text": "Underneath, PREDICT's prediction-market AMM powers independent USDC markets. Its curve is designed for outcome tokens and changing time to expiry. Sophia prepares transactions for your wallet, checks the signed message, and reconciles confirmed receipts. Public proofs make participation inspectable.",
+    "capture": "transactions"
+  },
+  {
+    "id": "closing",
+    "duration": 13,
+    "eyebrow": "SOPHIA",
+    "title": "One event.\nMultiple connected markets.",
+    "text": "From the first question to what happens next. Connect the evidence. Understand your exposure. Keep your conviction on record. Sophia. One event. Multiple connected markets.",
+    "capture": null
+  }
+]

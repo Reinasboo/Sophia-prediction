@@ -1,0 +1,27 @@
+{
+  "name": "sophia-product-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx Sophia out/sophia-full-film.mp4 --codec h264 --crf 18 --concurrency 3",
+    "still": "remotion still src/index.tsx Sophia out/frame.png --frame 900",
+    "render:proof": "remotion render src/index.tsx SophiaProof out/solana-proof.mp4 --codec h264 --crf 18 --concurrency 1",
+    "finish": "node scripts/master.mjs && node scripts/finish.mjs && node scripts/qa.mjs",
+    "render:wide": "remotion render src/index.tsx SophiaPath out/path-wide.mp4 --codec h264 --crf 18 --concurrency 1 && remotion render src/index.tsx SophiaEvidence out/evidence-wide.mp4 --codec h264 --crf 18 --concurrency 1 && remotion render src/index.tsx SophiaDesk out/desk-wide.mp4 --codec h264 --crf 18 --concurrency 1",
+    "render:agents": "remotion render src/index.tsx SophiaAgents out/agents.mp4 --codec h264 --crf 18 --concurrency 1"
+  },
+  "dependencies": {
+    "remotion": "4.0.419",
+    "@remotion/cli": "4.0.419",
+    "@remotion/renderer": "4.0.419",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/react": "^19.0.0"
+  }
+}

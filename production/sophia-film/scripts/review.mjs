@@ -1,0 +1,4 @@
+import {bundle} from '@remotion/bundler';import {selectComposition,renderStill,openBrowser} from '@remotion/renderer';import fs from 'node:fs';
+const serveUrl=await bundle({entryPoint:'src/index.tsx'});const browser=await openBrowser('chrome',{browserExecutable:'C:/Program Files/Google/Chrome/Application/chrome.exe'});const composition=await selectComposition({serveUrl,id:'Sophia',puppeteerInstance:browser});const shots=JSON.parse(fs.readFileSync('src/full-story.json'));let at=0;fs.mkdirSync('out/review',{recursive:true});
+for(let i=0;i<shots.length;i++){const s=shots[i];const frame=at+Math.min(240,s.duration*30-30);await renderStill({serveUrl,composition,frame,output:'out/review/'+String(i).padStart(2,'0')+'-'+s.id+'.png',puppeteerInstance:browser,imageFormat:'png'});console.log('Reviewed frame',s.id);at+=s.duration*30;}
+await browser.close({silent:true});

@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+const pitch=JSON.parse(fs.readFileSync('src/story.json','utf8'));
+const additional=[
+{id:'evidence',duration:17,eyebrow:'EVIDENCE AND RESEARCH',title:'A view worth\nchallenging.',text:'Collect evidence for either outcome. Discuss assumptions, counterarguments, and outdated sources. Request a cited research briefing, and use Oracle challenges to compare a forecast against a frozen market reference. Every claim has somewhere to be examined.',capture:'rules'},
+{id:'competition',duration:17,eyebrow:'GROUPS · BATTLES · SEASONS',title:'Build a record.\nEarn a reputation.',text:'Create a group, send an invitation, and challenge another group on the same question. Seasons and leagues compare forecasting accuracy. Prediction history separates the original call from later updates, while reputation shows the sample behind the score.',capture:'market'},
+{id:'telegram',duration:16,eyebrow:'TELEGRAM',title:'From the chat\nto the market.',text:'In Telegram, share a market with your group, open Sophia as a Mini App, and return to the same event workspace. The bot provides commands, market links, and updates. The conversation becomes an entry point to a structured prediction.',capture:null},
+{id:'discord',duration:16,eyebrow:'DISCORD',title:'The discussion\nbecomes a workspace.',text:'Launch Sophia from Discord and keep the shared event in context. The Activity connects to the same profile, markets, and evidence. Approved group connections bring updates back to the conversation. One product, wherever your group meets.',capture:null},
+{id:'agents',duration:14,eyebrow:'BUILT FOR PEOPLE AND AGENTS',title:'The same product.\nA programmable interface.',text:'Scoped API access lets agents discover markets, contribute evidence, plan strategies, and prepare transactions through the same services. Permissions remain explicit. Wallet signatures authorize the financial actions. Transaction history keeps recovery in one place.',capture:'transactions'}];
+const full=[...pitch.slice(0,6),additional[0],...pitch.slice(6,8),additional[1],additional[2],additional[3],additional[4],...pitch.slice(9)];
+for(const shot of full){if(shot.id==='desk')shot.capture='desk';if(shot.id==='evidence')shot.capture='evidence';if(shot.id==='competition')shot.capture='groups';if(shot.id==='aftermath')shot.capture='network';}
+fs.writeFileSync('src/full-story.json',JSON.stringify(full,null,2));
+fs.mkdirSync('public/fonts',{recursive:true});
+for(const name of ['manrope.ttf','dm-sans.ttf']) fs.copyFileSync('../../public/fonts/'+name,'public/fonts/'+name);
+fs.copyFileSync('../../app/icon.svg','public/logo.svg');
+fs.writeFileSync('narration.md',full.map((s,i)=>`## ${i+1}. ${s.id}\n\n${s.text}\n`).join('\n'));
+fs.writeFileSync('scripts/narrate.ps1',`$ErrorActionPreference = 'Stop'\n$scenes = Get-Content src/full-story.json -Raw | ConvertFrom-Json\nforeach ($scene in $scenes) {\n  $target = 'public/audio/' + $scene.id + '.mp3'\n  if (Test-Path -LiteralPath $target) { continue }\n  & elevenlabs text-to-speech convert --voice-id JBFqnCBsd6RMkjVDRZzb --model-id eleven_multilingual_v2 --voice-settings.stability 0.54 --voice-settings.similarity-boost 0.75 --voice-settings.speed 1.03 --text $scene.text --output $target --no-retry\n  if ($LASTEXITCODE -ne 0) { throw ('Narration failed: ' + $scene.id) }\n  Write-Output ('Narrated ' + $scene.id)\n}\n`);
+console.log('Prepared',full.length,'scenes;',full.reduce((n,s)=>n+s.text.length,0),'narration characters.');

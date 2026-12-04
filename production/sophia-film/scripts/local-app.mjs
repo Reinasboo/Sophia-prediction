@@ -1,0 +1,2 @@
+import {spawn} from 'node:child_process';import path from 'node:path';
+const root=path.resolve('../..');const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--port','3108','--hostname','127.0.0.1'],{cwd:root,stdio:'inherit',env:{...process.env,DATABASE_URL:'',SOPHIA_DATA_DIR:'.data/film',SOPHIA_SECRET:'sophia-isolated-film-workspace-only',APP_URL:'http://127.0.0.1:3108'}});child.on('exit',code=>process.exit(code||0));

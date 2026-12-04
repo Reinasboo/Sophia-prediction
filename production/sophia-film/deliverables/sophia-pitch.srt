@@ -1,0 +1,207 @@
+1
+00:00:00,410 --> 00:00:03,930
+One headline creates many
+futures. A policy changes.
+
+2
+00:00:04,270 --> 00:00:08,150
+Governments respond. Assets move.
+Sophia connects the questions
+
+3
+00:00:08,210 --> 00:00:08,750
+that follow.
+
+4
+00:00:11,317 --> 00:00:14,097
+Sophia is a connected
+prediction market on Solana.
+
+5
+00:00:14,897 --> 00:00:17,397
+The event becomes your
+workspace, bringing the whole
+
+6
+00:00:17,417 --> 00:00:18,457
+thesis into view.
+
+7
+00:00:20,917 --> 00:00:26,217
+Four dimensions: events, actions,
+consequences, and combinations. Each
+
+8
+00:00:26,297 --> 00:00:31,277
+market keeps independent rules,
+deadlines, USDC collateral, and
+
+9
+00:00:31,377 --> 00:00:31,897
+settlement.
+
+10
+00:00:33,697 --> 00:00:36,557
+Import a Polymarket question
+or create your own.
+
+11
+00:00:37,197 --> 00:00:40,017
+Define the outcomes, publish
+publicly, or invite a
+
+12
+00:00:40,057 --> 00:00:40,757
+private group.
+
+13
+00:00:44,583 --> 00:00:48,523
+Record your answer, confidence,
+and reasoning. Choose open
+
+14
+00:00:48,603 --> 00:00:52,503
+forecasts or a sealed
+group reveal. Mindshift updates
+
+15
+00:00:52,583 --> 00:00:54,023
+preserve your original call.
+
+16
+00:00:56,077 --> 00:00:59,977
+Explore catalysts and alternative
+paths. Connect markets with
+
+17
+00:01:00,057 --> 00:01:03,357
+evidence, conditions, confidence, and
+a clear reason the
+
+18
+00:01:03,397 --> 00:01:04,557
+relationship could fail.
+
+19
+00:01:08,263 --> 00:01:12,443
+Discuss supporting and conflicting
+evidence. Request cited research.
+
+20
+00:01:12,843 --> 00:01:15,723
+Use Oracle challenges to
+compare forecasts against a
+
+21
+00:01:15,763 --> 00:01:17,143
+recorded market reference.
+
+22
+00:01:20,450 --> 00:01:25,650
+Map connected-wallet exposure. Plan
+multi-market strategies. Track catalysts
+
+23
+00:01:25,670 --> 00:01:29,210
+and event updates. Every
+strategy leg receives its
+
+24
+00:01:29,290 --> 00:01:31,410
+own quote, approval, and receipt.
+
+25
+00:01:34,497 --> 00:01:37,637
+Predict what follows the
+result. Sophia rounds give
+
+26
+00:01:37,677 --> 00:01:40,717
+the price reaction its
+own observation window, reference,
+
+27
+00:01:40,897 --> 00:01:41,817
+pool, and outcome.
+
+28
+00:01:44,117 --> 00:01:48,036
+Groups compete through battles,
+seasons, and leagues. Reputation
+
+29
+00:01:48,097 --> 00:01:51,457
+reflects forecasting accuracy, with
+the sample behind every
+
+30
+00:01:51,597 --> 00:01:51,957
+score.
+
+31
+00:01:55,650 --> 00:01:58,570
+Telegram brings Sophia into
+the conversation. Share a
+
+32
+00:01:58,610 --> 00:02:00,770
+market, use the bot, and open the Mini
+
+33
+00:02:00,870 --> 00:02:01,730
+App in your group.
+
+34
+00:02:06,497 --> 00:02:09,077
+In Discord, launch the
+Activity and return to
+
+35
+00:02:09,117 --> 00:02:12,897
+the same event workspace.
+Profiles, markets, and evidence
+
+36
+00:02:13,157 --> 00:02:13,877
+stay connected.
+
+37
+00:02:18,050 --> 00:02:20,650
+Scoped APIs give agents access to the same
+
+38
+00:02:20,710 --> 00:02:24,950
+workflows. People retain wallet
+approval. Transaction history supports
+
+39
+00:02:25,010 --> 00:02:26,450
+verification and recovery.
+
+40
+00:02:30,830 --> 00:02:36,830
+PREDICT’s outcome-token AMM powers
+independent USDC markets. Sophia
+
+41
+00:02:36,910 --> 00:02:40,130
+checks signed messages and
+confirmed receipts, connecting the
+
+42
+00:02:40,170 --> 00:02:41,990
+thesis to Solana infrastructure.
+
+43
+00:02:45,583 --> 00:02:49,123
+Connect the evidence. Understand
+your exposure. Keep your
+
+44
+00:02:49,183 --> 00:02:53,243
+conviction on record. Sophia.
+One event. Multiple connected
+
+45
+00:02:53,323 --> 00:02:53,803
+markets.

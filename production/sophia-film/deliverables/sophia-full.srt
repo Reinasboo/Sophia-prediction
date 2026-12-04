@@ -1,0 +1,356 @@
+1
+00:00:00,580 --> 00:00:04,480
+A policy changes. A
+government responds. Gold moves.
+
+2
+00:00:04,720 --> 00:00:07,740
+The currency follows. One
+headline creates a whole
+
+3
+00:00:07,800 --> 00:00:10,620
+network of questions. A
+market price tells you
+
+4
+00:00:10,660 --> 00:00:13,380
+what the crowd believes.
+Sophia helps you see
+
+5
+00:00:13,420 --> 00:00:14,500
+how the pieces connect.
+
+6
+00:00:17,600 --> 00:00:20,260
+Sophia is a connected
+prediction market on Solana.
+
+7
+00:00:20,700 --> 00:00:23,560
+Start with one event.
+Explore the response, the
+
+8
+00:00:23,600 --> 00:00:26,120
+consequences, and the outcomes
+that can happen together.
+
+9
+00:00:26,720 --> 00:00:28,280
+Keep the whole thesis in view.
+
+10
+00:00:32,580 --> 00:00:35,720
+Event markets ask what
+will happen. Action markets
+
+11
+00:00:35,840 --> 00:00:38,840
+ask what an actor
+will do. Consequence markets
+
+12
+00:00:38,960 --> 00:00:42,100
+ask what will move
+or change. Combination markets
+
+13
+00:00:42,220 --> 00:00:45,020
+ask which outcomes happen
+together, within a defined
+
+14
+00:00:45,080 --> 00:00:48,680
+window. Every question keeps
+its own rules, deadline,
+
+15
+00:00:48,739 --> 00:00:50,120
+and USDC pool.
+
+16
+00:00:52,580 --> 00:00:55,300
+Bring an existing Polymarket
+question into your group's
+
+17
+00:00:55,360 --> 00:00:59,020
+workspace, or create an
+original market. Define the
+
+18
+00:00:59,080 --> 00:01:01,960
+yes and no conditions,
+choose a resolution source,
+
+19
+00:01:02,300 --> 00:01:05,360
+and publish publicly or
+invite your group. Clear
+
+20
+00:01:05,460 --> 00:01:06,540
+rules come first.
+
+21
+00:01:09,600 --> 00:01:13,400
+Record your answer, confidence,
+and reasoning. Forecasts can
+
+22
+00:01:13,440 --> 00:01:15,680
+be open, or sealed for an independent group
+
+23
+00:01:15,720 --> 00:01:18,700
+reveal. Compare the group's
+position with the market.
+
+24
+00:01:19,340 --> 00:01:22,620
+When evidence changes, update
+your view. Your original
+
+25
+00:01:22,740 --> 00:01:25,200
+forecast and its timestamp stay intact.
+
+26
+00:01:27,580 --> 00:01:30,080
+Build the paths an event could take. Add
+
+27
+00:01:30,140 --> 00:01:34,040
+catalysts and alternative scenarios.
+Connect markets with evidence,
+
+28
+00:01:34,240 --> 00:01:37,020
+conditions, and a reason
+the relationship could fail.
+
+29
+00:01:37,720 --> 00:01:40,660
+Support a thesis, challenge
+it, or invalidate it
+
+30
+00:01:40,720 --> 00:01:44,100
+as new evidence arrives.
+The reasoning stays attached.
+
+31
+00:01:46,600 --> 00:01:50,880
+Collect evidence for either
+outcome. Discuss assumptions, counterarguments,
+
+32
+00:01:51,260 --> 00:01:55,000
+and outdated sources. Request
+a cited research briefing,
+
+33
+00:01:55,380 --> 00:01:58,200
+and use Oracle challenges
+to compare a forecast
+
+34
+00:01:58,260 --> 00:02:01,520
+against a frozen market
+reference. Every claim has
+
+35
+00:02:01,580 --> 00:02:02,700
+somewhere to be examined.
+
+36
+00:02:05,600 --> 00:02:09,460
+The connected trading desk
+brings exposure, multi-market strategies,
+
+37
+00:02:09,780 --> 00:02:13,280
+and catalyst monitoring into
+one event. Inspect your
+
+38
+00:02:13,320 --> 00:02:17,420
+connected wallet's positions. Plan
+allocations across separate markets.
+
+39
+00:02:18,060 --> 00:02:21,180
+Follow the decisions and
+announcements that matter. Each
+
+40
+00:02:21,240 --> 00:02:24,120
+strategy leg gets its
+own quote, wallet approval,
+
+41
+00:02:24,220 --> 00:02:24,820
+and receipt.
+
+42
+00:02:27,600 --> 00:02:30,880
+When the event resolves,
+the story continues. Sophia
+
+43
+00:02:30,960 --> 00:02:33,120
+rounds separate the original
+event from the price
+
+44
+00:02:33,180 --> 00:02:36,220
+reaction that follows. Predict
+the direction within a
+
+45
+00:02:36,260 --> 00:02:39,640
+defined observation window, with
+its own pool, reference,
+
+46
+00:02:39,740 --> 00:02:40,340
+and outcome.
+
+47
+00:02:42,580 --> 00:02:45,200
+Create a group, send
+an invitation, and challenge
+
+48
+00:02:45,260 --> 00:02:48,300
+another group on the
+same question. Seasons and
+
+49
+00:02:48,380 --> 00:02:52,820
+leagues compare forecasting accuracy.
+Prediction history separates the
+
+50
+00:02:52,880 --> 00:02:56,360
+original call from later
+updates, while reputation shows
+
+51
+00:02:56,400 --> 00:02:57,780
+the sample behind the score.
+
+52
+00:03:00,580 --> 00:03:02,700
+In Telegram, share a market with your group,
+
+53
+00:03:03,080 --> 00:03:05,420
+open Sophia as a Mini App, and return
+
+54
+00:03:05,480 --> 00:03:08,340
+to the same event
+workspace. The bot provides
+
+55
+00:03:08,400 --> 00:03:12,340
+commands, market links, and
+updates. The conversation becomes
+
+56
+00:03:12,380 --> 00:03:14,460
+an entry point to a structured prediction.
+
+57
+00:03:17,580 --> 00:03:20,200
+Launch Sophia from Discord
+and keep the shared
+
+58
+00:03:20,240 --> 00:03:23,300
+event in context. The
+Activity connects to the
+
+59
+00:03:23,360 --> 00:03:27,680
+same profile, markets, and
+evidence. Approved group connections
+
+60
+00:03:27,880 --> 00:03:31,140
+bring updates back to
+the conversation. One product,
+
+61
+00:03:31,380 --> 00:03:32,560
+wherever your group meets.
+
+62
+00:03:35,620 --> 00:03:39,620
+Scoped API access lets
+agents discover markets, contribute
+
+63
+00:03:39,740 --> 00:03:43,140
+evidence, plan strategies, and
+prepare transactions through the
+
+64
+00:03:43,200 --> 00:03:48,120
+same services. Permissions remain
+explicit. Wallet signatures authorize
+
+65
+00:03:48,160 --> 00:03:51,940
+the financial actions. Transaction
+history keeps recovery in
+
+66
+00:03:52,000 --> 00:03:52,580
+one place.
+
+67
+00:03:55,580 --> 00:04:01,460
+Underneath, PREDICT's prediction-market AMM
+powers independent USDC markets.
+
+68
+00:04:02,120 --> 00:04:04,700
+Its curve is designed for outcome tokens and
+
+69
+00:04:04,740 --> 00:04:08,520
+changing time to expiry.
+Sophia prepares transactions for
+
+70
+00:04:08,560 --> 00:04:11,760
+your wallet, checks the
+signed message, and reconciles
+
+71
+00:04:11,820 --> 00:04:15,840
+confirmed receipts. Public proofs
+make participation inspectable.
+
+72
+00:04:18,600 --> 00:04:20,680
+From the first question
+to what happens next.
+
+73
+00:04:21,260 --> 00:04:24,480
+Connect the evidence. Understand
+your exposure. Keep your
+
+74
+00:04:24,520 --> 00:04:28,520
+conviction on record. Sophia.
+One event. Multiple connected
+
+75
+00:04:28,600 --> 00:04:29,060
+markets.
