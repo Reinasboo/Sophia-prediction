@@ -27,6 +27,7 @@ export default async function Page({
     "radar",
     "profile",
     "integrations",
+    "transactions",
   ];
   if (
     !(path.length === 1 && pages.includes(path[0])) &&

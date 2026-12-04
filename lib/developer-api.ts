@@ -2,7 +2,16 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mutate, readState, hash, rateLimit } from "./store";
 import { canonicalProfile } from "./domain";
 import { publicState } from "./services";
-export const DEVELOPER_SCOPES = ["arenas:read", "profile:read"] as const;
+export const DEVELOPER_SCOPES = [
+  "arenas:read",
+  "profile:read",
+  "arenas:write",
+  "forecasts:write",
+  "evidence:write",
+  "transactions:read",
+  "transactions:prepare",
+  "transactions:submit",
+] as const;
 export async function createDeveloperKey(
   userId: string,
   name: string,
@@ -16,7 +25,7 @@ export async function createDeveloperKey(
       DEVELOPER_SCOPES.includes(s as (typeof DEVELOPER_SCOPES)[number]),
     )
   )
-    throw Error("Provide a name and supported read scopes");
+    throw Error("Provide a name and supported scopes");
   const token = `sophia_${randomBytes(32).toString("hex")}`,
     id = randomUUID(),
     expires = Date.now() + 90 * 86400000;
@@ -56,7 +65,9 @@ export async function revokeDeveloperKey(userId: string, id: string) {
 }
 export async function authenticateDeveloper(
   header: string | null,
-  scope: (typeof DEVELOPER_SCOPES)[number],
+  scope:
+    | (typeof DEVELOPER_SCOPES)[number]
+    | readonly (typeof DEVELOPER_SCOPES)[number][],
 ) {
   const token = header?.match(/^Bearer (sophia_[a-f0-9]{64})$/)?.[1];
   if (!token) throw Error("A developer Bearer token is required");
@@ -65,7 +76,12 @@ export async function authenticateDeveloper(
     key = s.developerKeys?.find(
       (k) => k.hash === digest && k.expires > Date.now(),
     );
-  if (!key || !key.scopes.includes(scope))
+  if (
+    !key ||
+    !(Array.isArray(scope) ? scope : [scope]).every((required) =>
+      key.scopes.includes(required),
+    )
+  )
     throw Error("Token is invalid, expired, or lacks the required scope");
   await rateLimit(`developer:${key.id}`, 60);
   const userId = canonicalProfile(s, key.userId);
@@ -85,25 +101,23 @@ export async function developerArenaPage(
 ) {
   const s = await publicState(userId);
   return {
-    data: s.arenas
-      .slice(offset, offset + limit)
-      .map((a) => ({
-        id: a.id,
-        title: a.title,
-        category: a.category,
-        source: a.source,
-        visibility: a.visibility,
-        stage: a.stage,
-        deadline: a.deadline,
-        created: a.created,
-        resolution: a.resolution
-          ? {
-              side: a.resolution.side,
-              at: a.resolution.at,
-              url: a.resolution.url,
-            }
-          : null,
-      })),
+    data: s.arenas.slice(offset, offset + limit).map((a) => ({
+      id: a.id,
+      title: a.title,
+      category: a.category,
+      source: a.source,
+      visibility: a.visibility,
+      stage: a.stage,
+      deadline: a.deadline,
+      created: a.created,
+      resolution: a.resolution
+        ? {
+            side: a.resolution.side,
+            at: a.resolution.at,
+            url: a.resolution.url,
+          }
+        : null,
+    })),
     pagination: {
       offset,
       limit,

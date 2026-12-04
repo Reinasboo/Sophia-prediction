@@ -127,6 +127,6 @@ export function routeMetadata(path: string) {
     path,
     record ? `${record[0]} | Sophia` : undefined,
     record?.[1],
-    ["/profile", "/my-arenas"].includes(path),
+    ["/profile", "/my-arenas", "/transactions"].includes(path),
   );
 }

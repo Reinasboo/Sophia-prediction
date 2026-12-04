@@ -240,11 +240,13 @@ export function groupForecast(
   };
 }
 export type State = {
+  transactionIntents?: import("./transaction-types").TransactionIntent[];
   verifiedFunding?: (UsdcFunding & {
     userId: string;
     arenaId: string;
     layer: "event" | "sophia";
     wallet: string;
+    blockTime: number;
     side: Side;
     consumed?: string;
   })[];

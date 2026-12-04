@@ -29,7 +29,7 @@ These checked implementation items have service/browser evidence in `tests/`. Pr
 
 - [ ] Use the normalized schema as the active runtime instead of the single aggregate application record; migrate existing live data with rollback and integrity evidence (pp. 31–37).
 - [ ] Production-admin reviewed financial event catalog and a public-market moderation workflow; custom questions are saved before a creator attaches a wallet-funded USDC pool (pp. 10–13, 44, 46, 57–59).
-- [ ] Full protocol transaction intent journal with pending/confirmed/failed/expired recovery across reloads; current flow verifies confirmed transactions but does not retain every failed intent (pp. 36–40).
+- [x] Durable USDC transaction preparation/submission/reconciliation journal with exact external-wallet signatures, pending/confirmed/applied/failed/expired/cancelled states, encrypted broadcast recovery, idempotency and owner-bound recovery UI (pp. 36–40). Deterministic RPC and signature tests pass; live signed lifecycle acceptance remains open below.
 - [ ] Continuous market ingestion/reconciliation, midpoint sampling, verified depth/liquidity and source-slot metadata. Current chart is explicitly recorded observations, not continuous history (pp. 16, 34, 48, 78).
 - [ ] Automated official-source event-resolution adapters and independent approval queue for curated markets; evidence-based controlled resolution exists (pp. 13, 59, 79, 99).
 - [ ] Multiple scheduled price-reaction instruments such as asset-relative returns and threshold-crossing rounds; linked binary consequence rooms do not implement those price instrument types (pp. 6, 69, 76, 96–97).

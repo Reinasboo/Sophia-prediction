@@ -1,5 +1,11 @@
 # Validation record
 
+## Agent and transaction journal release — December 4, 2026
+
+The shared browser/agent transaction path now prepares simulated exact-message Solana v0 transactions, checks external-wallet signatures, durably records signed bytes before broadcasting, and reconciles confirmation and application saves independently. A private owner-bound recovery screen exposes statuses and Explorer links. Scoped agents can create arenas, contribute evidence, prepare/submit/reconcile transactions and request server-verified reaction results. The public OpenAPI, llms.txt integration guide and TypeScript fetch client describe the executable endpoints.
+
+Domain/service suite: 52 passed. Full desktop/mobile browser/API suite: 35 passed, one desktop-skipped mobile-only case. The agent browser checks exercise schema discovery, five-scope key creation, arena creation, evidence submission, unfunded preparation rejection, insufficient signing scope rejection, journal privacy, recovery empty state and revocation. Deterministic transaction tests use only a local RPC fixture and a public test seed; they cover canonical signatures, altered/forged messages, owner isolation, lost broadcast responses, same-byte resubmission, blockhash expiry, failed-chain status, confirmed save application and idempotency. No live transaction was signed or sent by these tests.
+
 ## USDC-only release — December 3, 2026
 
 Points issuance, stake deductions and resolution rewards were removed. New profiles have no app balance; API profiles/rankings omit archived point fields. New event and reaction predictions require private, single-use verified USDC receipts bound to wallet, arena, layer, amount and side. Tests match actual SDK instruction bytes/accounts and reject forged or mismatched commitments. Same-signature save retries are idempotent. Historical records retain their original units and cannot accept new USDC stakes.

@@ -31,6 +31,7 @@ export async function fundingFixture(
       arenaId,
       layer,
       wallet: s.profiles.find((p) => p.id === userId)!.wallet!,
+      blockTime: Math.floor(Date.now() / 1000),
       side: side === "YES" || side === "UP" ? "YES" : "NO",
     });
   });

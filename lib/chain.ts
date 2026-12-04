@@ -182,8 +182,6 @@ export async function syncChain(
       throw Error(
         "Pool settings do not match the published liquidity, refund and funding rules",
       );
-    if (vault.commitEndTs.toNumber() * 1000 <= Date.now())
-      throw Error("This pool’s funding window has already closed");
     if (
       layer === "event" &&
       Math.abs(
@@ -213,6 +211,7 @@ export async function syncChain(
   return await mutate((s) => {
     const a = s.arenas.find((a) => a.id === arenaId)!;
     const target = layer === "event" ? a : a.sophia!;
+    const firstAttach = attach && !target.vaultAddress;
     if (attach && target.vaultAddress && target.vaultAddress !== vaultAddress)
       throw Error("A vault is already attached");
     target.vaultAddress = vaultAddress;
@@ -222,7 +221,7 @@ export async function syncChain(
       ).toISOString();
       a.deadline = new Date(vault.marketEndTs.toNumber() * 1000).toISOString();
     }
-    if (attach && layer === "sophia") {
+    if (firstAttach && layer === "sophia") {
       if (a.sophia!.predictions.length || a.sophia!.reference)
         throw Error("Reaction rules are already frozen");
       if (
@@ -273,6 +272,7 @@ export async function syncChain(
       commitEndTs: vault.commitEndTs.toNumber(),
       marketEndTs: vault.marketEndTs.toNumber(),
       launched: vault.launched,
+      refunding: "refunding" in vault ? vault.refunding : false,
       settled: "settled" in vault ? vault.settled : false,
       voided: "voided" in vault ? vault.voided : false,
       voidEligibleAt:

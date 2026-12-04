@@ -162,6 +162,8 @@ export function CreateArena({
       Date.parse(draft.deadline) <= Date.parse(draft.commitDeadline)
     )
       return "The event deadline must be after predictions close.";
+    if (Date.parse(draft.deadline) - Date.parse(draft.commitDeadline) < 600_000)
+      return "Allow at least ten minutes between predictions closing and the event deadline so the USDC market can launch.";
     if (
       draft.yesCondition.trim().toLowerCase() ===
       draft.noCondition.trim().toLowerCase()

@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateDeveloper, developerArenaPage } from "@/lib/developer-api";
 import { z } from "zod";
+import { act, createSchema } from "@/lib/services";
+import { agentError } from "@/lib/agent-api";
 export const runtime = "nodejs";
+export async function POST(req: NextRequest) {
+  try {
+    const user = await authenticateDeveloper(
+      req.headers.get("authorization"),
+      "arenas:write",
+    );
+    const arena = await act(
+      user,
+      "create",
+      createSchema.parse(await req.json()),
+    );
+    return NextResponse.json(
+      { version: "1", data: arena },
+      { status: 201, headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (error) {
+    return agentError(error);
+  }
+}
 export async function GET(req: NextRequest) {
   try {
     const user = await authenticateDeveloper(

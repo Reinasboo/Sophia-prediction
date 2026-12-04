@@ -4661,6 +4661,15 @@ body {
   font-size: 12px;
   padding-top: 16px;
 }
+.transaction-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+.transaction-card h3 { text-transform: capitalize; }
+.transaction-card .protocol-buttons { margin-top: 20px; }
+.transaction-card .section-heading { gap: 14px; align-items: flex-start; }
 @media (max-width: 1200px) {
   .sidebar nav .badge {
     display: none;

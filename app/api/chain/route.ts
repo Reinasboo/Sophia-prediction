@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
         noAtomic: v.noTotal.toString(),
         minimumAtomic: v.minTotal.toString(),
         launched: v.launched,
+        refunding: "refunding" in v ? v.refunding : false,
         settled: "settled" in v ? v.settled : false,
         voided: "voided" in v ? v.voided : false,
         voidEligibleAt:

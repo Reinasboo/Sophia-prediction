@@ -10,8 +10,6 @@ import {
 } from "@solana/web3.js";
 import { AnchorProvider } from "@anchor-lang/core";
 import { PmAmmClient } from "@pm-amm/sdk";
-import { quoteSwap, minOutput } from "./predict-helpers";
-import { usdcAtomic } from "./usdc";
 const PROGRAM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 let selected: { wallet: Wallet; account: WalletAccount } | undefined;
@@ -164,7 +162,7 @@ async function signingClient(label: string, program = PROGRAM) {
 export async function protocolAction(
   kind: string,
   address: string,
-  vaultConfig?: {
+  _vaultConfig?: {
     name: string;
     commitDurationSecs: number;
     marketDurationSecs: number;
@@ -176,143 +174,76 @@ export async function protocolAction(
     marketPda?: string;
   }) => void,
   expectedWallet?: string,
-): Promise<{
-  signature: string;
-  vaultPda?: string;
-  marketPda?: string;
-  cluster: string;
-  verified: boolean;
-  wallet: string;
-  explorer: string;
-}> {
-  const atomic = usdcAtomic(amount);
-  const humanAmount = Number(atomic) / 1_000_000;
-  const descriptions: Record<string, string> = {
-    "create-vault": `Create a commitment vault: ${vaultConfig?.commitDurationSecs || 120} second commitment window, ${vaultConfig?.marketDurationSecs || 300} second market, minimum 2 mUSDC. Vault authority and fee payer: your connected wallet. No collateral is deposited by this action.`,
-    "commit-yes": `Commit ${amount} test USDC to YES in pool ${address}.`,
-    "commit-no": `Commit ${amount} test USDC to NO in pool ${address}.`,
-    launch: `Launch eligible commitment vault ${address}. Network fees and account rent apply.`,
-    "buy-yes": `Spend ${amount} test USDC buying YES in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
-    "buy-no": `Spend ${amount} test USDC buying NO in ${address}. Protocol quote includes fee; 1% slippage tolerance.`,
-    "sell-yes": `Sell ${amount} YES tokens for test USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
-    "sell-no": `Sell ${amount} NO tokens for test USDC in ${address}. Protocol fee included; 1% slippage tolerance.`,
-    "claim-lp": `Claim your protocol-defined committer LP position for vault ${address}.`,
-    refund: `Refund an eligible failed commitment vault: ${address}.`,
-    "resolve-yes": `Resolve market ${address} YES under its published resolution rules. Requires market authority and expiry.`,
-    "resolve-no": `Resolve market ${address} NO under its published resolution rules. Requires market authority and expiry.`,
-    claim: `Claim eligible winnings from ${address}.`,
-    "settle-pool": `Settle the resolved USDC pool ${address}. This prepares wallet claims; it does not credit an app balance.`,
-    "claim-bet": `Claim your eligible USDC payout or void refund from pool ${address}.`,
-    "void-pool": `Void unresolved pool ${address} after its published grace period. Committers can then claim pro-rata refunds; outside traders holding only one outcome token cannot claim a void refund.`,
-  };
-  const { client, connection, account } = await signingClient(
-    descriptions[kind] || kind,
-  );
-  if (expectedWallet && account.address !== expectedWallet)
-    throw Error(
-      "Reconnect the wallet verified on your Sophia profile before funding",
+  context?: {
+    arenaId: string;
+    layer?: "event" | "sophia";
+    prediction?: Record<string, unknown>;
+    resolution?: { url: string; reason: string };
+  },
+) {
+  if (!selected) throw Error("Connect and verify your devnet wallet first");
+  if (expectedWallet && selected.account.address !== expectedWallet)
+    throw Error("Reconnect the wallet verified on your Sophia profile first");
+  if (!context) {
+    const state = await fetch("/api/state").then((r) => r.json());
+    const arena = state.arenas?.find(
+      (a: { vaultAddress?: string; marketAddress?: string }) =>
+        a.vaultAddress === address || a.marketAddress === address,
     );
-  let result: { signature: string; [key: string]: unknown };
-  if (kind === "create-vault")
-    result = await client.send.createBetVault({
-      name: vaultConfig?.name || "Sophia conviction arena",
-      commitDurationSecs: vaultConfig?.commitDurationSecs || 120,
-      marketDurationSecs: vaultConfig?.marketDurationSecs || 300,
-      minTotal: 2,
-      voidGraceSecs: 300,
-      lpBps: 5000,
-    });
-  else {
-    const key = new PublicKey(address);
-    if (kind === "commit-yes" || kind === "commit-no") {
-      const v = await client.fetchBetVault(key);
-      if (!v || !v.collateralMint.equals(MINT))
-        throw Error("Invalid devnet vault");
-      result = {
-        signature: await client.send.betCommit(
-          key,
-          kind === "commit-yes" ? "yes" : "no",
-          humanAmount,
-        ),
-      };
-    } else if (kind === "launch")
-      result = await client.send.launchBetVault(key);
-    else if (kind === "resolve-yes" || kind === "resolve-no")
-      result = {
-        signature: await client.send.resolveBetVault(
-          key,
-          kind === "resolve-yes" ? "yes" : "no",
-        ),
-      };
-    else if (kind === "refund")
-      result = { signature: await client.send.refundBet(key) };
-    else if (kind === "settle-pool")
-      result = { signature: await client.send.settleBetVault(key) };
-    else if (kind === "claim-bet")
-      result = { signature: await client.send.claimBet(key) };
-    else if (kind === "void-pool")
-      result = { signature: await client.send.voidBetVault(key) };
-    else if (kind === "claim-lp") {
-      const v = await client.fetchVault(key);
-      if (!v?.launched) throw Error("Vault has not launched");
-      result = { signature: await client.send.claimCommitter(key, v.market) };
-    } else if (kind === "claim")
-      result = { signature: await client.send.claimWinnings(key) };
-    else if (
-      kind === "buy-yes" ||
-      kind === "buy-no" ||
-      kind === "sell-yes" ||
-      kind === "sell-no"
-    ) {
-      const market = await client.fetchMarket(key);
-      if (!market || !market.collateralMint.equals(MINT))
-        throw Error("Invalid devnet market");
-      const direction =
-        kind === "buy-yes"
-          ? "usdcToYes"
-          : kind === "buy-no"
-            ? "usdcToNo"
-            : kind === "sell-yes"
-              ? "yesToUsdc"
-              : "noToUsdc";
-      const quote = quoteSwap(market, direction, Number(atomic));
-      result = {
-        signature: await client.send.swap(
-          key,
-          direction,
-          Number(atomic),
-          minOutput(quote, 100),
-        ),
-      };
-    } else throw Error("Unsupported protocol action");
+    if (!arena) throw Error("Open a USDC arena to prepare this transaction");
+    context = { arenaId: arena.id, layer: "event" };
   }
-  onSubmitted?.({
-    signature: result.signature,
-    vaultPda: result.betVaultPda ? String(result.betVaultPda) : undefined,
-    marketPda: result.marketPda ? String(result.marketPda) : undefined,
-  });
-  const status = await connection.getSignatureStatuses([result.signature], {
-    searchTransactionHistory: true,
-  });
-  if (
-    status.value[0]?.err ||
-    !["confirmed", "finalized"].includes(
-      status.value[0]?.confirmationStatus || "",
-    )
-  )
-    throw Error(`Transaction not verified. Inspect ${result.signature}`);
-  return {
-    ...result,
-    vaultPda: result.betVaultPda
-      ? String(result.betVaultPda)
-      : result.vaultPda
-        ? String(result.vaultPda)
-        : undefined,
-    cluster: "devnet",
-    verified: true,
-    wallet: account.address,
-    explorer: `https://explorer.solana.com/tx/${result.signature}?cluster=devnet`,
+  const feature = selected.wallet.features[
+    "solana:signTransaction"
+  ] as SignTransaction & {
+    supportedTransactionVersions?: readonly ("legacy" | 0)[];
   };
+  if (
+    feature.supportedTransactionVersions &&
+    !feature.supportedTransactionVersions.includes(0)
+  )
+    throw Error("Your wallet needs Solana v0 transaction support");
+  const { executeWalletTransaction } = await import("./transaction-client");
+  const { TRANSACTION_KINDS } = await import("./transaction-types");
+  if (!TRANSACTION_KINDS.includes(kind as (typeof TRANSACTION_KINDS)[number]))
+    throw Error("Unsupported transaction action");
+  const active = selected;
+  return executeWalletTransaction(
+    {
+      kind: kind as (typeof TRANSACTION_KINDS)[number],
+      arenaId: context.arenaId,
+      layer: context.layer || "event",
+      amount,
+      prediction: context.prediction,
+      resolution: context.resolution,
+    },
+    async (unsigned) => {
+      const transaction = new Uint8Array(Buffer.from(unsigned, "base64"));
+      const signed = await feature.signTransaction({
+        account: active.account,
+        transaction,
+        chain: "solana:devnet",
+      });
+      const tx = VersionedTransaction.deserialize(signed[0].signedTransaction);
+      const before = VersionedTransaction.deserialize(transaction);
+      if (
+        !Buffer.from(tx.message.serialize()).equals(
+          Buffer.from(before.message.serialize()),
+        )
+      )
+        throw Error("The wallet changed the prepared transaction");
+      return Buffer.from(signed[0].signedTransaction).toString("base64");
+    },
+    (intent) => {
+      if (intent.signature)
+        onSubmitted?.({
+          signature: intent.signature,
+          vaultPda: intent.vaultAddress,
+          marketPda: intent.marketAddress,
+        });
+    },
+    active.account.address,
+  );
 }
 
 export async function anchorPrediction(commitment: string) {

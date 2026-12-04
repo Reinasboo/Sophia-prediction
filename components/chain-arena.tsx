@@ -10,6 +10,7 @@ type ChainState = {
   noAtomic: string;
   minimumAtomic: string;
   launched: boolean;
+  refunding?: boolean;
   settled: boolean;
   voided: boolean;
   voidEligibleAt?: number;
@@ -113,6 +114,7 @@ export function ChainArena({
                   localStorage.setItem(recoveryKey, JSON.stringify(submitted))
               : undefined,
             user.wallet,
+            { arenaId: arena.id, layer },
           );
       if (kind === "create-vault")
         localStorage.setItem(recoveryKey, JSON.stringify(result));

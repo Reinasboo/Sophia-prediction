@@ -55,6 +55,7 @@ import {
 import type { State, Arena, Profile, Prediction, Side } from "@/lib/domain";
 import { stats, brier } from "@/lib/domain";
 import { ChainArena } from "./chain-arena";
+import { TransactionCenter } from "./transaction-center";
 import { formatUsdc } from "@/lib/usdc";
 import { BattleScore } from "./battle-score";
 import { Leagues } from "./leagues";
@@ -133,6 +134,7 @@ function stageLabel(arena: Arena, now: number) {
 const nav = [
   { label: "Discover", path: "/", icon: Compass },
   { label: "My arenas", path: "/my-arenas", icon: Layers3 },
+  { label: "Transactions", path: "/transactions", icon: Wallet },
   { label: "Path explorer", path: "/paths", icon: GitBranch },
   { label: "Sophia rounds", path: "/sophia", icon: OrbitIcon },
   { label: "Leaderboard", path: "/leaderboard", icon: Trophy },
@@ -513,9 +515,14 @@ export default function Sophia() {
                 JSON.stringify({ ...payload, signature: submitted.signature }),
               ),
             intent.wallet,
+            { arenaId: String(payload.arenaId), layer, prediction: payload },
           );
           payload = { ...payload, signature: tx.signature };
-          localStorage.setItem(pendingKey, JSON.stringify(payload));
+          // The transaction journal already saved this confirmed original atomically.
+          localStorage.removeItem(pendingKey);
+          await load();
+          if (success) setToast(success);
+          return tx;
         }
       }
       if (action === "resolve") {
@@ -539,13 +546,22 @@ export default function Sophia() {
             const tx = await protocolAction(
               payload.side === "YES" ? "resolve-yes" : "resolve-no",
               current.vaultAddress,
+              undefined,
+              "1",
+              undefined,
+              me.wallet,
+              {
+                arenaId: current.id,
+                layer: "event",
+                resolution: {
+                  url: String(payload.url),
+                  reason: String(payload.reason),
+                },
+              },
             );
-            await request("/api/chain", {
-              action: "sync",
-              arenaId: current.id,
-              vaultAddress: current.vaultAddress,
-              signature: tx.signature,
-            });
+            await load();
+            if (success) setToast(success);
+            return tx;
           }
         }
       }
@@ -3688,6 +3704,18 @@ export default function Sophia() {
                   </section>
                 </>
               )}
+              {path === "/transactions" &&
+                (me ? (
+                  <TransactionCenter />
+                ) : (
+                  <section className="panel">
+                    <h1>Your wallet activity</h1>
+                    <p>Sign in to see and recover your USDC transactions.</p>
+                    <button className="button" onClick={() => open("onboard")}>
+                      Get started
+                    </button>
+                  </section>
+                ))}
             </>
           )}
         </div>

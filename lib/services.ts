@@ -60,6 +60,18 @@ function getArena(s: State, arenaId: string, userId: string) {
 }
 function reveal(s: State, a: Arena) {
   if (a.snapshot) return;
+  if (
+    s.transactionIntents?.some(
+      (i) =>
+        i.arenaId === a.id &&
+        i.layer === "event" &&
+        i.kind.startsWith("commit-") &&
+        ["PREPARED", "SIGNED", "SUBMITTED", "CONFIRMED"].includes(i.status),
+    )
+  )
+    throw Error(
+      "Check pending USDC transactions in Transactions before revealing the originals",
+    );
   const predictions = s.predictions.filter((p) => p.arenaId === a.id);
   if (predictions.length < a.minimum)
     throw Error(`At least ${a.minimum} predictions are required`);
@@ -103,6 +115,7 @@ export async function publicState(userId?: string, examples = false) {
   const ids = new Set(permitted.map((a) => a.id));
   const {
     verifiedFunding: privateFunding,
+    transactionIntents: privateTransactions,
     accountMerges: privateMerges,
     groupLinkRequests: privateLinks,
     platformGroups: privateDestinations,
@@ -163,7 +176,7 @@ export const createSchema = z
     commitDeadline: date,
     minimum: z.number().int().min(2).max(100),
     asset: z.enum(["BTC", "ETH", "SOL"]),
-    window: z.number().int().min(300).max(86400),
+    window: z.number().int().min(600).max(86400),
     yesCondition: text(10, 2000),
     noCondition: text(10, 2000),
     resolutionSource: text(5, 2000),
@@ -572,9 +585,17 @@ export async function act(userId: string, action: string, input: unknown) {
       );
       if (existing?.funding?.signature === p.signature)
         return { hash: existing.hash, id: existing.id };
+      const timelyReceipt = s.verifiedFunding?.some(
+        (r) =>
+          r.signature === p.signature &&
+          r.userId === userId &&
+          r.arenaId === a.id &&
+          r.layer === "event" &&
+          r.blockTime * 1000 < Date.parse(a.commitDeadline),
+      );
       if (
         a.stage !== "COMMITMENT_OPEN" ||
-        Date.now() >= Date.parse(a.commitDeadline)
+        (Date.now() >= Date.parse(a.commitDeadline) && !timelyReceipt)
       )
         throw Error("This conviction window is closed");
       if (s.predictions.some((p) => p.arenaId === a.id && p.userId === userId))
@@ -777,7 +798,15 @@ export async function act(userId: string, action: string, input: unknown) {
         !a.sophia ||
         a.stage !== "SOPHIA_OPEN" ||
         a.sophia.status !== "OPEN" ||
-        Date.now() >= Date.parse(a.sophia.deadline)
+        (Date.now() >= Date.parse(a.sophia.deadline) &&
+          !s.verifiedFunding?.some(
+            (r) =>
+              r.signature === p.signature &&
+              r.userId === userId &&
+              r.arenaId === a.id &&
+              r.layer === "sophia" &&
+              r.blockTime * 1000 < Date.parse(a.sophia!.deadline),
+          ))
       )
         throw Error("The Sophia prediction window is closed");
       if (a.sophia.predictions.some((p) => p.userId === userId))
@@ -1080,6 +1109,18 @@ export async function completeSophia(
     if (!a?.sophia || a.sample || a.stage === "DISPUTED")
       throw Error("Round cannot settle");
     const round = a.sophia;
+    if (
+      s.transactionIntents?.some(
+        (i) =>
+          i.arenaId === a.id &&
+          i.layer === "sophia" &&
+          i.kind.startsWith("commit-") &&
+          ["PREPARED", "SIGNED", "SUBMITTED", "CONFIRMED"].includes(i.status),
+      )
+    )
+      throw Error(
+        "Check pending reaction transactions in Transactions before settling this round",
+      );
     if (a.currency === "USDC" && !round.vaultAddress)
       throw Error("Set up the USDC reaction pool first");
     if (round.result) throw Error("Round is already settled");

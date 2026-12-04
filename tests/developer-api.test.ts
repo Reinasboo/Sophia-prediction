@@ -55,7 +55,7 @@ test("developer keys are hashed, scoped, expiring, revocable, and restricted to 
   assert.ok(!stranger.data.some((a) => a.id === "private-api-room"));
   assert.ok(!("invite" in owner.data[0]));
   await assert.rejects(() =>
-    createDeveloperKey("api-owner", "Forbidden scope", ["arenas:write"]),
+    createDeveloperKey("api-owner", "Forbidden scope", ["wallet:sign"]),
   );
   await revokeDeveloperKey("api-stranger", key.id);
   assert.equal((await listDeveloperKeys("api-owner")).length, 1);

@@ -188,6 +188,7 @@ export async function verifyUsdcFunding(
       layer,
       side,
       wallet: user.wallet!,
+      blockTime: tx.blockTime!,
     });
   });
 }

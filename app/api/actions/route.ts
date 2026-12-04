@@ -19,6 +19,7 @@ import { recordMarketObservation } from "@/lib/market-observations";
 import { verifyUsdcFunding, checkFundingIntent } from "@/lib/usdc-funding";
 import { verifyEventResolution } from "@/lib/chain";
 import { apiError } from "@/lib/api-error";
+import { reconcileArenaTransactions } from "@/lib/transactions";
 export const runtime = "nodejs";
 function respond(result: unknown, reminders = false) {
   after(async () => {
@@ -58,6 +59,12 @@ export async function POST(req: NextRequest) {
       const layer = z.enum(["event", "sophia"]).parse(data.layer);
       return respond(await checkFundingIntent(userId, data, layer));
     }
+    if (action === "reveal")
+      await reconcileArenaTransactions(
+        userId,
+        z.string().parse(data.arenaId),
+        "event",
+      );
     if (action === "predict" || action === "sophia") {
       await verifyUsdcFunding(
         userId,
@@ -113,6 +120,7 @@ export async function POST(req: NextRequest) {
     }
     if (action === "settle") {
       const arenaId = z.string().parse(data.arenaId);
+      await reconcileArenaTransactions(userId, arenaId, "sophia");
       const a = (await readState()).arenas.find((a) => a.id === arenaId);
       if (!a?.sophia || !a.members.includes(userId) || a.sample)
         throw Error("Round not available");

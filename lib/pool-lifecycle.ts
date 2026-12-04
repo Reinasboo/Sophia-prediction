@@ -5,6 +5,7 @@ type Pool = {
   commitEndTs: number;
   marketEndTs: number;
   launched: boolean;
+  refunding?: boolean;
   settled: boolean;
   voided: boolean;
   voidEligibleAt?: number;
@@ -18,13 +19,21 @@ export function poolLifecycle(pool: Pool, now = Date.now()) {
     total = yes + no;
   const fundingClosed = now >= pool.commitEndTs * 1000;
   const expired = now >= pool.marketEndTs * 1000;
+  const launchWindowClosed = now + 300_000 >= pool.marketEndTs * 1000;
   const enoughFunding = total >= BigInt(pool.minimumAtomic);
   const validOdds = total > 0n && yes * 100n >= total && no * 100n >= total;
   const refundable =
-    !pool.launched && fundingClosed && (!enoughFunding || !validOdds);
+    !pool.launched &&
+    fundingClosed &&
+    (!!pool.refunding || !enoughFunding || !validOdds || launchWindowClosed);
   return {
     canLaunch:
-      !pool.launched && fundingClosed && !expired && enoughFunding && validOdds,
+      !pool.launched &&
+      !pool.refunding &&
+      fundingClosed &&
+      !launchWindowClosed &&
+      enoughFunding &&
+      validOdds,
     canTrade:
       pool.launched && !expired && !pool.market?.resolved && !pool.voided,
     canRefund: refundable,
@@ -58,8 +67,8 @@ export function poolLifecycle(pool: Pool, now = Date.now()) {
         ? "Minimum funding was not reached. Committers can request a refund."
         : !validOdds
           ? "Opening odds must be between 1% and 99%, with funding on both sides. Committers can request a refund."
-          : expired
-            ? "The market deadline passed before launch. Check the pool’s refund eligibility on-chain."
+          : launchWindowClosed
+            ? "Fewer than five trading minutes remain. The launch window has closed; committers can request a refund."
             : "The creator can launch this funded market before its event deadline.",
   };
 }

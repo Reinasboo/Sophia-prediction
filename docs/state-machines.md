@@ -30,7 +30,11 @@ Only server-fetched source references may enter history. Entries retain source i
 
 ## Protocol transactions
 
-Wallet operations construct and simulate actual PREDICT instructions, show a review, require wallet signing, submit and confirm, then verify the program, collateral, accounts, signer and resulting state before attaching references. Confirmed signatures are idempotency keys. Client requests cannot assign a market address as successful without verification. Submitted prediction and pool-creation transactions are retained in browser storage for safe save/attach retries. A server-managed journal covering every possible wallet/RPC interruption is still a separate open requirement.
+USDC wallet operations use a private server-managed transaction journal shared by browser users and agents. Preparation validates the arena and wallet, builds exact PREDICT instructions plus required token accounts, simulates and estimates fees, and freezes the Solana v0 message and its blockhash lifetime. The caller reviews that summary and signs using its external wallet. Submission verifies the Ed25519 signature, exact message, fee payer and cluster, and stores the approved signed bytes before broadcasting. API keys never sign transactions.
+
+States are `PREPARED → SIGNED → SUBMITTED → CONFIRMED → APPLIED`, with `FAILED`, `EXPIRED` and unsigned-only `CANCELLED` branches. Reconciliation uses confirmed RPC status and retries saving the original sealed action or binding the actual pool; a client status is never accepted as proof. The same request/idempotency key returns the same intent. Parallel pending requests for the same prediction or pool are rejected. Signed bytes are encrypted in storage, retained for ambiguous broadcast recovery and removed after successful application. Repeated submission uses the same approved transaction and signature, while still valid, and cannot execute as a second payment. An expired signed intent remains inspectable and can be reconciled again.
+
+Original reasoning is encrypted before signing. Verified on-chain commitment time governs delayed save eligibility; transaction-service latency cannot turn a timely payment into a late forecast. Reveal and reaction settlement reconcile pending commits before scoring. A read-only Transactions screen exposes owner-bound statuses and Explorer receipts, never sealed reasoning, signed bytes or private funding journals. Optional hash-only Memo proofs still use their separate wallet review and proof verification route.
 
 ## Invitation and example boundaries
 

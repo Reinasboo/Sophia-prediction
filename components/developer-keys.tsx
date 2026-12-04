@@ -52,8 +52,9 @@ export function DeveloperKeys() {
         <Code2 size={28} />
       </div>
       <p className="muted">
-        Create scoped read access to your visible arenas and forecasting record.
-        Keys expire after 90 days and can be revoked at any time.
+        Connect your agent or application with explicit permissions. Keys expire
+        after 90 days and can be revoked at any time. Transaction permissions
+        still require your verified wallet’s signature.
       </p>
       {error && (
         <p role="alert" className="error-banner">
@@ -94,6 +95,28 @@ export function DeveloperKeys() {
           <input type="checkbox" name="scope" value="profile:read" />
           Read my public profile and statistics
         </label>
+        {[
+          ["arenas:write", "Create arenas and manage participation"],
+          ["forecasts:write", "Submit verified forecasts and update views"],
+          ["evidence:write", "Publish evidence and scenario discussions"],
+          [
+            "transactions:read",
+            "Read transaction status and finish confirmed saves",
+          ],
+          [
+            "transactions:prepare",
+            "Prepare USDC transactions for external-wallet signing",
+          ],
+          [
+            "transactions:submit",
+            "Broadcast an exact wallet-signed transaction",
+          ],
+        ].map(([scope, label]) => (
+          <label className="consent" key={scope}>
+            <input type="checkbox" name="scope" value={scope} />
+            {label}
+          </label>
+        ))}
         <button className="button secondary" disabled={busy}>
           Create access key
         </button>
@@ -142,6 +165,24 @@ export function DeveloperKeys() {
         <code>GET /api/v1/arenas?limit=20</code>
         <code>GET /api/v1/arenas/&#123;id&#125;</code>
         <code>GET /api/v1/me</code>
+        <code>POST /api/v1/arenas</code>
+        <code>POST /api/v1/transactions</code>
+        <a
+          className="text-link"
+          href="/api/v1/openapi.json"
+          target="_blank"
+          rel="noreferrer"
+        >
+          OpenAPI specification
+        </a>
+        <a
+          className="text-link"
+          href="/llms.txt"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Agent integration guide
+        </a>
         <p className="fine-print">
           Send Authorization: Bearer YOUR_KEY. 60 requests per minute per key.
           Sealed predictions, invitation codes, and private rooms outside your

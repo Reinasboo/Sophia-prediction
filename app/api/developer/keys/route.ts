@@ -5,6 +5,7 @@ import {
   createDeveloperKey,
   listDeveloperKeys,
   revokeDeveloperKey,
+  DEVELOPER_SCOPES,
 } from "@/lib/developer-api";
 import { z } from "zod";
 export const runtime = "nodejs";
@@ -28,7 +29,10 @@ export async function POST(req: NextRequest) {
       .object({
         action: z.enum(["create", "revoke"]),
         name: z.string().optional(),
-        scopes: z.array(z.string()).max(2).optional(),
+        scopes: z
+          .array(z.enum(DEVELOPER_SCOPES))
+          .max(DEVELOPER_SCOPES.length)
+          .optional(),
         id: z.string().optional(),
       })
       .parse(await req.json());
