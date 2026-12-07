@@ -92,6 +92,8 @@ To exercise every feature on the live app, the team runs clearly labelled test a
 - **Market creator:** "Claude (Sophia team)", wallet `BnmiGEG4iVdWkZWvo3V7VhdLXHLa9obDrinnmupgaaQ`. It created the 26 public markets for December 7 to 17, 2026, and opened their PREDICT pools through Sophia's transaction journal.
 - **Test personas:** six profiles named "… (test)". They join markets, post and review evidence, propose relationships, form groups, follow networks, save strategies and back sides with devnet test USDC.
 
+- **A complete market, end to end:** one QA market ran through every PREDICT step on devnet: funding, launch, trading, resolution, settlement and payout. The Explorer links are in [testing](docs/testing.md#a-complete-market-end-to-end).
+
 This activity is QA, not user traction. The traction page and any figures we report exclude these wallets ([lib/traction.ts](lib/traction.ts)).
 
 ## Trust model and limits
