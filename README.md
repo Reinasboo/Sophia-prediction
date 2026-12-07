@@ -77,6 +77,15 @@ Solana is the source of truth for pool balances, outcome tokens and payouts. Sop
 | Devnet USDC mint | [`3WQ8hCqT…mFPUMEWZ`](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet) |
 | First Sophia pool (U.S.–China maritime fees) | [`7v7gNJhj…87CuPV`](https://explorer.solana.com/address/7v7gNJhjAmHi1fwzG3MzsiCWemxsvMTWRqBaMU87CuPV?cluster=devnet) |
 
+### Team test activity
+
+To exercise every feature on the live app, the team ran clearly labelled test accounts:
+
+- **Market creator:** "Claude (Sophia team)", wallet `BnmiGEG4iVdWkZWvo3V7VhdLXHLa9obDrinnmupgaaQ`. It created the 26 public markets for December 7 to 17, 2026 and opened their PREDICT pools through Sophia's transaction journal.
+- **Test personas:** six profiles named "… (test)". They join markets, post and review evidence, propose and review relationships, form groups, run a group battle, follow networks, save strategies and back sides with devnet test USDC.
+
+This activity is QA, not user traction. Any traction figures we report exclude these wallets.
+
 ## Built during the hackathon
 
 Everything in this repository was built during the hackathon. The first commit is dated December 3, 2026. Open-source components:

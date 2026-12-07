@@ -29,12 +29,16 @@ const RULES: [Motif, RegExp][] = [
     /\b(rain|snow|temperature|weather|storm|hurricane|heatwave|°[cf])\b/,
   ],
   [
-    "candles",
-    /\b(btc|bitcoin|eth|ether|ethereum|sol|solana|crypto|gold|silver|oil|stocks?|shares|nasdaq|s&p|dow|ttwo|yields?)\b|\$\s?\d/,
-  ],
-  [
     "gaming",
     /\b(game awards|esports|steam|playstation|xbox|nintendo|gta|speedrun|twitch)\b/,
+  ],
+  [
+    "screen",
+    /\b(film|movie|box office|gross(es)?|theaters?|cinemas?|premieres?|album|song|spotify|grammy|oscars?|awards?|netflix|series|season finale|concert|tour|billboard)\b/,
+  ],
+  [
+    "candles",
+    /\b(btc|bitcoin|eth|ether|ethereum|sol|solana|crypto|gold|silver|oil|stocks?|shares|nasdaq|s&p|dow|ttwo|yields?)\b|\$\s?\d/,
   ],
   [
     "sport",
@@ -54,11 +58,7 @@ const RULES: [Motif, RegExp][] = [
   ],
   [
     "tech",
-    /\b(ai|openai|anthropic|apple|google|nvidia|chips?|launch(es|ed)?|release[ds]?|iphone|gpu|starship|spacex|model|app store|software)\b/,
-  ],
-  [
-    "screen",
-    /\b(film|movie|box office|album|song|spotify|grammy|oscars?|awards?|netflix|series|season finale|concert|tour|billboard)\b/,
+    /\b(ai|openai|anthropic|apple|google|nvidia|chips?|launch(es|ed)?|software release|ios|android|iphone|gpu|starship|spacex|model|app store|software)\b/,
   ],
 ];
 const BY_CATEGORY: Record<string, Motif> = {
