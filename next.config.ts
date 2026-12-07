@@ -6,6 +6,14 @@ const config: NextConfig = {
     "@solana/web3.js",
   ],
   poweredByHeader: false,
+  // The bet-card image route reads these at runtime; bundle them into its function.
+  outputFileTracingIncludes: {
+    "/api/card/[id]": [
+      "./public/fonts/manrope-600.ttf",
+      "./public/fonts/dm-sans-400.ttf",
+      "./public/brand/logos/sophia-symbol-signal.svg",
+    ],
+  },
   webpack(config, { isServer }) {
     if (!isServer)
       config.resolve.fallback = {

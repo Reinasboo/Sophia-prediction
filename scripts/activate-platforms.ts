@@ -53,6 +53,7 @@ if (tgToken && process.env.TELEGRAM_WEBHOOK_SECRET) {
     const identity = await jsonCall(base + "getMe", undefined, {}, "GET");
     const commands = [
       ["start", "Open Sophia"],
+      ["bet", "Start a USDC bet with this chat: /bet Question? | 2d"],
       ["create", "Create a forecasting arena"],
       ["import", "Import a Polymarket URL"],
       ["room", "Open your latest room"],
@@ -195,6 +196,7 @@ if (dcToken && dcId) {
       "PATCH",
     );
     const subcommands = [
+      ["bet", "Start a USDC bet with this channel"],
       ["create", "Create an independent forecasting room"],
       ["import", "Import a source market"],
       ["room", "Open Sophia"],
@@ -206,7 +208,27 @@ if (dcToken && dcId) {
       type: 1,
       name,
       description,
-      ...(["link", "connect"].includes(name)
+      ...(name === "bet"
+        ? {
+            options: [
+              {
+                type: 3,
+                name: "question",
+                description: "What are you betting on? For example: Will Arsenal win on Saturday?",
+                required: true,
+                min_length: 8,
+                max_length: 160,
+              },
+              {
+                type: 3,
+                name: "closes_in",
+                description: "How long the bet runs: 6h, 2d or 1w (default 1 day, up to 7 days)",
+                required: false,
+                max_length: 12,
+              },
+            ],
+          }
+        : ["link", "connect"].includes(name)
         ? {
             options: [
               {
@@ -225,7 +247,7 @@ if (dcToken && dcId) {
       `https://discord.com/api/v10/applications/${dcId}/commands`,
       {
         name: "prediction",
-        description: "Sophia · Conviction, on record.",
+        description: "Sophia · Bets and connected prediction markets",
         type: 1,
         options: subcommands,
         integration_types: [0, 1],

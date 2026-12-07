@@ -1,9 +1,27 @@
 "use client";
 import { useEffect } from "react";
+import { currentHost, rememberHost } from "@/lib/host";
+
+/** Telegram's Mini App script gives openLink, which hands wallet links to the phone's OS. */
+function loadTelegramScript() {
+  if (document.getElementById("telegram-web-app")) return;
+  const script = document.createElement("script");
+  script.id = "telegram-web-app";
+  script.src = "https://telegram.org/js/telegram-web-app.js";
+  script.async = true;
+  script.onload = () => {
+    window.Telegram?.WebApp?.ready?.();
+    window.Telegram?.WebApp?.expand?.();
+  };
+  document.head.appendChild(script);
+}
+
 export function PlatformLaunch() {
   useEffect(() => {
     const params = new URLSearchParams(location.hash.replace(/^#/, ""));
     const initData = params.get("tgWebAppData");
+    if (initData) rememberHost("telegram");
+    if (currentHost() === "telegram") loadTelegramScript();
     if (initData)
       fetch("/api/platform/telegram", {
         method: "POST",
@@ -32,6 +50,8 @@ export function PlatformLaunch() {
           const sdk = new DiscordSDK(
             process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID!,
           );
+          rememberHost("discord");
+          window.__sophiaDiscordSdk = sdk;
           await sdk.ready();
           const handshake = await fetch("/api/platform/discord/state", {
             method: "POST",

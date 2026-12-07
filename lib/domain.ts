@@ -104,6 +104,12 @@ export type Arena = {
   marketObservations?: MarketObservation[];
   crowdOpening?: MarketObservation;
   crowdClosing?: MarketObservation;
+  /** Bet cards posted into Telegram or Discord chats, refreshed when the bet changes. */
+  chatCards?: {
+    platform: "telegram" | "discord";
+    chatId: string;
+    messageId: string;
+  }[];
   announcementGroupId?: string;
   announcementConnectionIds?: string[];
   id: string;

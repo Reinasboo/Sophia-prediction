@@ -2,6 +2,7 @@
 import type { PrepareTransactionInput } from "./transaction-builder";
 import type { TransactionIntent } from "./transaction-types";
 import { formatUsdc } from "./usdc";
+import { confirmDialog } from "./host";
 type View = Omit<
   TransactionIntent,
   | "sealedSignedTransaction"
@@ -63,9 +64,11 @@ export async function executeWalletTransaction(
       );
     if (!entry.signed) {
       if (
-        !window.confirm(
-          `Review Solana DEVNET transaction\n\n${s.label}\nAmount: ${formatUsdc(s.amountAtomic)}${input.kind.startsWith("sell-") ? " in outcome-token units" : ""}\nRecipient pool: ${s.recipient}\nWallet / fee payer: ${s.feePayer}\nEstimated network fee: ${s.estimatedFeeLamports} lamports\nAccount creation may also require devnet SOL rent.\nMinimum output: ${s.minimumOutputAtomic ? `${Number(s.minimumOutputAtomic) / 1e6} tokens / USDC` : "Not a swap"}\nSimulation: successful (${s.simulationUnits} compute units)\n\nTest USDC has no real value. Continue to your wallet for signing approval?`,
-        )
+        !(await confirmDialog({
+          title: "Review this devnet transaction",
+          body: `${s.label}\nAmount: ${formatUsdc(s.amountAtomic)}${input.kind.startsWith("sell-") ? " in outcome-token units" : ""}\nPool: ${s.recipient}\nWallet and fee payer: ${s.feePayer}\nEstimated network fee: ${s.estimatedFeeLamports} lamports, plus devnet SOL rent if new token accounts are needed\nMinimum output: ${s.minimumOutputAtomic ? `${Number(s.minimumOutputAtomic) / 1e6} tokens or USDC` : "not a swap"}\nSimulation: successful (${s.simulationUnits} compute units)\n\nTest USDC has no real value.`,
+          confirmLabel: "Continue to wallet",
+        }))
       ) {
         await command({ action: "cancel", id: intent.id });
         localStorage.removeItem(key);

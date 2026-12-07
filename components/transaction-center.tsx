@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { confirmDialog } from "@/lib/host";
 import { ArrowUpRight, RefreshCw, RotateCcw } from "lucide-react";
 import type {
   TransactionIntent,
@@ -35,9 +36,11 @@ export function TransactionCenter() {
     const item = items.find((i) => i.id === id)!;
     if (
       action === "submit" &&
-      !window.confirm(
-        `Resend the exact transaction already signed by your wallet?\n\nSolana DEVNET\n${item.summary.label}\nAmount: ${formatUsdc(item.summary.amountAtomic)}\nPool: ${item.summary.recipient}\nFee payer: ${item.wallet}\n\nThe same signature is reused. This cannot execute as a second payment. No replacement transaction will be signed.`,
-      )
+      !(await confirmDialog({
+        title: "Resend the signed transaction?",
+        body: `${item.summary.label}\nAmount: ${formatUsdc(item.summary.amountAtomic)}\nPool: ${item.summary.recipient}\nFee payer: ${item.wallet}\n\nThe same signature is reused, so this cannot execute as a second payment. Nothing new is signed.`,
+        confirmLabel: "Resend",
+      }))
     )
       return;
     setBusy(id);

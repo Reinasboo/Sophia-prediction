@@ -20,6 +20,7 @@ import { verifyUsdcFunding, checkFundingIntent } from "@/lib/usdc-funding";
 import { verifyEventResolution } from "@/lib/chain";
 import { apiError } from "@/lib/api-error";
 import { reconcileArenaTransactions } from "@/lib/transactions";
+import { refreshChatCards } from "@/lib/chat-bets";
 export const runtime = "nodejs";
 function respond(result: unknown, reminders = false) {
   after(async () => {
@@ -55,6 +56,14 @@ export async function POST(req: NextRequest) {
         data: z.record(z.string(), z.unknown()).default({}),
       })
       .parse(await req.json());
+    if (
+      typeof data.arenaId === "string" &&
+      ["predict", "reveal", "resolve", "join", "void", "settle"].includes(action)
+    ) {
+      const arenaId = data.arenaId;
+      // Redraw any bet cards posted in Telegram or Discord once this response is sent.
+      after(() => refreshChatCards(arenaId).catch(() => {}));
+    }
     if (action === "funding-check") {
       const layer = z.enum(["event", "sophia"]).parse(data.layer);
       return respond(await checkFundingIntent(userId, data, layer));

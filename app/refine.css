@@ -97,7 +97,8 @@
 .arena-card.market-card {
   display: flex;
   flex-direction: column;
-  padding: 18px 20px 16px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--hair);
   border-radius: 8px;
   background: #18181b;
@@ -226,7 +227,7 @@
 }
 
 @media (max-width: 760px) {
-  .arena-card.market-card {
+  .market-card-body {
     padding: 16px;
   }
   .market-card .card-title {
@@ -301,4 +302,43 @@
   color: var(--slate);
   font-size: 13.5px;
   line-height: 1.6;
+}
+
+/* Card illustration: full-bleed, drawn from the market's own data. */
+.market-art-frame {
+  cursor: pointer;
+  border-bottom: 1px solid var(--hair);
+  line-height: 0;
+}
+.market-art {
+  display: block;
+  width: 100%;
+  height: 128px;
+}
+.market-art path,
+.market-art circle,
+.market-art rect {
+  transition: stroke-opacity 200ms ease;
+}
+.market-card:hover .market-art path[stroke-opacity="0.38"] {
+  stroke-opacity: 0.6;
+}
+.market-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 20px 16px;
+}
+
+/* Wallet picker: each option says how it connects. */
+.wallet-option-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  text-align: left;
+}
+.wallet-option-text small {
+  color: var(--slate);
+  font-size: 12.5px;
+  font-weight: 400;
 }

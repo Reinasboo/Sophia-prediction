@@ -1,0 +1,85 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 10, 11, 0.72);
+}
+.sheet {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 26px 24px 22px;
+  border: 1px solid #2e2e33;
+  border-radius: 14px;
+  background: #18181b;
+  color: #f1efe9;
+}
+.sheet h2 {
+  margin: 0 0 10px;
+  font-family: Manrope, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.body {
+  margin: 0 0 20px;
+  color: #a2a1a9;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.open {
+  justify-content: center;
+}
+.qr {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.qr img {
+  width: 220px;
+  height: 220px;
+  border-radius: 10px;
+  background: #f1efe9;
+  padding: 8px;
+}
+.qr figcaption {
+  color: #a2a1a9;
+  font-size: 13px;
+  text-align: center;
+}
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 0;
+  color: #c9c7cd;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .scrim {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .sheet {
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+  .actions :global(.button) {
+    flex: 1;
+    justify-content: center;
+  }
+}

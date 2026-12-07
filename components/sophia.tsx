@@ -76,6 +76,7 @@ import { ResearchAgent } from "./research-agent";
 import { SourceRadar } from "./source-radar";
 import { DiscoverFeature } from "./discover-feature";
 import { NetworkHero, featuredNetwork, marketState } from "./network-hero";
+import { MarketArt } from "./market-art";
 import { WorkspaceStart } from "./workspace-start";
 import { CreateArena } from "./create-arena";
 import { MarketHistory } from "./market-history";
@@ -262,11 +263,15 @@ function Conviction({ a, compact = false }: { a: Arena; compact?: boolean }) {
           Group prediction{" "}
           <strong>
             {share === undefined
-              ? a.forecastVisibility === "open" ? "Pending" : "Sealed"
+              ? a.forecastVisibility === "open"
+                ? "Pending"
+                : "Sealed"
               : `${Math.round(share)}%`}{" "}
-            {share === undefined
-              ? a.forecastVisibility !== "open" && <Lock size={11} />
-              : <small>YES</small>}
+            {share === undefined ? (
+              a.forecastVisibility !== "open" && <Lock size={11} />
+            ) : (
+              <small>YES</small>
+            )}
           </strong>
         </span>
         <span>
@@ -313,7 +318,12 @@ export default function Sophia() {
     [myFilter, setMyFilter] = useState("All"),
     [walletName, setWalletName] = useState(""),
     [wallets, setWallets] = useState<
-      { name: string; icon: string; connect: () => Promise<void> }[]
+      {
+        name: string;
+        icon: string;
+        detail: string;
+        connect: () => Promise<void>;
+      }[]
     >([]);
   const [services, setServices] = useState<Record<string, boolean>>({});
   const [clock, setClock] = useState(Date.now);
@@ -505,6 +515,14 @@ export default function Sophia() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const me = data?.me;
+  useEffect(() => {
+    // A Telegram or Discord Mini App can reload; keep a phone-wallet connection made earlier.
+    if (!me?.wallet || walletName) return;
+    import("@/lib/wallet").then(({ restoreRelayWallet }) => {
+      const restored = restoreRelayWallet(me.wallet);
+      if (restored) setWalletName(restored);
+    });
+  }, [me?.wallet, walletName]);
   const arena = path.startsWith("/arena/")
     ? data?.arenas.find((a) => a.id === path.split("/")[2])
     : undefined;
@@ -665,12 +683,13 @@ export default function Sophia() {
   );
   const connectWallet = async () => {
     try {
-      const { discoverWallets } = await import("@/lib/wallet");
-      const found = discoverWallets();
+      const { walletOptions } = await import("@/lib/wallet");
+      const found = walletOptions();
       setWallets(
         found.map((w) => ({
           name: w.name,
           icon: w.icon,
+          detail: w.detail,
           connect: async () => {
             setBusy(true);
             try {
@@ -738,53 +757,64 @@ export default function Sophia() {
     const hasSignal = a.snapshot?.share !== undefined || a.crowd !== undefined;
     return (
       <article className="arena-card market-card" key={a.id}>
-        <div className="market-card-head">
-          <span className="market-card-context">
-            {root ? (
-              <>
-                {relation}{" "}
-                <button onClick={() => go(`/arena/${root.id}`)}>
-                  {root.title}
-                </button>
-              </>
-            ) : (
-              <>
-                {a.category}
-                {a.source === "polymarket" && " from Polymarket"}
-              </>
-            )}
-          </span>
-          <button
-            className={`card-bookmark ${saved ? "saved" : ""}`}
-            aria-label={`${saved ? "Saved" : "Save"} arena: ${a.title}`}
-            aria-pressed={saved}
-            onClick={() =>
-              perform(
-                saved ? "template-remove" : "template",
-                { arenaId: a.id },
-                saved
-                  ? "Arena removed from your templates"
-                  : "Arena saved to your templates",
-              )
-            }
-          >
-            <Bookmark size={15} />
-          </button>
+        <div className="market-art-frame" onClick={() => go(`/arena/${a.id}`)}>
+          <MarketArt arena={a} arenas={data?.arenas || []} now={clock} />
         </div>
-        <button className="card-title" onClick={() => go(`/arena/${a.id}`)}>
-          {a.title}
-        </button>
-        {hasSignal && <Conviction a={a} compact />}
-        <div className="market-card-foot">
-          <span className={`market-state ${state.tone}`}>{state.text}</span>
-          <span>
-            {a.members.length} {a.members.length === 1 ? "member" : "members"}
-          </span>
-          <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>
-          <span className="market-card-time">
-            <Clock size={12} aria-hidden="true" />
-            {time(a.deadline)}
-          </span>
+        <div className="market-card-body">
+          <div className="market-card-head">
+            <span className="market-card-context">
+              {root ? (
+                <>
+                  {relation}{" "}
+                  <button onClick={() => go(`/arena/${root.id}`)}>
+                    {root.title}
+                  </button>
+                </>
+              ) : networkMembers(a, data?.arenas || []).length > 1 ? (
+                <>
+                  Central event of{" "}
+                  {networkMembers(a, data?.arenas || []).length - 1} connected
+                  markets
+                </>
+              ) : (
+                <>
+                  {a.category}
+                  {a.source === "polymarket" && " from Polymarket"}
+                </>
+              )}
+            </span>
+            <button
+              className={`card-bookmark ${saved ? "saved" : ""}`}
+              aria-label={`${saved ? "Saved" : "Save"} arena: ${a.title}`}
+              aria-pressed={saved}
+              onClick={() =>
+                perform(
+                  saved ? "template-remove" : "template",
+                  { arenaId: a.id },
+                  saved
+                    ? "Arena removed from your templates"
+                    : "Arena saved to your templates",
+                )
+              }
+            >
+              <Bookmark size={15} />
+            </button>
+          </div>
+          <button className="card-title" onClick={() => go(`/arena/${a.id}`)}>
+            {a.title}
+          </button>
+          {hasSignal && <Conviction a={a} compact />}
+          <div className="market-card-foot">
+            <span className={`market-state ${state.tone}`}>{state.text}</span>
+            <span>
+              {a.members.length} {a.members.length === 1 ? "member" : "members"}
+            </span>
+            <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>
+            <span className="market-card-time">
+              <Clock size={12} aria-hidden="true" />
+              {time(a.deadline)}
+            </span>
+          </div>
         </div>
       </article>
     );
@@ -2131,7 +2161,9 @@ export default function Sophia() {
             ) : !joined ? (
               <section className="panel join-panel">
                 <div className="eyebrow accent">
-                  {a.visibility === "public" ? "Open to everyone" : "Invite only"}
+                  {a.visibility === "public"
+                    ? "Open to everyone"
+                    : "Invite only"}
                 </div>
                 <h2>
                   {a.visibility === "public"
@@ -2150,7 +2182,9 @@ export default function Sophia() {
                     perform("join", { arenaId: a.id }, "You joined the arena")
                   }
                 >
-                  {a.visibility === "public" ? "Join this market" : "Join this arena"}
+                  {a.visibility === "public"
+                    ? "Join this market"
+                    : "Join this arena"}
                 </button>
               </section>
             ) : a.stage === "COMMITMENT_OPEN" &&
@@ -2677,16 +2711,18 @@ export default function Sophia() {
                       }}
                     />
                   ) : (
-                  <DiscoverFeature
-                    arena={
-                      data.arenas.find(
-                        (a) =>
-                          a.snapshot && a.crowd !== undefined && !a.resolution,
-                      ) || data.arenas[0]
-                    }
-                    open={(id) => go(`/arena/${id}`)}
-                    guide={() => go("/integrations")}
-                  />
+                    <DiscoverFeature
+                      arena={
+                        data.arenas.find(
+                          (a) =>
+                            a.snapshot &&
+                            a.crowd !== undefined &&
+                            !a.resolution,
+                        ) || data.arenas[0]
+                      }
+                      open={(id) => go(`/arena/${id}`)}
+                      guide={() => go("/integrations")}
+                    />
                   )}
                   <div className="feed-layout" id="arena-feed">
                     <section className="arena-feed">
@@ -4207,8 +4243,9 @@ export default function Sophia() {
                   Your signature.
                 </h2>
                 <p>
-                  Connect a Wallet Standard-compatible Solana wallet. A signed
-                  message verifies ownership; it does not move funds.
+                  Use a browser extension, or approve from the Phantom or
+                  Solflare app on your phone. Signing a one-time message proves
+                  you own the wallet; it does not move funds.
                 </p>
                 {wallets.length ? (
                   wallets.map((w) => (
@@ -4219,7 +4256,10 @@ export default function Sophia() {
                       onClick={w.connect}
                     >
                       <img src={w.icon} alt="" width="28" height="28" />
-                      {w.name}
+                      <span className="wallet-option-text">
+                        {w.name}
+                        <small>{w.detail}</small>
+                      </span>
                       <ChevronRight size={16} />
                     </button>
                   ))

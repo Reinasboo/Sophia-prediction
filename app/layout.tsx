@@ -3,6 +3,7 @@ import "./globals.css";
 import "./premium.css";
 import "./refine.css";
 import { PlatformLaunch } from "@/components/platform-launch";
+import { HostDialogs } from "@/components/host-dialogs";
 import { BRAND } from "@/lib/brand";
 import { pageMetadata, siteOrigin } from "@/lib/site-metadata";
 export const viewport = { themeColor: BRAND.colors.graphite };
@@ -42,6 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <PlatformLaunch />
         {children}
+        <HostDialogs />
       </body>
     </html>
   );

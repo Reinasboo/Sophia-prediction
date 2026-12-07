@@ -6,6 +6,7 @@ import { importMarket } from "@/lib/integrations";
 import { createImportedArena } from "@/lib/services";
 import { bindAccountLink } from "@/lib/account-links";
 import { bindGroupLink } from "@/lib/group-links";
+import { createChatBet, postTelegramCard } from "@/lib/chat-bets";
 export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   const token = process.env.TELEGRAM_BOT_TOKEN,
@@ -116,6 +117,36 @@ export async function POST(req: NextRequest) {
       text,
     });
   }
+  if (/^\/bet(?:@\w+)?(?:\s|$)/i.test(message.text)) {
+    let problem = "";
+    try {
+      const { arena } = await createChatBet({
+        platform: "telegram",
+        externalUserId: String(message.from.id),
+        userName: String(message.from.first_name || "Friend"),
+        chatName: String(
+          message.chat.title || `${message.from.first_name || "Your"}'s friends`,
+        ),
+        text: message.text,
+      });
+      await postTelegramCard(message.chat.id, arena);
+    } catch (e) {
+      problem = (e as Error).message;
+    }
+    await db
+      .prepare("INSERT OR IGNORE INTO platform_updates VALUES(?,?)")
+      .run(key, Date.now());
+    return NextResponse.json(
+      problem
+        ? {
+            method: "sendMessage",
+            chat_id: message.chat.id,
+            reply_to_message_id: message.message_id,
+            text: problem,
+          }
+        : { ok: true },
+    );
+  }
   const userId = await platformUser(
     "telegram",
     String(message.from.id),
@@ -148,7 +179,7 @@ export async function POST(req: NextRequest) {
         "Your circle invited you to a Sophia arena. Open the Mini App to review the rules and seal an independent forecast.";
     } else if (message.text.startsWith("/help")) {
       text =
-        "Sophia · Conviction, on record.\n\n/create — Create an arena\n/import — Import a Polymarket URL\n/room — Open your latest room\n/leaderboard — Forecasting record\n/challenge — Group battles\n/link CODE — Verify your account privately\n/connect CODE — Verify a group connection as an administrator\n\nOriginal reasoning stays sealed until reveal. Fund predictions with test USDC in your connected wallet.";
+        "Sophia · One event. Multiple connected markets.\n\n/bet QUESTION | 2d — Start a USDC bet with this chat\n/create — Create an arena\n/import — Import a Polymarket URL\n/room — Open your latest room\n/leaderboard — Forecasting record\n/challenge — Group battles\n/link CODE — Verify your account privately\n/connect CODE — Verify a group connection as an administrator\n\nOriginal reasoning stays sealed until reveal. Fund predictions with test USDC in your connected wallet.";
     } else if (message.text.startsWith("/leaderboard"))
       url = app + "/leaderboard";
     else if (message.text.startsWith("/challenge")) url = app + "/battles";

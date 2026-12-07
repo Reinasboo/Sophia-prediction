@@ -31,6 +31,8 @@ Every market is a real PREDICT pm-AMM market with its own USDC pool, rules and r
 - **Combination markets**: two to four source markets with required YES/NO outcomes, `ALL`/`ANY` logic and an observation window.
 - **Event desk**: multi-market strategies with per-leg live quotes, wallet exposure grouped by event, catalyst monitoring and followed-event updates.
 - **Conviction record**: each user's original forecast is hashed and timestamped, and can be anchored on Solana with a memo. Later updates append to the history instead of rewriting it.
+- **Bets between friends, in the chat**: `/bet Will Arsenal win on Saturday? | 3d` in a Telegram group or Discord channel creates an invite-only USDC market and posts a live picture card showing who backed each side and how much. The card updates in place as people join.
+- **Wallets that work inside Telegram and Discord**: Phantom and Solflare's mobile apps connect through their encrypted deeplink protocol, with a QR code on desktop. No wallet extension is needed.
 - **Where users already are**: Telegram bot and Mini App, Discord bot and Activity, a scoped developer API, and a TypeScript SDK for agents.
 
 ## Why the pm-AMM

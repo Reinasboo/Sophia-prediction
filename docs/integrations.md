@@ -61,6 +61,25 @@ The Activity uses the official Embedded App SDK for authorization/authentication
 
 Configure the application, URL mapping, command definitions, credentials, and public interactions URL. End-to-end Discord execution needs a registered Discord application. Direct Telegram-to-Discord identity merging is not silently performed.
 
+## Mobile wallets in Telegram, Discord and phone browsers
+
+Telegram Mini Apps and Discord Activities run in embedded browsers with no Solana wallet injected, so Sophia connects Phantom and Solflare's mobile apps through their published deeplink protocol (`/ul/v1/connect`, `signMessage`, `signTransaction`).
+
+1. Sophia creates a relay session with a fresh X25519 key pair (`lib/wallet-relay.ts`). The wallet link carries only Sophia's public encryption key.
+2. On a phone, the person taps **Open Phantom** and approves in the wallet. On a desktop, they scan a QR code that points to a short Sophia link (`/api/wallet/relay/go/[id]`), which forwards the phone to the same wallet request.
+3. The wallet redirects to `/api/wallet/relay/callback` with an encrypted reply. Sophia decrypts it and stores the result, sealed at rest, for 30 minutes. The callback is bound to the relay id and to a per-step request id, so stale or replayed replies are refused.
+4. The open Mini App polls `/api/wallet/relay` as the signed-in owner and continues: ownership is proven by signing the usual one-time challenge, and each transaction goes through the same prepare, simulate, review, sign and verify journal as browser wallets, including the check that the wallet did not change the transaction.
+
+The relay never receives a wallet secret key or seed phrase. Transaction review and other confirmations use an in-app dialog (`components/host-dialogs.tsx`) because embedded browsers block or ignore `window.confirm`.
+
+## Bets between friends in chat
+
+`/bet Will Arsenal win on Saturday? | 3d` in a Telegram group, or `/prediction bet question:… closes_in:3d` in Discord, creates an invite-only USDC market for that chat (`lib/chat-bets.ts`) and posts a picture card with a **Join and pick a side** button. Bets run from one hour to seven days and always fit PREDICT's funding and trading limits.
+
+The card (`/api/card/[id]`, rendered with `next/og`) shows the question, a split bar of funded USDC on YES and NO, the first names of each side's backers, the status and when bets close. It counts only recorded, funded predictions. Card URLs are signed, so a card cannot be fetched by guessing an id. After someone backs a side, reveals, resolves or settles, Sophia edits every posted card in place: `editMessageMedia` in Telegram, and a bot-authored message edit in Discord.
+
+Activation: set `APP_URL` to the public HTTPS origin (wallet callbacks and card images use it), then rerun `scripts/activate-platforms.ts` to register `/bet` in Telegram and the `bet` subcommand in Discord. Discord cards that stay up to date need the bot in the server with Send Messages permission; without it, the card is posted as the command reply and is not refreshed.
+
 ## Jupiter
 
 https://perps-api.jup.ag/v2/docs

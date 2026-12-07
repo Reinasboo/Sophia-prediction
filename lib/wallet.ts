@@ -14,9 +14,23 @@ import {
   MAX_WALLET_PRIORITY_FEE_LAMPORTS,
   validateWalletModifiedTransaction,
 } from "./wallet-transaction-integrity";
+import { confirmDialog, currentHost, isHandheld } from "./host";
+import {
+  connectRelayWallet,
+  forgetRelay,
+  signWithRelay,
+  storedRelay,
+  PROVIDER_NAMES,
+  type RelayProvider,
+  type RelaySession,
+} from "./wallet-relay-client";
 const PROGRAM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 let selected: { wallet: Wallet; account: WalletAccount } | undefined;
+/** A mobile wallet connected through the deeplink relay (Telegram, Discord, phones). */
+let relayed: RelaySession | undefined;
+const relayIcon = (fill: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="7" fill="${fill}"/><rect x="7" y="9" width="14" height="11" rx="2.5" fill="none" stroke="#111113" stroke-width="1.6"/><path d="M16 14.5h5" stroke="#111113" stroke-width="1.6"/><circle cx="17" cy="14.5" r="1" fill="#111113"/></svg>`)}`;
 type Connect = {
   connect: () => Promise<{ accounts: readonly WalletAccount[] }>;
 };
@@ -165,11 +179,78 @@ export function discoverWallets() {
           signature: Array.from(signatures[0].signature),
         });
         selected = { wallet, account };
+        relayed = undefined;
+        forgetRelay();
         return wallet.name;
       },
     }));
 }
+
+/** Prove ownership of an address with a signature over Sophia's one-time challenge. */
+async function verifyOwnership(
+  address: string,
+  sign: (message: string) => Promise<Uint8Array>,
+) {
+  const { message, token } = await api({ action: "challenge", address });
+  const signature = await sign(message);
+  await api({
+    action: "verify",
+    token,
+    address,
+    signature: Array.from(signature),
+  });
+}
+
+export type WalletOption = {
+  name: string;
+  icon: string;
+  /** Shown under the name: how this option connects. */
+  detail: string;
+  connect: () => Promise<string>;
+};
+
+/**
+ * Every way to connect from this surface: wallets injected into the page, plus Phantom and
+ * Solflare's mobile apps through the deeplink relay. In Telegram and Discord nothing is
+ * injected, so the mobile apps are listed first.
+ */
+export function walletOptions(): WalletOption[] {
+  const injected = discoverWallets().map((w) => ({
+    ...w,
+    detail: "Browser extension",
+  }));
+  const host = currentHost();
+  const mobile = (["phantom", "solflare"] as RelayProvider[]).map(
+    (provider) => ({
+      name: `${PROVIDER_NAMES[provider]} app`,
+      icon: relayIcon(provider === "phantom" ? "#ab9ff2" : "#fc9965"),
+      detail:
+        host === "browser" && !isHandheld()
+          ? "Scan a code and approve on your phone"
+          : `Opens ${PROVIDER_NAMES[provider]} to approve`,
+      connect: async () => {
+        const session = await connectRelayWallet(provider, verifyOwnership);
+        relayed = session;
+        selected = undefined;
+        return `${PROVIDER_NAMES[provider]} app`;
+      },
+    }),
+  );
+  return host === "browser" && injected.length
+    ? [...injected, ...mobile]
+    : [...mobile, ...injected];
+}
+
+/** Restore a relay connection made earlier in this tab (Mini Apps can reload). */
+export function restoreRelayWallet(expectedAddress?: string) {
+  const session = storedRelay();
+  if (session && (!expectedAddress || session.address === expectedAddress))
+    relayed = session;
+  return relayed ? `${PROVIDER_NAMES[relayed.provider]} app` : "";
+}
 export async function disconnectWallet() {
+  relayed = undefined;
+  forgetRelay();
   if (selected) {
     const feature = selected.wallet.features["standard:disconnect"] as
       { disconnect: () => Promise<void> } | undefined;
@@ -207,9 +288,11 @@ async function signingClient(label: string, program = PROGRAM) {
       ? await connection.getFeeForMessage(tx.message)
       : await connection.getFeeForMessage(tx.compileMessage());
     if (
-      !window.confirm(
-        `Review Solana DEVNET transaction\n\n${label}\nProgram: ${program.toBase58()}\nCollateral: mock USDC (no real value)\nWallet / fee payer: ${payer}\nEstimated network fee: ${fee.value === null ? "unavailable" : `${fee.value} lamports`}\nSimulation: successful (${simulation.value.unitsConsumed || 0} compute units)\n\nContinue to your wallet for explicit signing approval?`,
-      )
+      !(await confirmDialog({
+        title: "Review this devnet transaction",
+        body: `${label}\nProgram: ${program.toBase58()}\nCollateral: mock USDC (no real value)\nWallet and fee payer: ${payer}\nEstimated network fee: ${fee.value === null ? "unavailable" : `${fee.value} lamports`}\nSimulation: successful (${simulation.value.unitsConsumed || 0} compute units)`,
+        confirmLabel: "Continue to wallet",
+      }))
     )
       throw Error("Transaction cancelled before wallet signing");
     const serialized = versioned
@@ -272,8 +355,11 @@ export async function protocolAction(
     strategy?: { id: string; legId: string; attempt: number };
   },
 ) {
-  if (!selected) throw Error("Connect and verify your devnet wallet first");
-  if (expectedWallet && selected.account.address !== expectedWallet)
+  if (!selected && !relayed) restoreRelayWallet(expectedWallet);
+  if (!selected && !relayed)
+    throw Error("Connect and verify your devnet wallet first");
+  const address_ = selected ? selected.account.address : relayed!.address;
+  if (expectedWallet && address_ !== expectedWallet)
     throw Error("Reconnect the wallet verified on your Sophia profile first");
   if (!context) {
     const state = await fetch("/api/state").then((r) => r.json());
@@ -284,13 +370,13 @@ export async function protocolAction(
     if (!arena) throw Error("Open a USDC arena to prepare this transaction");
     context = { arenaId: arena.id, layer: "event" };
   }
-  const feature = selected.wallet.features[
-    "solana:signTransaction"
-  ] as SignTransaction & {
-    supportedTransactionVersions?: readonly ("legacy" | 0)[];
-  };
+  const feature = selected?.wallet.features["solana:signTransaction"] as
+    | (SignTransaction & {
+        supportedTransactionVersions?: readonly ("legacy" | 0)[];
+      })
+    | undefined;
   if (
-    feature.supportedTransactionVersions &&
+    feature?.supportedTransactionVersions &&
     !feature.supportedTransactionVersions.includes(0)
   )
     throw Error("Your wallet needs Solana v0 transaction support");
@@ -298,7 +384,8 @@ export async function protocolAction(
   const { TRANSACTION_KINDS } = await import("./transaction-types");
   if (!TRANSACTION_KINDS.includes(kind as (typeof TRANSACTION_KINDS)[number]))
     throw Error("Unsupported transaction action");
-  const active = selected;
+  const active = selected,
+    relay = relayed;
   return executeWalletTransaction(
     {
       kind: kind as (typeof TRANSACTION_KINDS)[number],
@@ -311,12 +398,21 @@ export async function protocolAction(
     },
     async (unsigned) => {
       const transaction = new Uint8Array(Buffer.from(unsigned, "base64"));
-      const signed = await feature.signTransaction({
-        account: active.account,
-        transaction,
-        chain: "solana:devnet",
-      });
-      const tx = VersionedTransaction.deserialize(signed[0].signedTransaction);
+      const signedBytes = relay
+        ? new Uint8Array(
+            Buffer.from(
+              await signWithRelay(relay, unsigned, transactionLabel(kind)),
+              "base64",
+            ),
+          )
+        : (
+            await feature!.signTransaction({
+              account: active!.account,
+              transaction,
+              chain: "solana:devnet",
+            })
+          )[0].signedTransaction;
+      const tx = VersionedTransaction.deserialize(signedBytes);
       const before = VersionedTransaction.deserialize(transaction);
       const integrity = validateWalletModifiedTransaction(before, tx);
       if (!integrity.ok) {
@@ -333,15 +429,17 @@ export async function protocolAction(
           Number(MAX_WALLET_PRIORITY_FEE_LAMPORTS) / 1e9
         ).toFixed(9);
         if (
-          !window.confirm(
-            `Phantom added a SOL network-priority fee of ${feeSol} SOL.\n\nSophia has verified that it only adds the standard Compute Budget priority-fee instruction; the pool setup instructions, accounts, signer, and transaction lifetime are unchanged.\n\nMaximum allowed priority fee: ${maxFeeSol} SOL. The fee is paid only if the transaction is submitted and confirmed. Continue?`,
-          )
+          !(await confirmDialog({
+            title: "Your wallet added a priority fee",
+            body: `It added a SOL network-priority fee of ${feeSol} SOL. Sophia checked that it only adds the standard Compute Budget priority-fee instruction; the instructions, accounts, signer and transaction lifetime are unchanged.\n\nMaximum allowed priority fee: ${maxFeeSol} SOL. The fee is paid only if the transaction is confirmed.`,
+            confirmLabel: "Accept fee and submit",
+          }))
         )
           throw Error(
             "Pool setup cancelled before submission. Phantom added a SOL priority fee that you did not approve in Sophia.",
           );
       }
-      return Buffer.from(signed[0].signedTransaction).toString("base64");
+      return Buffer.from(signedBytes).toString("base64");
     },
     (intent) => {
       if (intent.signature)
@@ -351,8 +449,25 @@ export async function protocolAction(
           marketPda: intent.marketAddress,
         });
     },
-    active.account.address,
+    address_,
   );
+}
+
+function transactionLabel(kind: string) {
+  const labels: Record<string, string> = {
+    "commit-yes": "Back YES with USDC",
+    "commit-no": "Back NO with USDC",
+    "create-vault": "Set up the USDC pool",
+    launch: "Open trading",
+    "buy-yes": "Buy YES",
+    "buy-no": "Buy NO",
+    "sell-yes": "Sell YES",
+    "sell-no": "Sell NO",
+    claim: "Claim winnings",
+    "claim-bet": "Claim your payout",
+    refund: "Claim your refund",
+  };
+  return labels[kind] || "Sign this transaction";
 }
 
 export async function anchorPrediction(commitment: string) {

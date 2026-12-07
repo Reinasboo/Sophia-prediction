@@ -3,6 +3,73 @@ import { verifyDiscord } from "@/lib/platform";
 import { bindAccountLink } from "@/lib/account-links";
 import { bindGroupLink } from "@/lib/group-links";
 import { db } from "@/lib/store";
+import {
+  createChatBet,
+  discordMessage,
+  postDiscordCard,
+} from "@/lib/chat-bets";
+
+/** /prediction bet: create the bet, post its card as the bot, then tidy the deferred reply. */
+function betInteraction(data: {
+  id: string;
+  application_id: string;
+  token: string;
+  channel_id?: string;
+  guild_id?: string;
+  member?: { user?: DiscordUser };
+  user?: DiscordUser;
+  data?: { options?: { options?: { name: string; value: unknown }[] }[] };
+}) {
+  const user = data.member?.user || data.user;
+  const options = data.data?.options?.[0]?.options || [];
+  const question = options.find((o) => o.name === "question")?.value;
+  const time = options.find((o) => o.name === "closes_in")?.value;
+  if (
+    !/^\d+$/.test(data.id) ||
+    data.application_id !== process.env.DISCORD_CLIENT_ID ||
+    typeof data.token !== "string" ||
+    !user?.id ||
+    !data.channel_id ||
+    typeof question !== "string"
+  )
+    throw Error("Invalid interaction");
+  const original = `https://discord.com/api/v10/webhooks/${data.application_id}/${encodeURIComponent(data.token)}/messages/@original`;
+  after(async () => {
+    const claim = await db
+      .prepare(
+        "INSERT INTO platform_updates(id,created_at) VALUES(?,?) ON CONFLICT(id) DO NOTHING RETURNING id",
+      )
+      .get(`discord:${data.id}`, Date.now());
+    if (!claim) return;
+    let body: unknown;
+    try {
+      const { arena } = await createChatBet({
+        platform: "discord",
+        externalUserId: String(user.id),
+        userName: String(user.global_name || user.username || "Friend"),
+        chatName: `Discord channel ${String(data.channel_id).slice(-4)}`,
+        text: `/bet ${question}${typeof time === "string" && time ? ` | ${time}` : ""}`,
+      });
+      try {
+        await postDiscordCard(String(data.channel_id), arena);
+        await fetch(original, { method: "DELETE", signal: AbortSignal.timeout(10000) });
+        return;
+      } catch {
+        body = discordMessage(arena);
+      }
+    } catch (e) {
+      body = { content: (e as Error).message, allowed_mentions: { parse: [] } };
+    }
+    await fetch(original, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => console.error("Discord bet reply could not be delivered"));
+  });
+  return NextResponse.json({ type: 5 });
+}
+type DiscordUser = { id: string; global_name?: string; username?: string };
 export const runtime = "nodejs";
 function deferred(
   data: { id: string; application_id: string; token: string },
@@ -77,6 +144,7 @@ export async function POST(req: NextRequest) {
         data: { content: "Open the Sophia Activity to continue.", flags: 64 },
       });
     const command = data.data?.options?.[0]?.name || "room";
+    if (command === "bet") return betInteraction(data);
     if (command === "connect") {
       const code = data.data?.options?.[0]?.options?.find(
         (o: { name: string }) => o.name === "code",
