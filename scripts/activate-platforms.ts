@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+import { TELEGRAM_COMMANDS, DISCORD_PREDICTION_COMMAND } from "../lib/bot-commands";
 const apply = process.argv.includes("--apply");
 const appArg = process.argv.find((a) => a.startsWith("--app-url="))?.slice(10);
 if (!appArg || new URL(appArg).protocol !== "https:")
@@ -51,18 +52,7 @@ if (tgToken && process.env.TELEGRAM_WEBHOOK_SECRET) {
   try {
     const base = `https://api.telegram.org/bot${tgToken}/`;
     const identity = await jsonCall(base + "getMe", undefined, {}, "GET");
-    const commands = [
-      ["start", "Open Sophia"],
-      ["bet", "Start a USDC bet with this chat: /bet Question? | 2d"],
-      ["create", "Create a forecasting arena"],
-      ["import", "Import a Polymarket URL"],
-      ["room", "Open your latest room"],
-      ["leaderboard", "View forecasting records"],
-      ["challenge", "Explore group battles"],
-      ["link", "Verify your account with a link code"],
-      ["connect", "Verify an administrator-approved group connection"],
-      ["help", "How to use Sophia"],
-    ].map(([command, description]) => ({ command, description }));
+    const commands = TELEGRAM_COMMANDS;
     await jsonCall(base + "setMyName", { name: "Sophia" });
     await jsonCall(base + "setMyDescription", {
       description:
@@ -195,64 +185,9 @@ if (dcToken && dcId) {
       headers,
       "PATCH",
     );
-    const subcommands = [
-      ["bet", "Start a USDC bet with this channel"],
-      ["create", "Create an independent forecasting room"],
-      ["import", "Import a source market"],
-      ["room", "Open Sophia"],
-      ["leaderboard", "View forecasting records"],
-      ["challenge", "Explore group battles"],
-      ["link", "Verify your Sophia account"],
-      ["connect", "Connect an administrator-approved group"],
-    ].map(([name, description]) => ({
-      type: 1,
-      name,
-      description,
-      ...(name === "bet"
-        ? {
-            options: [
-              {
-                type: 3,
-                name: "question",
-                description: "What are you betting on? For example: Will Arsenal win on Saturday?",
-                required: true,
-                min_length: 8,
-                max_length: 160,
-              },
-              {
-                type: 3,
-                name: "closes_in",
-                description: "How long the bet runs: 6h, 2d or 1w (default 1 day, up to 7 days)",
-                required: false,
-                max_length: 12,
-              },
-            ],
-          }
-        : ["link", "connect"].includes(name)
-        ? {
-            options: [
-              {
-                type: 3,
-                name: "code",
-                description: "The unexpired verification code from Sophia",
-                required: true,
-                min_length: 48,
-                max_length: 48,
-              },
-            ],
-          }
-        : {}),
-    }));
     await jsonCall(
       `https://discord.com/api/v10/applications/${dcId}/commands`,
-      {
-        name: "prediction",
-        description: "Sophia · Bets and connected prediction markets",
-        type: 1,
-        options: subcommands,
-        integration_types: [0, 1],
-        contexts: [0, 1, 2],
-      },
+      DISCORD_PREDICTION_COMMAND,
       headers,
     );
     const commands = await jsonCall(
@@ -267,7 +202,7 @@ if (dcToken && dcId) {
       interactionEndpoint: application.interactions_endpoint_url,
       command: commands.find((c: { name: string }) => c.name === "prediction")
         ?.name,
-      subcommands: subcommands.length,
+      subcommands: DISCORD_PREDICTION_COMMAND.options.length,
       installUrl: `https://discord.com/oauth2/authorize?client_id=${dcId}&scope=bot%20applications.commands&permissions=19456`,
       activityMappingRequired: { prefix: "/", target: new URL(app).host },
     };
