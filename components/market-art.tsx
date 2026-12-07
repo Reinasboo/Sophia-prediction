@@ -235,12 +235,11 @@ export function MarketArt({
     end = Date.parse(arena.deadline);
   const elapsed =
     end > start ? Math.max(0, Math.min(1, (now - start) / (end - start))) : 1;
-  const priceMarket =
-    members.length < 2 &&
-    (arena.category === "Crypto" ||
-      /\$\s?\d|price|close|above|below|\d+(\.\d+)?%/i.test(arena.title));
-  const kind = members.length > 1 ? "network" : priceMarket ? "price" : "event";
+  // The threshold drawing is for price markets only; the motif rules decide what a market is
+  // about, so a box-office question with a dollar figure still shows film frames.
   const motif = motifFor(arena);
+  const priceMarket = members.length < 2 && motif === "candles";
+  const kind = members.length > 1 ? "network" : priceMarket ? "price" : "event";
   return (
     <svg
       className="market-art"
