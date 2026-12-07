@@ -12,6 +12,10 @@
     {
       "path": "/api/jobs/announcements",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/jobs/keeper",
+      "schedule": "30 9 * * *"
     }
   ]
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sameOrigin, sessionUser } from "@/lib/auth";
 import { rateLimit, readState } from "@/lib/store";
 import { apiError } from "@/lib/api-error";
+import { teamTopUp, teamWallet, TOP_UP_USDC } from "@/lib/team-wallet";
 export const runtime = "nodejs";
 
 /**
@@ -32,10 +33,18 @@ export async function POST(req: NextRequest) {
       signature?: string;
       error?: string;
     };
-    if (response.status === 429)
-      throw Error("This wallet already received test USDC in the last hour. Try again later.");
-    if (!response.ok || !body.ok)
+    if (!response.ok || !body.ok) {
+      // PREDICT's faucet is capped or down: fall back to a small top-up from the team's
+      // devnet wallet, once per wallet per day, so an invited friend can still join.
+      if (teamWallet()) {
+        await rateLimit(`team-top-up:${wallet}`, 1, 24 * 3600_000);
+        const signature = await teamTopUp(wallet);
+        return NextResponse.json({ amount: TOP_UP_USDC, sol: 0.02, signature, source: "team" });
+      }
+      if (response.status === 429)
+        throw Error("The devnet faucet has reached its limit for now. Try again later, or ask the person who invited you to send test USDC.");
       throw Error(body.error || "The devnet faucet is unavailable right now. Try again shortly.");
+    }
     return NextResponse.json({
       amount: body.amount ?? 1000,
       sol: body.sol ?? 0,

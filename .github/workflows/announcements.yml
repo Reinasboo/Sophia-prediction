@@ -1,4 +1,4 @@
-name: Deliver Sophia announcements
+name: Sophia scheduled jobs
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -24,3 +24,13 @@ jobs:
             --request POST \
             --header "Authorization: Bearer $SOPHIA_CRON_SECRET" \
             "$SOPHIA_APP_URL/api/jobs/announcements"
+      - name: Keep markets moving and send lifecycle reminders
+        if: always()
+        env:
+          SOPHIA_APP_URL: ${{ secrets.SOPHIA_APP_URL }}
+          SOPHIA_CRON_SECRET: ${{ secrets.SOPHIA_CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            --request POST \
+            --header "Authorization: Bearer $SOPHIA_CRON_SECRET" \
+            "$SOPHIA_APP_URL/api/jobs/keeper"

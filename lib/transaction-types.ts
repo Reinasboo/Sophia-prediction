@@ -2,6 +2,8 @@ export const TRANSACTION_KINDS = [
   "create-vault",
   "commit-yes",
   "commit-no",
+  "seed-yes",
+  "seed-no",
   "launch",
   "buy-yes",
   "buy-no",

@@ -80,6 +80,16 @@ The card (`/api/card/[id]`, rendered with `next/og`) shows the question, a split
 
 Activation: set `APP_URL` to the public HTTPS origin (wallet callbacks and card images use it), then rerun `scripts/activate-platforms.ts` to register `/bet` in Telegram and the `bet` subcommand in Discord. Discord cards that stay up to date need the bot in the server with Send Messages permission; without it, the card is posted as the command reply and is not refreshed.
 
+## Keeping markets moving
+
+- **Instant test wallet:** a devnet-only wallet created in the browser (`lib/burner-wallet.ts`) and funded automatically with test USDC. It is the fastest path to a first bet for people arriving from a chat. The key never leaves the browser.
+- **Test funds:** `/api/wallet/faucet` claims from PREDICT's faucet. When that faucet is capped, it falls back to a 25 USDC and 0.02 SOL top-up from the team wallet, once per wallet per day.
+- **Opening liquidity:** creators can seed equal USDC on YES and NO (`seed-yes`, `seed-no`) so a pool can launch near even odds. Seeds are not predictions.
+- **Keeper** (`lib/keeper.ts`): it settles resolved pools and voids pools nobody resolved after the grace period, both steps PREDICT opens to anyone. It also launches pools the team owns, and records trading markets launched elsewhere. It never resolves.
+- **Reminders** (`lib/reminders.ts`): Telegram direct messages, once per person, market and event. They cover funding closing within the hour, a missing pool, launch-ready, trading open, resolution due, and resolved with a payout to check.
+- **Scheduling:** `/api/jobs/keeper` (Bearer `CRON_SECRET`) runs the keeper, then the reminders. It runs from a daily Vercel cron, the five-minute GitHub workflow (which needs GitHub Actions billing in good standing), and a background sweep after normal page loads, at most every five minutes, on Vercel only.
+- **Configuration:** `TEAM_WALLET_SECRET` holds the team's devnet key as base58 or a JSON byte array. Without it, the keeper only records launches and the faucet has no fallback.
+
 ## Jupiter
 
 https://perps-api.jup.ag/v2/docs

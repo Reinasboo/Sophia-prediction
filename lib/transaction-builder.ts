@@ -187,7 +187,23 @@ export async function buildTransaction(
       voidEligibleAt:
         vault.marketEndTs.toNumber() + vault.voidGraceSecs.toNumber(),
     });
-    if (input.kind === "commit-yes" || input.kind === "commit-no") {
+    if (input.kind === "seed-yes" || input.kind === "seed-no") {
+      // Opening liquidity: the creator commits to both sides so the pool can launch near
+      // even odds. A seed is not a prediction, so no forecast record is written.
+      if (!creator || !vault.authority.equals(wallet))
+        throw Error("Only the market's creator can seed its opening liquidity");
+      if (Date.now() >= vault.commitEndTs.toNumber() * 1000 || vault.launched)
+        throw Error("Funding has closed for this pool");
+      amountAtomic = usdcAtomic(input.amount);
+      await ata(mint);
+      instruction = await client.ix.betCommit({
+        signer: wallet,
+        betVault: vaultKey,
+        side: input.kind === "seed-yes" ? "yes" : "no",
+        amount: BigInt(amountAtomic),
+        collateralMint: mint,
+      });
+    } else if (input.kind === "commit-yes" || input.kind === "commit-no") {
       amountAtomic = usdcAtomic(input.amount);
       const side = input.kind === "commit-yes" ? "YES" : "NO";
       const action = input.layer === "event" ? "predict" : "sophia";

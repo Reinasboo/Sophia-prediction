@@ -37,6 +37,8 @@ This repository is Sophia, a Solana devnet prediction-market product organized a
 - Preserve the original forecast and its timestamp. Mindshift and later evidence append history; they never rewrite the initial conviction or its score.
 - Sealed reasoning stays private until the reveal rules allow it. Public chain proofs contain hashes, not private reasoning.
 - The server never requests or stores a participant's secret key. Every financial action requires explicit external-wallet approval and chain verification.
+  - Exception, devnet only: the **instant test wallet** (`lib/burner-wallet.ts`) is generated in the participant's browser and stored only there. Sophia's server still never receives the key. It signs only on devnet, only transactions whose fee payer is that wallet, and only after Sophia's in-app review dialog and the server's simulation and verification.
+  - The **team wallet** (`TEAM_WALLET_SECRET`, `lib/team-wallet.ts`) is the team's own devnet operations key, never a participant's. It funds test top-ups when PREDICT's faucet is capped, and the keeper uses it only for steps PREDICT opens to anyone (settle, void) and for launching pools the team owns. It never resolves markets.
 - Never label test fixtures, examples, unverified provider responses, or unfunded markets as live activity. Do not claim mainnet usage, trustless event resolution, wallet-wide exposure, or verified liquidity without direct evidence.
 - Provider availability can change. Fail closed when prices, chain reads, signatures, evidence, authorization or transaction status are missing or ambiguous.
 - Write for a person making a consequential decision. Prefer plain language, concise labels, explicit consequences and recoverable errors over internal jargon.

@@ -519,8 +519,9 @@ export default function Sophia() {
   useEffect(() => {
     // A Telegram or Discord Mini App can reload; keep a phone-wallet connection made earlier.
     if (!me?.wallet || walletName) return;
-    import("@/lib/wallet").then(({ restoreRelayWallet }) => {
-      const restored = restoreRelayWallet(me.wallet);
+    import("@/lib/wallet").then(async ({ restoreRelayWallet, restoreBurnerWallet }) => {
+      const restored =
+        restoreRelayWallet(me.wallet) || (await restoreBurnerWallet(me.wallet));
       if (restored) setWalletName(restored);
     });
   }, [me?.wallet, walletName]);
@@ -703,7 +704,10 @@ export default function Sophia() {
               // Discord, claim test USDC for them once per wallet; elsewhere the button stays manual.
               const { currentHost } = await import("@/lib/host");
               const flag = `sophia-faucet:${me?.id || "me"}`;
-              if (currentHost() !== "browser" && !localStorage.getItem(flag)) {
+              if (
+                (currentHost() !== "browser" || name === "Instant test wallet") &&
+                !localStorage.getItem(flag)
+              ) {
                 localStorage.setItem(flag, String(Date.now()));
                 fetch("/api/wallet/faucet", { method: "POST" })
                   .then(async (r) => {
@@ -842,7 +846,20 @@ export default function Sophia() {
             <span>
               {a.members.length} {a.members.length === 1 ? "member" : "members"}
             </span>
-            <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>
+            {(() => {
+              // When something last happened in this market: joins, evidence, predictions.
+              const last = (data?.activity || [])
+                .filter((x) => x.arenaId === a.id)
+                .reduce((m, x) => Math.max(m, Date.parse(x.created)), 0);
+              const ago = clock - last;
+              if (!last || ago > 48 * 3600_000)
+                return <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>;
+              const label =
+                ago < 3600_000
+                  ? `${Math.max(1, Math.round(ago / 60_000))}m`
+                  : `${Math.round(ago / 3600_000)}h`;
+              return <span className="market-card-active">Active {label} ago</span>;
+            })()}
             <span className="market-card-time">
               <Clock size={12} aria-hidden="true" />
               {time(a.deadline)}
@@ -1056,6 +1073,10 @@ export default function Sophia() {
           <div className="room-meta">
             <Avatar name={a.group} />
             <strong>{a.group}</strong>
+            <span>·</span>
+            <button className="resolver-link" onClick={() => setTab("Rules")}>
+              Resolved by {memberName(a.creatorId)}, with evidence
+            </button>
             <span>·</span>
             <Users size={14} />
             <span>
@@ -1995,7 +2016,7 @@ export default function Sophia() {
                   ],
                   [
                     "Resolution authority",
-                    "The creator resolves the USDC pool with supporting evidence. Members can challenge the accuracy record within 24 hours. A review cannot reverse a final on-chain payout.",
+                    `${memberName(a.creatorId)}, the creator, is the published resolver on PREDICT; there is no on-chain oracle. Safeguards: resolving requires an HTTPS evidence link and a reason; the on-chain outcome must match before Sophia records it; a combination resolves only when every linked market has a verified outcome; members can challenge the record within 24 hours. If nobody resolves the market within the grace period after its deadline, anyone can void the pool and every committer can reclaim their USDC. Sophia's keeper does this automatically. A review cannot reverse a final on-chain payout.`,
                   ],
                   [
                     "Original conviction",

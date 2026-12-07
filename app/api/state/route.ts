@@ -1,10 +1,29 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { rateLimit } from "@/lib/store";
+import { runKeeper } from "@/lib/keeper";
+import { sweepReminders } from "@/lib/reminders";
 import { publicState } from "@/lib/services";
 import { sessionUser } from "@/lib/auth";
 import { siteOrigin } from "@/lib/site-metadata";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
+  // Lifecycle work rides on normal traffic, at most once every five minutes across all
+  // instances, after the response is sent: keeper duties first, then reminders.
+  after(async () => {
+    if (!process.env.VERCEL && process.env.LIFECYCLE_SWEEP !== "on") return;
+    try {
+      await rateLimit("lifecycle-sweep", 1, 5 * 60_000);
+    } catch {
+      return;
+    }
+    try {
+      await runKeeper();
+      await sweepReminders();
+    } catch (error) {
+      console.error("Lifecycle sweep failed", (error as Error).message);
+    }
+  });
   try {
     return NextResponse.json(
       {

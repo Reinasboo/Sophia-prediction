@@ -155,8 +155,10 @@ export function ChainArena({
       setChain(j);
       await refresh();
       notify("USDC pool verified on Solana devnet");
+      return true;
     } catch (e) {
       fail((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -269,6 +271,39 @@ export function ChainArena({
                   {new Date(chain.commitEndTs * 1000).toLocaleString()}
                 </strong>
               </div>
+              {creator &&
+                !market &&
+                !chain.launched &&
+                clock < chain.commitEndTs * 1000 && (
+                  <div className="seed-liquidity">
+                    <strong>Opening liquidity</strong>
+                    <p className="fine-print">
+                      Commit the same amount to YES and NO so the pool can launch
+                      near even odds without waiting for both sides to fill. A seed
+                      is not a prediction.
+                    </p>
+                    <label className="field">
+                      USDC on each side
+                      <select value={amount} onChange={(e) => setAmount(e.target.value)}>
+                        {[1, 2, 5, 10, 25].map((n) => (
+                          <option key={n} value={n}>
+                            {n} USDC
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      className="button secondary small"
+                      disabled={busy || !walletConnected || !user.wallet}
+                      onClick={async () => {
+                        if (await run("seed-yes")) await run("seed-no");
+                      }}
+                    >
+                      Seed both sides
+                    </button>
+                  </div>
+                )}
               {chain.market && (
                 <div className="data-row">
                   <span>YES market price</span>

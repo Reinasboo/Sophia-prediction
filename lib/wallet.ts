@@ -29,6 +29,10 @@ const MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 let selected: { wallet: Wallet; account: WalletAccount } | undefined;
 /** A mobile wallet connected through the deeplink relay (Telegram, Discord, phones). */
 let relayed: RelaySession | undefined;
+/** The instant devnet test wallet held in this browser. */
+let burner: { address: string } | undefined;
+const RPC =
+  process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com";
 const relayIcon = (fill: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="7" fill="${fill}"/><rect x="7" y="9" width="14" height="11" rx="2.5" fill="none" stroke="#111113" stroke-width="1.6"/><path d="M16 14.5h5" stroke="#111113" stroke-width="1.6"/><circle cx="17" cy="14.5" r="1" fill="#111113"/></svg>`)}`;
 type Connect = {
@@ -220,6 +224,25 @@ export function walletOptions(): WalletOption[] {
     detail: "Browser extension",
   }));
   const host = currentHost();
+  const instant: WalletOption = {
+    name: "Instant test wallet",
+    icon: relayIcon("#a9c9b1"),
+    detail: "Devnet only. Created in this browser and funded with test USDC",
+    connect: async () => {
+      const { ensureBurner, burnerSignMessage } =
+        await import("./burner-wallet");
+      const k = ensureBurner();
+      const address = k.publicKey.toBase58();
+      await verifyOwnership(address, async (message) =>
+        burnerSignMessage(message),
+      );
+      burner = { address };
+      selected = undefined;
+      relayed = undefined;
+      forgetRelay();
+      return "Instant test wallet";
+    },
+  };
   const mobile = (["phantom", "solflare"] as RelayProvider[]).map(
     (provider) => ({
       name: `${PROVIDER_NAMES[provider]} app`,
@@ -236,9 +259,19 @@ export function walletOptions(): WalletOption[] {
       },
     }),
   );
+  // People arriving from a chat or without a wallet extension see the instant option first.
   return host === "browser" && injected.length
-    ? [...injected, ...mobile]
-    : [...mobile, ...injected];
+    ? [...injected, ...mobile, instant]
+    : [instant, ...mobile, ...injected];
+}
+
+/** Restore the instant test wallet when it is the one verified on this profile. */
+export async function restoreBurnerWallet(expectedAddress?: string) {
+  const { burnerAddress } = await import("./burner-wallet");
+  const address = burnerAddress();
+  if (address && (!expectedAddress || address === expectedAddress))
+    burner = { address };
+  return burner ? "Instant test wallet" : "";
 }
 
 /** Restore a relay connection made earlier in this tab (Mini Apps can reload). */
@@ -250,6 +283,7 @@ export function restoreRelayWallet(expectedAddress?: string) {
 }
 export async function disconnectWallet() {
   relayed = undefined;
+  burner = undefined;
   forgetRelay();
   if (selected) {
     const feature = selected.wallet.features["standard:disconnect"] as
@@ -355,10 +389,16 @@ export async function protocolAction(
     strategy?: { id: string; legId: string; attempt: number };
   },
 ) {
-  if (!selected && !relayed) restoreRelayWallet(expectedWallet);
-  if (!selected && !relayed)
+  if (!selected && !relayed && !burner) restoreRelayWallet(expectedWallet);
+  if (!selected && !relayed && !burner)
+    await restoreBurnerWallet(expectedWallet);
+  if (!selected && !relayed && !burner)
     throw Error("Connect and verify your devnet wallet first");
-  const address_ = selected ? selected.account.address : relayed!.address;
+  const address_ = selected
+    ? selected.account.address
+    : relayed
+      ? relayed.address
+      : burner!.address;
   if (expectedWallet && address_ !== expectedWallet)
     throw Error("Reconnect the wallet verified on your Sophia profile first");
   if (!context) {
@@ -385,7 +425,8 @@ export async function protocolAction(
   if (!TRANSACTION_KINDS.includes(kind as (typeof TRANSACTION_KINDS)[number]))
     throw Error("Unsupported transaction action");
   const active = selected,
-    relay = relayed;
+    relay = relayed,
+    instant = burner;
   return executeWalletTransaction(
     {
       kind: kind as (typeof TRANSACTION_KINDS)[number],
@@ -398,20 +439,29 @@ export async function protocolAction(
     },
     async (unsigned) => {
       const transaction = new Uint8Array(Buffer.from(unsigned, "base64"));
-      const signedBytes = relay
+      const signedBytes = instant
         ? new Uint8Array(
             Buffer.from(
-              await signWithRelay(relay, unsigned, transactionLabel(kind)),
+              await (
+                await import("./burner-wallet")
+              ).burnerSignTransaction(unsigned, RPC),
               "base64",
             ),
           )
-        : (
-            await feature!.signTransaction({
-              account: active!.account,
-              transaction,
-              chain: "solana:devnet",
-            })
-          )[0].signedTransaction;
+        : relay
+          ? new Uint8Array(
+              Buffer.from(
+                await signWithRelay(relay, unsigned, transactionLabel(kind)),
+                "base64",
+              ),
+            )
+          : (
+              await feature!.signTransaction({
+                account: active!.account,
+                transaction,
+                chain: "solana:devnet",
+              })
+            )[0].signedTransaction;
       const tx = VersionedTransaction.deserialize(signedBytes);
       const before = VersionedTransaction.deserialize(transaction);
       const integrity = validateWalletModifiedTransaction(before, tx);
@@ -422,9 +472,7 @@ export async function protocolAction(
         );
       }
       if (integrity.priorityFeeLamports > 0n) {
-        const feeSol = (Number(integrity.priorityFeeLamports) / 1e9).toFixed(
-          9,
-        );
+        const feeSol = (Number(integrity.priorityFeeLamports) / 1e9).toFixed(9);
         const maxFeeSol = (
           Number(MAX_WALLET_PRIORITY_FEE_LAMPORTS) / 1e9
         ).toFixed(9);
@@ -457,6 +505,8 @@ function transactionLabel(kind: string) {
   const labels: Record<string, string> = {
     "commit-yes": "Back YES with USDC",
     "commit-no": "Back NO with USDC",
+    "seed-yes": "Seed YES liquidity",
+    "seed-no": "Seed NO liquidity",
     "create-vault": "Set up the USDC pool",
     launch: "Open trading",
     "buy-yes": "Buy YES",
