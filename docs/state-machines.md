@@ -1,6 +1,6 @@
 # Runtime lifecycle and trust boundaries
 
-USDC is the only participation currency, following the user’s December 3, 2026 instruction. Solana devnet is the active network. No internal spendable balance or reward currency exists. Earlier point records remain historical and cannot receive new stakes.
+USDC is the only participation currency, following the December 3, 2026 product decision. Solana devnet is the active network. No internal spendable balance or reward currency exists. Earlier point records remain historical and cannot receive new stakes.
 
 ## Event pool
 

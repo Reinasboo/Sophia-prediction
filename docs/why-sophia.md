@@ -35,6 +35,17 @@ This makes a market connection inspectable instead of decorative. The visual net
 
 A combination defines two to four source markets, a required YES or NO outcome for each, an `ALL` or `ANY` operator and a bounded observation window. The application checks source eligibility and requires matching outcomes before settlement. Missing, disputed, voided or conflicting sources keep the combination unresolved.
 
+## Why the network runs on the pm-AMM
+
+Connected markets multiply the liquidity problem. One event can produce a dozen action, consequence and combination markets, and most of them are long-tail. An order book needs active makers in each one, and LMSR needs a subsidy from every creator. Neither scales to markets that any participant can open.
+
+PREDICT's pm-AMM solves this in two steps:
+
+- **Funding sets the opening price.** Each market opens as a Bet Vault. Participants commit USDC to YES or NO, and those commitments set the opening price and seed liquidity at launch.
+- **Liquidity follows the deadline.** Liquidity scales as `L_eff = L0·√(T−t)`, so liquidity providers face uniform loss-versus-rebalancing as resolution approaches. A constant-product pool instead exposes them to growing losses near expiry.
+
+Unlike a parimutuel pool, participants get a continuous price and can sell before resolution. That is what a reasoning surface needs: every node in the network has a price you can read and a position you can enter or exit.
+
 ## Built around consequential boundaries
 
 - Each market has its own USDC pool, liquidity, membership, deadline and resolution.

@@ -1,6 +1,6 @@
 # Sophia product design refinement — December 4, 2026
 
-The user requested Inspora as the design reference. Inspected references:
+Design reference: Inspora. Inspected references:
 
 - [Dark dashboard, Divan Raj](https://www.inspora.design/posts/dark-dashboard): quiet dark surfaces, a compact navigation rail, deliberate type hierarchy and scoped controls around data.
 - [Interactive cards, Zsolt Kacso](https://www.inspora.design/posts/interactive-cards): cream/ink/orange contrast and state changes that explain an interaction rather than decorate it.

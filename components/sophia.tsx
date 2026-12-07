@@ -60,6 +60,7 @@ import {
   MARKET_DIMENSIONS,
   DIMENSION_COPY,
   networkRoot,
+  networkMembers,
   type MarketDimension,
 } from "@/lib/market-network";
 import { formatUsdc } from "@/lib/usdc";
@@ -74,6 +75,7 @@ import { DeveloperKeys } from "./developer-keys";
 import { ResearchAgent } from "./research-agent";
 import { SourceRadar } from "./source-radar";
 import { DiscoverFeature } from "./discover-feature";
+import { NetworkHero, featuredNetwork, marketState } from "./network-hero";
 import { WorkspaceStart } from "./workspace-start";
 import { CreateArena } from "./create-arena";
 import { MarketHistory } from "./market-history";
@@ -722,90 +724,67 @@ export default function Sophia() {
                 a.stage !== "VOIDED")),
         );
   function card(a: Arena) {
+    const saved = !!data?.templates.some((t) => t.arena.id === a.id);
+    const root = a.parentArenaId ? networkRoot(a, data?.arenas || []) : null;
+    const relation = root
+      ? {
+          event: "Outcome of",
+          action: "Response to",
+          consequence: "Consequence of",
+          correlation: "Combination in",
+        }[a.marketDimension || "event"]
+      : null;
+    const state = marketState(a, clock);
+    const hasSignal = a.snapshot?.share !== undefined || a.crowd !== undefined;
     return (
-      <article className="arena-card" key={a.id}>
-        <div className="card-visual">
+      <article className="arena-card market-card" key={a.id}>
+        <div className="market-card-head">
+          <span className="market-card-context">
+            {root ? (
+              <>
+                {relation}{" "}
+                <button onClick={() => go(`/arena/${root.id}`)}>
+                  {root.title}
+                </button>
+              </>
+            ) : (
+              <>
+                {a.category}
+                {a.source === "polymarket" && " from Polymarket"}
+              </>
+            )}
+          </span>
           <button
-            className="card-art-button"
-            onClick={() => go(`/arena/${a.id}`)}
-            aria-label={`Open ${a.title}`}
+            className={`card-bookmark ${saved ? "saved" : ""}`}
+            aria-label={`${saved ? "Saved" : "Save"} arena: ${a.title}`}
+            aria-pressed={saved}
+            onClick={() =>
+              perform(
+                saved ? "template-remove" : "template",
+                { arenaId: a.id },
+                saved
+                  ? "Arena removed from your templates"
+                  : "Arena saved to your templates",
+              )
+            }
           >
-            <ArenaArt kind={a.image} />
+            <Bookmark size={15} />
           </button>
-          <div className="art-topline">
-            <Badge
-              tone={
-                a.stage === "SOPHIA_OPEN"
-                  ? "violet"
-                  : a.stage === "COMMITMENT_OPEN"
-                    ? "orange"
-                    : "green"
-              }
-            >
-              {a.stage === "COMMITMENT_OPEN" ? (
-                <Lock size={10} />
-              ) : (
-                <Radio size={10} />
-              )}{" "}
-              {stageLabel(a, clock)}
-            </Badge>
-            <button
-              className={`card-bookmark ${data?.templates.some((t) => t.arena.id === a.id) ? "saved" : ""}`}
-              aria-label={`${data?.templates.some((t) => t.arena.id === a.id) ? "Saved" : "Save"} arena: ${a.title}`}
-              aria-pressed={!!data?.templates.some((t) => t.arena.id === a.id)}
-              onClick={() =>
-                perform(
-                  data?.templates.some((t) => t.arena.id === a.id)
-                    ? "template-remove"
-                    : "template",
-                  { arenaId: a.id },
-                  data?.templates.some((t) => t.arena.id === a.id)
-                    ? "Arena removed from your templates"
-                    : "Arena saved to your templates",
-                )
-              }
-            >
-              <Bookmark size={15} />
-            </button>
-          </div>
         </div>
-        <div className="card-body">
-          <div className="eyebrow card-category">
-            {a.category}
-            <span>
-              {a.source === "polymarket"
-                ? "POLYMARKET"
-                : a.source === "private"
-                  ? "PRIVATE ROOM"
-                  : "ORIGINAL ARENA"}
-            </span>
-          </div>
-          <button className="card-title" onClick={() => go(`/arena/${a.id}`)}>
-            {a.title}
-          </button>
-          <Conviction a={a} compact />
-          <div className="card-footer">
-            <span className="avatar-stack">
-              {a.members.slice(0, 3).map((id, i) => (
-                <Avatar
-                  key={id}
-                  name={
-                    data?.profiles.find((p) => p.id === id)?.name || "Member"
-                  }
-                  size={23}
-                  index={i}
-                />
-              ))}
-              <span>
-                {a.members.length}{" "}
-                {a.members.length === 1 ? "member" : "members"}
-              </span>
-            </span>
-            <span>
-              <Clock size={12} />
-              {time(a.deadline)}
-            </span>
-          </div>
+        <button className="card-title" onClick={() => go(`/arena/${a.id}`)}>
+          {a.title}
+        </button>
+        {hasSignal && <Conviction a={a} compact />}
+        <div className="market-card-foot">
+          <span className={`market-state ${state.tone}`}>{state.text}</span>
+          <span>
+            {a.members.length} {a.members.length === 1 ? "member" : "members"}
+          </span>
+          <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>
+          <span className="market-card-time">
+            <Clock size={12} aria-hidden="true" />
+            {time(a.deadline)}
+          </span>
         </div>
       </article>
     );
@@ -827,7 +806,6 @@ export default function Sophia() {
   ) => (
     <div className="page-heading">
       <div>
-        <div className="eyebrow accent">{kicker}</div>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -968,6 +946,7 @@ export default function Sophia() {
     const joined = a.members.includes(me?.id || "");
     const predictionCount =
       data?.predictions.filter((p) => p.arenaId === a.id).length || 0;
+    const root = a.parentArenaId ? networkRoot(a, data?.arenas || []) : null;
     const canReveal =
       predictionCount >= a.minimum &&
       (clock >= Date.parse(a.commitDeadline) ||
@@ -977,12 +956,32 @@ export default function Sophia() {
         <div className="breadcrumbs">
           <button onClick={() => go("/")}>Discover</button>
           <ChevronRight size={12} />
-          <span>{a.group}</span>
+          {root ? (
+            <button onClick={() => go(`/arena/${root.id}`)}>
+              {root.title}
+            </button>
+          ) : (
+            <span>{a.group}</span>
+          )}
         </div>
         <div className="detail-heading">
           <div className="detail-kicker">
-            <Badge tone="orange">{a.category}</Badge>
-            <Badge tone="green">{stageLabel(a, clock)}</Badge>
+            {root && (
+              <Badge>
+                {
+                  {
+                    event: "Outcome",
+                    action: "Response",
+                    consequence: "Consequence",
+                    correlation: "Combination",
+                  }[a.marketDimension || "event"]
+                }
+              </Badge>
+            )}
+            <Badge>{a.category}</Badge>
+            <Badge tone={`state ${marketState(a, clock).tone}`}>
+              {stageLabel(a, clock)}
+            </Badge>
             {a.visibility === "public" && a.currency === "USDC" && (
               <Badge>Public market</Badge>
             )}
@@ -1122,7 +1121,6 @@ export default function Sophia() {
                 <section className="panel conviction-panel">
                   <div className="section-heading">
                     <div>
-                      <div className="eyebrow">THE GROUP VS. THE CROWD</div>
                       <h2>Your group and the market.</h2>
                     </div>
                     <ShieldCheck size={23} className="accent" />
@@ -1305,9 +1303,6 @@ export default function Sophia() {
                 <section className="panel path-panel">
                   <div className="section-heading">
                     <div>
-                      <div className="eyebrow accent">
-                        FROM THESIS TO POSSIBILITY
-                      </div>
                       <h2>There’s more than one path.</h2>
                       <p className="muted">
                         Challenge the links, not just the final outcome.
@@ -1316,7 +1311,7 @@ export default function Sophia() {
                     <GitBranch size={26} />
                   </div>
                   <div className="path-root">
-                    <span className="eyebrow">STARTING THESIS</span>
+                    <span className="eyebrow">Starting thesis</span>
                     <h3>{a.title}</h3>
                   </div>
                   <div className="path-tree">
@@ -1425,7 +1420,6 @@ export default function Sophia() {
               <>
                 <div className="section-heading">
                   <div>
-                    <div className="eyebrow accent">THESIS / ANTITHESIS</div>
                     <h2>Evidence and discussion</h2>
                   </div>
                 </div>
@@ -1557,7 +1551,7 @@ export default function Sophia() {
             )}
             {tab === "Sophia" && (
               <section className="panel sophia-panel">
-                <div className="eyebrow accent">PRICE REACTION</div>
+                <div className="eyebrow">Price reaction</div>
                 <h2>Predict the price move after the event.</h2>
                 <p>
                   Predicting the event and understanding the reaction are
@@ -1770,9 +1764,6 @@ export default function Sophia() {
             )}
             {tab === "Results" && (
               <section className="panel">
-                <div className="eyebrow accent">
-                  A RECORD OF WHAT YOU BELIEVED
-                </div>
                 <h2>Your results</h2>
                 {a.resolution ? (
                   <>
@@ -1907,7 +1898,6 @@ export default function Sophia() {
             )}
             {tab === "Rules" && (
               <section className="panel rules-panel">
-                <div className="eyebrow accent">CLEAR BEFORE YOU COMMIT</div>
                 <h2>Arena rules</h2>
                 {me?.id === a.creatorId && !a.sample && (
                   <>
@@ -2131,7 +2121,7 @@ export default function Sophia() {
           <aside className="detail-aside">
             {a.sample ? (
               <section className="panel join-panel">
-                <div className="eyebrow accent">LEARNING EXAMPLE</div>
+                <div className="eyebrow">Learning example</div>
                 <h2>See how conviction unfolds.</h2>
                 <p>
                   This is a read-only example. Remix the question below to
@@ -2141,7 +2131,7 @@ export default function Sophia() {
             ) : !joined ? (
               <section className="panel join-panel">
                 <div className="eyebrow accent">
-                  {a.visibility === "public" ? "OPEN TO EVERYONE" : "YOUR CIRCLE IS WAITING"}
+                  {a.visibility === "public" ? "Open to everyone" : "Invite only"}
                 </div>
                 <h2>
                   {a.visibility === "public"
@@ -2169,7 +2159,7 @@ export default function Sophia() {
               predictionForm(a)
             ) : (
               <section className="panel">
-                <div className="eyebrow accent">YOUR POSITION</div>
+                <div className="eyebrow">Your position</div>
                 <h3>
                   {mine
                     ? mine.revealed
@@ -2398,12 +2388,12 @@ export default function Sophia() {
         <button className="workspace-switch" onClick={() => go("/groups")}>
           <span className="workspace-avatar">S</span>
           <div>
-            <strong>The open arena</strong>
-            <small>Your forecasting workspace</small>
+            <strong>Public markets</strong>
+            <small>USDC on Solana devnet</small>
           </div>
           <ChevronRight size={14} />
         </button>
-        <span className="nav-label">WORKSPACE</span>
+        <span className="nav-label">Workspace</span>
         <nav aria-label="Arena navigation">
           {nav
             .filter(
@@ -2454,7 +2444,7 @@ export default function Sophia() {
         </details>
         <div className="nav-divider" />
         <span className="nav-label">
-          YOUR COLLECTIVE
+          Your groups
           <button title="Create a group" onClick={() => open("group")}>
             <Plus size={14} />
           </button>
@@ -2540,7 +2530,7 @@ export default function Sophia() {
             </button>
             <span className="topbar-page">
               {arena
-                ? "Arena room"
+                ? "Market"
                 : nav.find((n) => n.path === path)?.label ||
                   {
                     "/groups": "Your group",
@@ -2653,7 +2643,7 @@ export default function Sophia() {
                   {examples && (
                     <div className="discover-heading example-discover-heading">
                       <div>
-                        <div className="eyebrow">GUIDED EXAMPLE</div>
+                        <div className="eyebrow">Guided example</div>
                         <h1>Explore a connected event network.</h1>
                         <p>
                           Follow the event, the response, the consequences and
@@ -2671,8 +2661,22 @@ export default function Sophia() {
                       explore={() => switchExamples(true)}
                       open={(id) => go(`/arena/${id}`)}
                       networks={() => go("/networks")}
+                      hasNetwork={!!featuredNetwork(data.arenas)}
                     />
                   )}
+                  {featuredNetwork(data.arenas) ? (
+                    <NetworkHero
+                      arenas={data.arenas}
+                      userId={me?.id}
+                      open={(id) => go(`/arena/${id}`)}
+                      openNetworks={() => go("/networks")}
+                      add={(parent, dimension) => {
+                        setConsequenceParent(parent);
+                        setNetworkDimension(dimension);
+                        setModal("create");
+                      }}
+                    />
+                  ) : (
                   <DiscoverFeature
                     arena={
                       data.arenas.find(
@@ -2683,11 +2687,12 @@ export default function Sophia() {
                     open={(id) => go(`/arena/${id}`)}
                     guide={() => go("/integrations")}
                   />
+                  )}
                   <div className="feed-layout" id="arena-feed">
                     <section className="arena-feed">
                       <div className="section-heading feed-title">
                         <h2>
-                          Explore the arenas
+                          All markets
                           <span className="count">{filtered.length}</span>
                         </h2>
                         <div className="feed-actions">
@@ -2802,30 +2807,15 @@ export default function Sophia() {
                     </section>
                     <aside className="discover-aside">
                       <section className="sophia-teaser">
-                        <div className="teaser-top">
-                          <span className="sophia-icon">
-                            <OrbitIcon size={20} />
-                          </span>
-                          <Badge tone="violet">SECOND-ORDER THINKING</Badge>
-                        </div>
-                        <h3>
-                          Right about the event.
-                          <br />
-                          But what happens <em>next?</em>
-                        </h3>
+                        <h3>After the result, the price reaction.</h3>
                         <p>
-                          The Sophia round tests a different kind of foresight.
+                          Once an event resolves, its creator can open a short
+                          round on how BTC, ETH or SOL moves next. It is funded
+                          and scored separately.
                         </p>
                         <button onClick={() => go("/sophia")}>
-                          Explore Sophia rounds <ChevronRight size={14} />
+                          See price-reaction rounds <ChevronRight size={14} />
                         </button>
-                        <div className="teaser-line">
-                          <span>EVENT</span>
-                          <i />
-                          <OrbitIcon size={16} />
-                          <i />
-                          <span>CONSEQUENCE</span>
-                        </div>
                       </section>
                       <section className="aside-section">
                         <div className="section-heading">
@@ -3031,18 +3021,14 @@ export default function Sophia() {
                       Create an event network <Plus size={15} />
                     </button>,
                   )}
-                  <div className="network-overview-dimensions">
-                    {MARKET_DIMENSIONS.map((d, i) => (
-                      <section key={d}>
-                        <span className="eyebrow">0{i + 1}</span>
-                        <h2>{DIMENSION_COPY[d].title}</h2>
-                        <p>{DIMENSION_COPY[d].question}</p>
-                      </section>
-                    ))}
-                  </div>
                   {data?.arenas
                     .filter((a) => !a.parentArenaId && !a.sample)
-                    .map((root) => (
+                    .map((root) => ({
+                      root,
+                      size: networkMembers(root, data.arenas).length,
+                    }))
+                    .sort((x, y) => y.size - x.size)
+                    .map(({ root }) => (
                       <MarketNetwork
                         key={root.id}
                         relationships={data.marketRelationships}
@@ -3062,7 +3048,7 @@ export default function Sophia() {
                   {!data?.arenas.some((a) => !a.parentArenaId && !a.sample) && (
                     <section className="panel network-example">
                       <span className="eyebrow accent">
-                        EXAMPLE NETWORK · NOT A LIVE MARKET
+                        Example network, not live markets
                       </span>
                       <h2>US announces new tariffs on China</h2>
                       <p>The event that creates the opportunity network.</p>
@@ -3567,9 +3553,6 @@ export default function Sophia() {
                           <div>
                             <Avatar name={me.name} size={82} />
                             <div>
-                              <div className="eyebrow accent">
-                                YOUR PREDICTION DNA
-                              </div>
                               <h1>{me.name}</h1>
                               <p>
                                 {me.bio ||
@@ -3923,7 +3906,7 @@ export default function Sophia() {
         <footer className="page-footer">
           <span>© {new Date().getFullYear()} Sophia</span>
           <a href="/brand">
-            Conviction, on record.{" "}
+            One event. Multiple connected markets.{" "}
             <span className="brand-footer-link">
               Brand assets <ArrowUpRight size={11} />
             </span>
@@ -3971,7 +3954,6 @@ export default function Sophia() {
             {modal === "onboard" && (
               <>
                 <Mark size={42} />
-                <div className="eyebrow accent">YOUR FIRST PREDICTION</div>
                 <h2>Welcome to Sophia</h2>
                 <p>
                   Choose a display name for your prediction record. Connect your
@@ -4040,9 +4022,6 @@ export default function Sophia() {
             )}
             {modal === "import" && (
               <>
-                <div className="eyebrow accent">
-                  BRING THE MARKET TO YOUR CIRCLE
-                </div>
                 <h2>
                   Same question.
                   <br />
@@ -4102,7 +4081,6 @@ export default function Sophia() {
             )}
             {modal === "group" && (
               <>
-                <div className="eyebrow accent">A NEW COLLECTIVE</div>
                 <h2>
                   Find strength in
                   <br />
@@ -4156,9 +4134,6 @@ export default function Sophia() {
             )}
             {modal === "battle" && (
               <>
-                <div className="eyebrow accent">
-                  A FRIENDLY DIFFERENCE OF OPINION
-                </div>
                 <h2>Challenge the other circle.</h2>
                 <form
                   className="inline-form"
@@ -4225,7 +4200,7 @@ export default function Sophia() {
             )}
             {modal === "wallet" && (
               <>
-                <div className="eyebrow accent">SOLANA DEVNET</div>
+                <div className="eyebrow">Solana devnet</div>
                 <h2>
                   Your wallet.
                   <br />
@@ -4284,7 +4259,6 @@ export default function Sophia() {
             )}
             {modal === "settings" && (
               <>
-                <div className="eyebrow accent">YOUR PUBLIC IDENTITY</div>
                 <h2>Make it yours.</h2>
                 <form
                   className="inline-form"

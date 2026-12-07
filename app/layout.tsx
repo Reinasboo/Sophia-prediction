@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./premium.css";
+import "./refine.css";
 import { PlatformLaunch } from "@/components/platform-launch";
 import { BRAND } from "@/lib/brand";
 import { pageMetadata, siteOrigin } from "@/lib/site-metadata";
@@ -8,9 +9,9 @@ export const viewport = { themeColor: BRAND.colors.graphite };
 export const metadata: Metadata = {
   ...pageMetadata(),
   metadataBase: siteOrigin(),
-  title: `Sophia — ${BRAND.tagline}`,
+  title: "Sophia — One event. Multiple connected markets.",
   description:
-    "A new arena for collective intelligence. Predict with your circle, challenge the crowd, and discover what happens next.",
+    "Trade what happens, who responds, what moves and what happens together: connected USDC prediction markets on Solana, powered by the PREDICT pm-AMM.",
   manifest: "/brand/site.webmanifest",
   applicationName: "Sophia",
   icons: {

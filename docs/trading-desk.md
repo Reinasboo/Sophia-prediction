@@ -26,7 +26,7 @@ The On-chain proof tab rereads protocol accounts and up to 40 application-record
 
 The report is read-only and cannot replace the actual lifecycle. It reports unique observed wallets and verified app-recorded buy input volume; it does not claim mainnet usage, all external protocol trades, collected fees or a trustless event oracle. The generic PREDICT resolver authority remains in force.
 
-Live audit on December 4 found one verified wallet, zero registered real pools, zero launched markets and zero applied financial transactions. That wallet had no devnet SOL or verified supported-USDC balance. The user is preparing two funding wallets and a third trader. This requirement remains open until their explicit wallet approvals produce verifiable receipts.
+Live audit on December 4 found one verified wallet, zero registered real pools, zero launched markets and zero applied financial transactions. That wallet had no devnet SOL or verified supported-USDC balance. Two funding wallets and a third trader are being prepared. This requirement remains open until their explicit wallet approvals produce verifiable receipts.
 
 ## Agent integration
 

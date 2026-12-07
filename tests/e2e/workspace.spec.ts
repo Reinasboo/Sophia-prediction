@@ -233,7 +233,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
   await expect(page.locator(".composer-review")).toContainText(
     "Official published release notes.",
   );
-  await expect(page.locator(".composer-review")).toContainText("INVITE ONLY");
+  await expect(page.locator(".composer-review")).toContainText("invite only");
   const state = await (await page.request.get("/api/state")).json();
   expect(
     state.arenas.some(

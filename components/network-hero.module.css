@@ -1,0 +1,236 @@
+/* The Discover hero: one real event and the markets that branch from it. */
+.hero {
+  --rail: #5c5b63;
+  --live: #a9c9b1;
+  --signal: #ff8b70;
+  margin: 8px 0 72px;
+  padding-top: 28px;
+  border-top: 1px solid #2e2e33;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  color: #a2a1a9;
+  font-size: 13px;
+}
+.all {
+  border: 0;
+  background: none;
+  color: #f1efe9;
+  font: inherit;
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #5a5960;
+  text-underline-offset: 4px;
+}
+.all:hover {
+  text-decoration-color: #f1efe9;
+}
+.event {
+  display: block;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 22px 0 0;
+  text-align: left;
+  color: #f1efe9;
+  cursor: pointer;
+}
+.event h2 {
+  margin: 0;
+  max-width: 21ch;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.event:hover h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #5a5960;
+  text-underline-offset: 8px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 20px 0 0;
+  color: #a2a1a9;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.facts time {
+  color: #f1efe9;
+}
+
+/* The tree: a trunk drops from the event onto a rail, which branches into columns. */
+.tree {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--branches), minmax(0, 1fr));
+  gap: 0 32px;
+  margin-top: 36px;
+  padding-top: 40px;
+}
+.trunk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 40px;
+  background: var(--rail);
+}
+.trunk::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.rail {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rail);
+  transform-origin: left center;
+  animation: draw 900ms cubic-bezier(0.22, 0.7, 0.15, 1) 150ms both;
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.branch {
+  position: relative;
+  padding-top: 22px;
+}
+.branch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--rail);
+}
+.branch h3 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a2a1a9;
+}
+.branch ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.branch li button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 0 14px;
+  border: 0;
+  border-bottom: 1px solid #26262a;
+  background: none;
+  color: #f1efe9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.branch li button strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.branch li button:hover strong {
+  text-decoration: underline;
+  text-decoration-color: #5a5960;
+  text-underline-offset: 3px;
+}
+.branch li button span {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.branch li button em {
+  font-style: normal;
+  color: #c9c7cd;
+  margin-right: 6px;
+}
+.branch .add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  border-bottom: 0;
+  color: #a2a1a9;
+  font-size: 13px;
+}
+.branch .add:hover {
+  color: #f1efe9;
+}
+.hero button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* State colour carries meaning: sage is tradable, paper is open, slate is waiting. */
+.live {
+  color: var(--live);
+}
+.open {
+  color: #f1efe9;
+}
+.quiet {
+  color: #a2a1a9;
+}
+.done {
+  color: #c9c7cd;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    margin-bottom: 48px;
+  }
+  .tree {
+    grid-template-columns: 1fr;
+    padding: 0 0 0 22px;
+    margin-top: 28px;
+  }
+  .trunk {
+    height: 100%;
+  }
+  .rail {
+    display: none;
+  }
+  .branch {
+    padding: 18px 0 8px;
+  }
+  .branch::before {
+    top: 27px;
+    left: -22px;
+    width: 14px;
+    height: 1px;
+  }
+  .meta {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail {
+    animation: none;
+  }
+}

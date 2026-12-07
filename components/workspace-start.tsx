@@ -22,6 +22,7 @@ export function WorkspaceStart({
   explore,
   open,
   networks,
+  hasNetwork = false,
 }: {
   state: State;
   user: Profile | null;
@@ -30,6 +31,8 @@ export function WorkspaceStart({
   explore: () => void;
   open: (id: string) => void;
   networks: () => void;
+  /** A real network is shown below, so the illustrative primer is not needed. */
+  hasNetwork?: boolean;
 }) {
   const [dimension, setDimension] = useState<MarketDimension>("event");
   const rooms = state.arenas.filter(
@@ -100,13 +103,13 @@ export function WorkspaceStart({
       <section className="workspace-brief" aria-label="Your workspace">
         <div className="workspace-brief-heading">
           <div>
-            <span className="eyebrow">YOUR EVENT DESK</span>
             <h1>{tasks.length ? "Your next moves." : "You’re up to date."}</h1>
           </div>
           <div className="workspace-brief-actions">
             <span>
-              {rooms.length} {rooms.length === 1 ? "market" : "markets"} ·{" "}
-              {originals.length} original forecasts
+              {originals.length
+                ? `${originals.length} of ${rooms.length} ${rooms.length === 1 ? "market" : "markets"} forecast`
+                : `${rooms.length} ${rooms.length === 1 ? "market" : "markets"} joined, none forecast yet`}
             </span>
             <button className="button secondary" onClick={importMarket}>
               Import market <ArrowUpRight size={14} />
@@ -138,24 +141,23 @@ export function WorkspaceStart({
       </section>
     );
   return (
-    <section className="workspace-welcome" aria-label="Get started with Sophia">
+    <section
+      className={`workspace-welcome${hasNetwork ? " compact" : ""}`}
+      aria-label="Get started with Sophia"
+    >
       <div className="workspace-welcome-story">
-        <div className="welcome-overline">
-          <span className="eyebrow">THE EVENT IS THE STARTING POINT</span>
-          <span className="welcome-index">SOPHIA / 01—04</span>
-        </div>
         <h1>
           {user ? (
             <>
               Start with a question.
               <br />
-              <em>See what follows.</em>
+              See what follows.
             </>
           ) : (
             <>
               See the event.
               <br />
-              <em>Map what follows.</em>
+              Map what follows.
             </>
           )}
         </h1>
@@ -185,15 +187,17 @@ export function WorkspaceStart({
         </div>
         <div className="workspace-assurance">
           <Check size={14} />
-          USDC markets<span>·</span>Solana devnet<span>·</span>Wallet-approved
+          USDC markets on Solana devnet. You approve every transaction in
+          your own wallet.
         </div>
       </div>
+      {!hasNetwork && (
       <div className="workspace-method network-primer">
         <div className="primer-heading">
           <span className="eyebrow">
-            <Orbit size={13} /> OPPORTUNITY NETWORK
+            <Orbit size={13} /> How a network works
           </span>
-          <span>ILLUSTRATIVE · NO LIVE MARKETS</span>
+          <span>Illustration, not live markets</span>
         </div>
         <div className="primer-map">
           <svg
@@ -260,6 +264,7 @@ export function WorkspaceStart({
           A shared event. Separate rules, liquidity and USDC pools.
         </p>
       </div>
+      )}
     </section>
   );
 }

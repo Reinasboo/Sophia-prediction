@@ -1,6 +1,6 @@
 # Blueprint coverage and acceptance status
 
-Source: all 103 pages of `Sophia.pdf`, including the original master specification and the imported-market, Telegram/Discord, custom-market, and differentiation additions.
+Source: the Sophia product specification, including the original master specification and the imported-market, Telegram/Discord, custom-market, and differentiation additions.
 
 “Implemented” below means executable code exists. Test evidence is identified separately. External integration code is not labeled live merely because it builds.
 
@@ -63,18 +63,18 @@ Source: all 103 pages of `Sophia.pdf`, including the original master specificati
 | Supabase schema/RLS | Normalized migration executes in embedded PostgreSQL; privacy/immutability tests pass |
 | Supabase runtime | Shared Supabase pooler verified live, concurrent production reads pass; aggregate runtime remains separate from the normalized migration |
 | Real PREDICT integration | Read-only program/mint/market checks verified; code uses actual installed SDK methods |
-| Wallet-signed transactions | Requires a user-connected devnet wallet and explicit signing; not performed by the agent |
+| Wallet-signed transactions | Requires a user-connected devnet wallet and explicit signing |
 | Real price observations | Key configured; provider returned HTTP 429; actual source verification remains pending |
 | Real-money participation | Inactive; only devnet test USDC is enabled. No mainnet custody/eligibility system |
 | Jupiter Perps execution | Optional per master specification; explicitly unavailable in app |
 | Mobile/accessibility | Desktop/mobile route, overflow, and discovery WCAG checks pass |
 | Production build | Native Next build and TypeScript pass |
 | Container deployment | Docker/Compose files provided; Docker unavailable on this workstation |
-| Public deployment | Vercel CLI production deployment verified at https://www.sophiax402.dev and https://sophia-prediction.vercel.app |
+| Public deployment | Vercel CLI production deployment verified at https://sophia-prediction.vercel.app |
 | Public repository | Published to Reinasboo/Sophia-prediction; commit author reinasboo |
-| Hackathon submission | README, integration report, tests, demo/deployment docs prepared; pitch recording, actual transaction evidence, submission form remain external steps |
+| Hackathon submission | README, integration report, tests, demo/deployment docs and pitch film prepared; funded on-chain lifecycle evidence and the submission form remain open |
 | Independent audit/legal approval | Not claimed |
 
 ## Completion boundary
 
-The USDC prediction application and its major interfaces are delivered in source. The complete 103-page long-term vision is **not** claimed complete. The table explicitly records unimplemented expansion features, the normalized-storage migration boundary, and missing external acceptance evidence. The remaining external steps must be performed with real credentials, a user-approved devnet wallet, and the selected deployment target.
+The USDC prediction application and its major interfaces are delivered in source. The complete long-term specification is **not** claimed complete. The table explicitly records unimplemented expansion features, the normalized-storage migration boundary, and missing external acceptance evidence. The remaining external steps must be performed with real credentials, a user-approved devnet wallet, and the selected deployment target.

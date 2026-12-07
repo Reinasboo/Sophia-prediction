@@ -28,7 +28,7 @@ export function ArenaInvitation({
     <section className="arena-invitation">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">ROOM ACCESS</span>
+          <span className="eyebrow">Room access</span>
           <h3>Your invitation link</h3>
         </div>
         <Link2 size={20} />

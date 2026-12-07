@@ -86,7 +86,7 @@ export function InvitationLanding({
       <div className="invitation-symbol">
         <LockKeyhole size={27} />
       </div>
-      <span className="eyebrow">YOU’RE INVITED</span>
+      <span className="eyebrow">You’re invited</span>
       {loading ? (
         <>
           <h1>Opening your invitation…</h1>

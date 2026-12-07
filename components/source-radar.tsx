@@ -33,7 +33,6 @@ export function SourceRadar({
     <section className="panel source-radar">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">AHEAD OF THE QUESTION</div>
           <h2>Bring the next event into focus.</h2>
         </div>
         <Radio size={28} />

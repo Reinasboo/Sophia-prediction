@@ -18,8 +18,8 @@ const imageAlt =
   "The Sophia split-S logo and wordmark with the line “Conviction, on record.”";
 export function pageMetadata(
   path = "/",
-  title = `Sophia — ${BRAND.tagline}`,
-  description = "Form an independent conviction with your circle, compare it with the crowd, and forecast what comes next.",
+  title = "Sophia — One event. Multiple connected markets.",
+  description = "Trade what happens, who responds, what moves and what happens together: connected USDC prediction markets on Solana, powered by the PREDICT pm-AMM.",
   privatePage = false,
 ): Metadata {
   const origin = siteOrigin(),

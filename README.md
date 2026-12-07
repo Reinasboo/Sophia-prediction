@@ -2,69 +2,97 @@
 
 **One event. Multiple connected markets.**
 
-[Open Sophia](https://www.sophiax402.dev) · Solana devnet · USDC
-
-Sophia is a multiplayer prediction-market product built around the way real events unfold. It connects forecasts about what happens, who responds, what changes, and which outcomes arrive together—while preserving independent rules, USDC pools and resolution for every market.
-
-## The opportunity network
+[Open Sophia](https://sophia-prediction.vercel.app) · Built on Solana · Powered by the PREDICT pm-AMM · USDC on devnet
 
 ![Sophia's connected market network on desktop](docs/screenshots/event-network-desktop.png)
 
-*Connected event network from an illustrative acceptance workspace.*
+## The problem
 
-![Sophia's connected market network on mobile](docs/screenshots/event-network-mobile.png)
+News arrives in chains. "US announces new tariffs on China" leads to questions about retaliation, a Federal Reserve response, gold and the yuan. Prediction markets today list each of those as an unrelated question, if they list them at all. Someone with a view on how an event will unfold has to hunt for scattered markets, can't see how their positions relate, and usually has nowhere to trade the second-order questions, which are often the interesting ones.
 
-*The same illustrative workspace at a mobile viewport.*
+## Who it is for
 
-Each event opens four distinct market dimensions:
+People who follow fast-moving macro, policy and crypto events and want to trade the consequences, not only the headline. It is also for the Telegram groups and Discord servers where those people already argue about what happens next.
+
+## What Sophia does
+
+Sophia makes the **event** the workspace. Around one event, anyone can open markets in four dimensions:
 
 | Dimension | The question |
 | --- | --- |
 | **Event** | What will happen? |
 | **Action** | What will an actor do in response? |
 | **Consequence** | What will move or change? |
-| **Combination** | Which outcomes happen together, in what direction, and within what window? |
+| **Combination** | Which outcomes happen together, in what direction, within what window? |
 
-Participants can inspect evidence-backed relationships, map their connected-wallet exposure, save multi-market strategies, monitor catalysts, and follow updates. A relationship is an explicit thesis—not proof of causation. A strategy organizes separate positions; it does not transfer funds or promise atomic execution.
+Every market is a real PREDICT pm-AMM market with its own USDC pool, rules and resolution. On top of those markets, Sophia adds:
 
-## What makes Sophia distinct
+- **Network map**: the event, its child markets, and evidence-backed relationships between them (causal, conditional, correlated, contradictory or sequential), each with confidence and invalidation conditions.
+- **Combination markets**: two to four source markets with required YES/NO outcomes, `ALL`/`ANY` logic and an observation window.
+- **Event desk**: multi-market strategies with per-leg live quotes, wallet exposure grouped by event, catalyst monitoring and followed-event updates.
+- **Conviction record**: each user's original forecast is hashed and timestamped, and can be anchored on Solana with a memo. Later updates append to the history instead of rewriting it.
+- **Where users already are**: Telegram bot and Mini App, Discord bot and Activity, a scoped developer API, and a TypeScript SDK for agents.
 
-Prediction markets usually begin and end with an isolated question. Sophia makes the event itself the workspace. It preserves the original forecast and its timestamp, then lets participants reason across the event's response, consequences and combinations. The result is a more legible opportunity network: users can see how their thesis is structured, what evidence supports it, what could invalidate it and how the markets remain financially independent.
+## Why the pm-AMM
 
-Original conviction, crowd reference, later updates and consequence scores remain separate. This gives participants a durable record of what they first believed without retroactively rewriting their forecast when new information arrives.
+A network of connected markets only works if every child market can have liquidity on day one, without a professional market maker for each one.
 
-Read the full [product thesis](docs/why-sophia.md), [architecture](docs/architecture.md) and [technical guide](docs/technical-guide.md).
+- **Crowd-seeded launch.** Each market starts as a PREDICT Bet Vault. Participants commit USDC to YES or NO during a funding window, and that commitment sets the opening price and seeds liquidity when the market launches. Any user can open a consequence or combination market, and no outside market maker is needed.
+- **Liquidity built for dated events.** The pm-AMM scales liquidity as `L_eff = L0·√(T−t)`, so liquidity providers face uniform loss-versus-rebalancing instead of being wiped out as resolution approaches. Every Sophia market has a hard deadline, so this property matters.
+- **Compared with the alternatives:**
+  - An order book needs active makers in every long-tail market.
+  - LMSR needs a subsidy from each market's creator.
+  - A constant-product AMM prices poorly near 0 and 1 and exposes LPs to losses that grow as resolution nears.
+  - Parimutuel pools have no price before resolution and no way to exit.
+  - The pm-AMM gives continuous prices, buy and sell in both directions, and a defined payout at resolution.
 
-## Product capabilities
+The integration covers the full lifecycle in [lib/transaction-builder.ts](lib/transaction-builder.ts): `initializeBetVault`, `betCommit`, `launchBetVault`, `swap` (buy and sell YES/NO, with exact quotes including the 2% fee and slippage protection), `resolveBetVault`, `settleBetVault`, `claimBet`, `claimWinnings`, `refundBet` and `voidBetVault`. Every transaction is simulated before the wallet is asked to sign.
 
-- Responsive discovery, event workspaces, invitation-only rooms and connected-market maps.
-- Evidence-backed relationships with typed hypotheses, support/challenge, confidence, invalidation conditions and review history.
-- Combination markets with explicit YES/NO source outcomes, `ALL`/`ANY` logic and defined observation windows.
-- Private strategies, wallet-scoped exposure, catalyst monitoring, followed-event updates and lifecycle evidence.
-- Open original forecasts by default, optional sealed group forecasts, cryptographic commitment receipts, immutable snapshots and append-only Mindshift history.
-- Solana devnet USDC pools with wallet-reviewed transactions, transaction reconciliation and on-chain settlement evidence.
-- Telegram and Discord entry points sharing permission-checked product workflows.
-- A versioned developer API and fetch-only TypeScript SDK for agent access.
+## Why Solana
 
-## System design
+A strategy across a network is several independent trades, and each leg is its own wallet-approved transaction. On Solana a four-leg strategy costs a fraction of a cent and confirms in seconds. Outcome tokens are SPL tokens the user holds in their own wallet. The pm-AMM, USDC and the wallets people already use are all available there.
+
+## How it works
 
 ```mermaid
 flowchart LR
   Client[Web · Telegram · Discord · Agent] --> App[Next.js application]
   App --> Service[Validated domain services]
-  Service --> DB[(Shared PostgreSQL runtime)]
-  Service --> External[Provider adapters]
+  Service --> DB[(PostgreSQL)]
   Service --> Journal[Transaction journal]
-  Journal --> Wallet[User's external wallet]
-  Wallet --> Chain[Solana devnet · PREDICT · USDC]
+  Journal -->|simulated, exact transaction| Wallet[User's wallet]
+  Wallet --> Chain[Solana · PREDICT pm-AMM · USDC]
   Chain -->|confirmed evidence| Journal
 ```
 
-The application is authoritative for social records and workflow state. Solana is authoritative for pool balances, outcome tokens and financial settlement. Sophia prepares transactions for explicit wallet approval, then checks confirmed chain evidence before applying results. See [architecture](docs/architecture.md) for full trust boundaries and lifecycle details.
+Solana is the source of truth for pool balances, outcome tokens and payouts. Sophia prepares and simulates each transaction, the user's own wallet signs it, and Sophia applies the result only after it finds confirmed on-chain evidence. Sophia never handles private keys. Details are in [architecture](docs/architecture.md).
+
+## On-chain
+
+| | Address |
+| --- | --- |
+| PREDICT pm-AMM program | [`GV1FMGHR…TwN16y`](https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
+| Devnet USDC mint | [`3WQ8hCqT…mFPUMEWZ`](https://explorer.solana.com/address/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet) |
+| First Sophia pool (U.S.–China maritime fees) | [`7v7gNJhj…87CuPV`](https://explorer.solana.com/address/7v7gNJhjAmHi1fwzG3MzsiCWemxsvMTWRqBaMU87CuPV?cluster=devnet) |
+
+## Built during the hackathon
+
+Everything in this repository was built during the hackathon. The first commit is dated December 3, 2026. Open-source components:
+
+- the [`@pm-amm/sdk`](https://predict-pm-amm.dev/)
+- the PREDICT quote helper in [lib/predict-helpers.ts](lib/predict-helpers.ts), adapted from the PREDICT SDK reference
+- Next.js, React, `@solana/web3.js` and `@solana/spl-token`
+
+## Trust model and limits
+
+- Sophia runs on Solana devnet with test USDC.
+- A custom market is resolved by its creator through PREDICT's resolver authority. Sophia requires published resolution evidence before it prepares the resolve transaction.
+- For combination markets, Sophia's server checks that every source market has resolved as required before it allows resolution. This is application policy, not an on-chain cross-market oracle.
+- A relationship between markets is a stated thesis, not proof of causation. A strategy groups separate trades and does not execute them atomically.
 
 ## Run locally
 
-Requirements: Node.js 24 or newer. Node 26 was used for the recorded verification.
+Requires Node.js 24 or newer.
 
 ```sh
 npm ci
@@ -72,18 +100,7 @@ npm run configure:env
 npm run dev -- --port 3000
 ```
 
-Open <http://127.0.0.1:3000>. Add provider credentials to `.env.local` only for the integrations you want to exercise. Keep secrets out of source control, screenshots, logs and support requests.
-
-Run a production build locally:
-
-```sh
-npm run build
-npm run start -- --port 3000
-```
-
-Hosted production uses shared PostgreSQL. An explicitly local run uses SQLite WAL. Switching stores does not automatically copy existing data. See [deployment and operations](docs/deployment.md).
-
-## Quality and acceptance
+Open <http://127.0.0.1:3000>. A local run uses SQLite; hosted production uses PostgreSQL. See [deployment](docs/deployment.md).
 
 ```sh
 npm run typecheck
@@ -93,20 +110,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The latest recorded acceptance run passed 62 service tests and 39 browser cases, with one desktop-only mobile navigation case skipped. Coverage includes permissions, privacy, invitations, event networks, agent scopes, accessibility and desktop/mobile behavior. The [validation log](docs/validation.md) contains dated evidence; the [acceptance register](docs/pdf-acceptance.md) maps every blueprint area.
+## Documentation
 
-Sophia is deployed at [sophia-prediction.vercel.app](https://sophia-prediction.vercel.app). The product is configured for Solana devnet and uses USDC test tokens. Reviewers can find live-provider and wallet-dependent checks in the [release evidence](docs/deployment-verification.json) and [integration status](docs/requirements.md). The product documentation distinguishes automated coverage from externally approved transactions and provider acceptance.
-
-## Reviewer path
-
-1. Read [Why Sophia](docs/why-sophia.md) for the differentiated product thesis.
-2. Follow the [three-minute demo](docs/demo-script.md) through the market network and trading desk.
-3. Read the [architecture](docs/architecture.md) and [technical guide](docs/technical-guide.md) for the implementation model.
-4. Inspect [market networks](docs/market-networks.md), [trading desk](docs/trading-desk.md) and the [developer API](docs/developer-api.md) for feature behavior.
-5. Use [validation](docs/validation.md) and the [source acceptance register](docs/pdf-acceptance.md) for release evidence.
-
-For the complete documentation map, see [docs/README.md](docs/README.md). Repository guidance for coding agents is in [AGENTS.md](AGENTS.md).
-
-## Brand system
-
-Sophia's custom identity includes the split-S logo, favicon, wordmark, social artwork, typography, color tokens, vector masters and usage guide. Source assets and regeneration instructions are in [`public/brand/`](public/brand/); canonical logo geometry is in [`lib/brand.ts`](lib/brand.ts).
+- [Why Sophia](docs/why-sophia.md): product thesis
+- [Demo script](docs/demo-script.md): three-minute walkthrough
+- [Architecture](docs/architecture.md) and [technical guide](docs/technical-guide.md)
+- [Market networks](docs/market-networks.md), [trading desk](docs/trading-desk.md), [developer API](docs/developer-api.md)
+- [Validation log](docs/validation.md) and the [full documentation map](docs/README.md)

@@ -1,8 +1,8 @@
 # Sophia source acceptance register
 
-Source: `Sophia.pdf`, 103 pages, SHA-256 `e0fb53574e4b5f9c35b8a1d5bce98649ca12bf0b3af974b37c593a0fd3238c7e`.
+Source: the Sophia product specification (internal PDF), SHA-256 `e0fb53574e4b5f9c35b8a1d5bce98649ca12bf0b3af974b37c593a0fd3238c7e`.
 
-The source contains a master specification, later revisions, optional expansions, and operational acceptance tasks. The user’s December 3, 2026 instruction supersedes all point-based activation: USDC is the only supported participation currency. Wallet-free exploration and question drafts remain available; every new event/reaction prediction requires verified USDC funding. Mainnet wagering must remain inactive until its stated eligibility and operational controls exist. A passing unit test is not evidence of a live signed transaction.
+The source contains a master specification, later revisions, optional expansions, and operational acceptance tasks. The December 3, 2026 product decision supersedes all point-based activation: USDC is the only supported participation currency. Wallet-free exploration and question drafts remain available; every new event/reaction prediction requires verified USDC funding. Mainnet wagering must remain inactive until its stated eligibility and operational controls exist. A passing unit test is not evidence of a live signed transaction.
 
 ## Verified implementation
 

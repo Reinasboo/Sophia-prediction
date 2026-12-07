@@ -26,7 +26,7 @@ export function MarketHistory({
     <section className="panel market-history">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">OBSERVED MARKET PRICING</span>
+          <span className="eyebrow">Observed market prices</span>
           <h2>The crowd’s changing view.</h2>
         </div>
         <Activity size={20} className="market-history-heading-icon" />

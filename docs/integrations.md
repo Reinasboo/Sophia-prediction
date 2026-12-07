@@ -59,7 +59,7 @@ https://docs.discord.com/developers/activities/building-an-activity
 
 The Activity uses the official Embedded App SDK for authorization/authentication. Code exchange and identity reads happen server-side. Interactions verify Ed25519 over timestamp + raw body before responding. Create/import/room/leaderboard/challenge commands route to the shared app.
 
-Configure the application, URL mapping, command definitions, credentials, and public interactions URL. End-to-end Discord execution needs the user's app. Direct Telegram-to-Discord identity merging is not silently performed.
+Configure the application, URL mapping, command definitions, credentials, and public interactions URL. End-to-end Discord execution needs a registered Discord application. Direct Telegram-to-Discord identity merging is not silently performed.
 
 ## Jupiter
 
@@ -70,7 +70,7 @@ Inspected the current API contract. Perp execution is optional in the blueprint 
 
 ## Research and developer API
 
-The optional research agent uses the [OpenAI Responses web-search API](https://developers.openai.com/api/docs/guides/tools-web-search). It sends only explicitly consented question/rule metadata, requests `store: false`, requires completed search plus usable HTTPS citation annotations, and never updates forecasts. Configure `OPENAI_API_KEY` and `RESEARCH_MODEL`. No live paid generation was performed by the agent.
+The optional research agent uses the [OpenAI Responses web-search API](https://developers.openai.com/api/docs/guides/tools-web-search). It sends only explicitly consented question/rule metadata, requests `store: false`, requires completed search plus usable HTTPS citation annotations, and never updates forecasts. Configure `OPENAI_API_KEY` and `RESEARCH_MODEL`. Live generation is disabled in the hosted deployment until a key is configured.
 
 Developer access is documented in [developer-api.md](developer-api.md). Keys are stored as hashes with explicit read scopes, expire after 90 days, and can be revoked in Profile.
 

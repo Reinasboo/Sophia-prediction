@@ -99,9 +99,14 @@ export function OpportunityMap({
         aria-pressed={selected.id === a.id}
         onClick={() => setSelected(a.id)}
       >
-        <span>{central ? "THE CENTRAL EVENT" : state}</span>
+        <span>{central ? "The central event" : state}</span>
         <strong>{a.title}</strong>
-        {central && <small>{markets.length} connected markets</small>}
+        {central && (
+          <small>
+            {markets.length - 1} connected{" "}
+            {markets.length - 1 === 1 ? "market" : "markets"}
+          </small>
+        )}
       </button>
     );
   }
@@ -162,10 +167,9 @@ export function OpportunityMap({
           </svg>
           <div className={styles.root}>{node(root, true)}</div>
           <div className={styles.lanes}>
-            {MARKET_DIMENSIONS.map((d, i) => (
+            {MARKET_DIMENSIONS.map((d) => (
               <div className={styles.lane} key={d}>
                 <div className={styles.laneHeader}>
-                  <span>0{i + 1}</span>
                   <strong>
                     {d === "consequence"
                       ? "Consequences"
@@ -193,7 +197,7 @@ export function OpportunityMap({
       <div className={styles.inspector} aria-live="polite">
         <div className={styles.inspectorTitle}>
           <div>
-            <span className="eyebrow">SELECTED MARKET</span>
+            <span className="eyebrow">Selected market</span>
             <h3>{selected.title}</h3>
           </div>
           <button className="text-link" onClick={() => open(selected.id)}>

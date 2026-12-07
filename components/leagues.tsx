@@ -22,9 +22,6 @@ export function Leagues({
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow accent">
-            A STRONG RECORD TAKES MORE THAN ONE CALL
-          </div>
           <h1>Make it a season.</h1>
           <p>
             Weekly circles, monthly leagues, and a reputation that grows with
@@ -142,7 +139,7 @@ export function Leagues({
             <div className="section-heading">
               <div>
                 <div className="eyebrow accent">
-                  {l.cadence.toUpperCase()} COMPETITION · {group?.name}
+                  {l.cadence[0].toUpperCase() + l.cadence.slice(1).toLowerCase()} competition for {group?.name}
                 </div>
                 <h2>{l.name}</h2>
               </div>

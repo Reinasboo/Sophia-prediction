@@ -46,7 +46,6 @@ export function DeveloperKeys() {
     <section className="panel developer-keys">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">BUILD ON CONVICTION</div>
           <h2>Your developer access.</h2>
         </div>
         <Code2 size={28} />

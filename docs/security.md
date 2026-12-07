@@ -33,4 +33,4 @@ This is a devnet USDC build. Resolve the remaining upstream dependency issues, r
 
 ## Remaining external verification
 
-No real wallet transaction was signed by the agent. The configured Pyth provider currently returns HTTP 429. Telegram bot identity is verified; Mini App/webhook/Discord acceptance still requires registered apps and HTTPS hosting. The Supabase migration/runtime is tested locally but no user cloud project has been changed. The app has not been claimed as legally approved, independently audited, or trustless.
+Automated tests never sign real wallet transactions. The configured Pyth provider currently returns HTTP 429. Telegram bot identity is verified; Mini App/webhook/Discord acceptance still requires registered apps and HTTPS hosting. The Supabase migration/runtime is tested locally but no user cloud project has been changed. The app has not been claimed as legally approved, independently audited, or trustless.

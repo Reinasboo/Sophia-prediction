@@ -14,7 +14,6 @@ export function CommunityIntelligence({ state }: { state: State }) {
     <section className="panel intelligence-panel">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">COMMUNITY INTELLIGENCE</div>
           <h2>A network of independent minds.</h2>
         </div>
         <Network size={30} />
@@ -61,8 +60,8 @@ export function CommunityIntelligence({ state }: { state: State }) {
             <div className="intelligence-comparison">
               <div className="eyebrow">
                 {current.qualified
-                  ? "OBSERVED HISTORICAL PATTERN"
-                  : `BUILDING THE RECORD · ${current.n}/${COMMUNITY_MINIMUM} EVENTS`}
+                  ? "Observed historical pattern"
+                  : `Building the record: ${current.n} of ${COMMUNITY_MINIMUM} events`}
               </div>
               {current.qualified ? (
                 <>

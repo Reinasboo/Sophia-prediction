@@ -163,7 +163,7 @@ export function ChainArena({
   if (arena.currency !== "USDC")
     return (
       <section className="panel">
-        <div className="eyebrow">HISTORICAL ROOM</div>
+        <div className="eyebrow">Historical room</div>
         <h3>This room is archived for participation.</h3>
         <p className="muted">
           Create a new USDC arena to make funded predictions. Earlier records
@@ -191,7 +191,7 @@ export function ChainArena({
     <section className="panel chain-arena">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">USDC · SOLANA DEVNET</div>
+          <div className="eyebrow">USDC on Solana devnet</div>
           <h2>{layer === "sophia" ? "Reaction pool" : "Event market"}</h2>
         </div>
         <span className="stage-pill">

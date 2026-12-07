@@ -14,6 +14,7 @@ import {
   freezeCrowdBenchmark,
 } from "./market-observations";
 import { mutate, readState, seal, unseal, hash } from "./store";
+import { predictScheduleError } from "./pool-lifecycle";
 import {
   brier,
   stats,
@@ -259,6 +260,8 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error(
           "Commitment deadline must be in the future and before resolution",
         );
+      const schedule = predictScheduleError(p.commitDeadline, p.deadline);
+      if (schedule) throw Error(schedule);
       const a: Arena = {
         ...p,
         observationStart:
@@ -293,7 +296,7 @@ export async function act(userId: string, action: string, input: unknown) {
           "The observation window must start before the event deadline",
         );
       s.arenas.unshift(a);
-      addActivity(s, userId, "arena", "created a new conviction room", a.id);
+      addActivity(s, userId, "arena", "opened a new market", a.id);
       return a;
     }
     if (action === "join-invite") {

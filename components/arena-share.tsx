@@ -16,7 +16,6 @@ export function ArenaShare({
   return (
     <div className="arena-share">
       <Link2 size={28} />
-      <span className="eyebrow accent">INVITE YOUR GROUP</span>
       <h2>Good questions are better together.</h2>
       <p>
         Send this link to the people you want in this arena. They can join with

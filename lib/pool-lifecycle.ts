@@ -12,6 +12,38 @@ type Pool = {
   market?: { resolved: boolean } | null;
 };
 
+/** PREDICT Bet Vault v2 accepts commitments for at most 7 days. */
+export const MAX_COMMIT_MS = 7 * 24 * 60 * 60 * 1000;
+/** PREDICT markets run at most 30 days after funding closes. */
+export const MAX_MARKET_MS = 30 * 24 * 60 * 60 * 1000;
+/** The market must stay open at least ten minutes after funding closes. */
+export const MIN_MARKET_MS = 10 * 60 * 1000;
+
+/**
+ * Returns why a USDC market with these deadlines could never get a PREDICT pool,
+ * or null when the schedule is fundable. Used at creation so unfundable markets
+ * are rejected up front instead of failing later at pool setup.
+ */
+export function predictScheduleError(
+  commitDeadline: string,
+  deadline: string,
+  now = Date.now(),
+): string | null {
+  const commit = Date.parse(commitDeadline),
+    end = Date.parse(deadline);
+  if (!Number.isFinite(commit) || commit <= now)
+    return "Choose a prediction closing time in the future.";
+  if (!Number.isFinite(end) || end <= commit)
+    return "The event deadline must be after predictions close.";
+  if (commit - now > MAX_COMMIT_MS)
+    return "USDC pools accept predictions for up to 7 days. Choose a prediction closing time within the next 7 days.";
+  if (end - commit < MIN_MARKET_MS)
+    return "Allow at least ten minutes between predictions closing and the event deadline so the USDC market can launch.";
+  if (end - commit > MAX_MARKET_MS)
+    return "USDC markets can trade for up to 30 days after predictions close. Move the event deadline closer.";
+  return null;
+}
+
 /** PREDICT requires opening odds within 1–99%, in addition to the funding minimum. */
 export function poolLifecycle(pool: Pool, now = Date.now()) {
   const yes = BigInt(pool.yesAtomic),
@@ -62,7 +94,9 @@ export function poolLifecycle(pool: Pool, now = Date.now()) {
                   ? "Launch expired"
                   : "Ready to launch",
     launchHelp: !fundingClosed
-      ? "Trading opens after funding closes, eligible opening odds and the 2 USDC minimum are met, and the creator signs the launch."
+      ? yes === 0n || no === 0n
+        ? `No one has funded ${yes === 0n ? "YES" : "NO"} yet. This pool can only launch with USDC on both sides; if funding closes one-sided, committers are refunded.`
+        : "Trading opens after funding closes, eligible opening odds and the 2 USDC minimum are met, and the creator signs the launch."
       : !enoughFunding
         ? "Minimum funding was not reached. Committers can request a refund."
         : !validOdds

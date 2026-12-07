@@ -146,7 +146,6 @@ export function NetworkDesk({
     <section className={styles.desk} aria-label="Event trading desk">
       <header className={styles.header}>
         <div>
-          <span className="eyebrow">YOUR EVENT DESK</span>
           <h2>One thesis. Every moving part.</h2>
           <p>
             Plan your positions, inspect shared assumptions, and follow what
@@ -365,7 +364,7 @@ export function NetworkDesk({
                       <div className={styles.cardHeader}>
                         <div>
                           <span className="eyebrow">
-                            {complete} / {strategy.legs.length} LEGS COMPLETE
+                            {complete} of {strategy.legs.length} legs complete
                           </span>
                           <h3>{strategy.name}</h3>
                         </div>

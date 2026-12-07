@@ -18,7 +18,7 @@ function CitedReport({ report }: { report: ResearchReport }) {
   return (
     <article className="research-report">
       <div className="eyebrow">
-        AI RESEARCH · {new Date(report.created).toLocaleString()}
+        AI research from {new Date(report.created).toLocaleString()}
       </div>
       <div className="research-text">{fragments}</div>
       <div className="research-sources">
@@ -84,7 +84,6 @@ export function ResearchAgent({
     <section className="panel research-agent">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">FOLLOW THE EVIDENCE</div>
           <h2>A second set of eyes.</h2>
         </div>
         <Search size={26} />

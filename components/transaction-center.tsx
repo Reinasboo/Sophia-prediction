@@ -61,7 +61,6 @@ export function TransactionCenter() {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow accent">YOUR WALLET ACTIVITY</div>
           <h1>Transactions</h1>
           <p>
             Check what was signed, confirm what happened, and safely resume

@@ -27,7 +27,6 @@ export function OracleChallenges({
     <section className="panel oracle-panel">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">THE ORACLE CHALLENGE</div>
           <h2>Disagree? Put it on the record.</h2>
         </div>
         <Swords size={26} />

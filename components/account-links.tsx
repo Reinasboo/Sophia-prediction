@@ -53,7 +53,6 @@ export function AccountLinks() {
     <section className="panel account-links">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">ONE IDENTITY. EVERY CIRCLE.</div>
           <h2>Your connected accounts.</h2>
         </div>
         <ShieldCheck size={25} />

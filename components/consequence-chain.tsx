@@ -20,7 +20,7 @@ export function ConsequenceChain({
     <section className="panel consequence-chain">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">INDEPENDENT CONSEQUENCE FORECASTS</span>
+          <span className="eyebrow">Consequence forecasts</span>
           <h2>What follows from here?</h2>
         </div>
         <GitBranch size={22} />

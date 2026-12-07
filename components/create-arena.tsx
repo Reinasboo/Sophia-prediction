@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import type { Arena } from "@/lib/domain";
 import { findSimilarMarkets } from "@/lib/market-similarity";
+import { predictScheduleError } from "@/lib/pool-lifecycle";
 import {
   MARKET_DIMENSIONS,
   DIMENSION_COPY,
@@ -216,21 +217,19 @@ export function CreateArena({
   const validate = () => {
     if (
       !Number.isFinite(Date.parse(draft.commitDeadline)) ||
-      Date.parse(draft.commitDeadline) <= Date.now()
+      !Number.isFinite(Date.parse(draft.deadline))
     )
-      return "Choose a prediction closing time in the future.";
-    if (
-      !Number.isFinite(Date.parse(draft.deadline)) ||
-      Date.parse(draft.deadline) <= Date.parse(draft.commitDeadline)
-    )
-      return "The event deadline must be after predictions close.";
+      return "Choose valid prediction closing and event deadline times.";
+    const schedule = predictScheduleError(
+      new Date(draft.commitDeadline).toISOString(),
+      new Date(draft.deadline).toISOString(),
+    );
+    if (schedule) return schedule;
     if (
       !Number.isFinite(Date.parse(draft.observationStart)) ||
       Date.parse(draft.observationStart) >= Date.parse(draft.deadline)
     )
       return "Start the observation window before the event deadline.";
-    if (Date.parse(draft.deadline) - Date.parse(draft.commitDeadline) < 600_000)
-      return "Allow at least ten minutes between predictions closing and the event deadline so the USDC market can launch.";
     if (
       draft.yesCondition.trim().toLowerCase() ===
       draft.noCondition.trim().toLowerCase()
@@ -255,7 +254,6 @@ export function CreateArena({
   if (!ready) return <p className="muted">Preparing your arena…</p>;
   return (
     <div className="arena-composer">
-      <div className="eyebrow accent">NEW ARENA</div>
       {parent && (
         <div className="composer-privacy">
           <div>
@@ -594,8 +592,8 @@ export function CreateArena({
         <div className="composer-review">
           <div className="review-question">
             <span className="eyebrow">
-              {draft.category} ·{" "}
-              {draft.visibility === "private" ? "INVITE ONLY" : "PUBLIC"}
+              {draft.category},{" "}
+              {draft.visibility === "private" ? "invite only" : "public"}
             </span>
             <h3>{draft.title}</h3>
             <p>{draft.description}</p>

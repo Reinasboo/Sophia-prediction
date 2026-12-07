@@ -584,3 +584,22 @@ test("invitation rotation enforces owner, expiry, usage limits and duplicate-joi
     2,
   );
 });
+test("creation rejects USDC market schedules that PREDICT can never fund", async () => {
+  await assert.rejects(
+    () =>
+      act(alice, "create", {
+        ...definition,
+        commitDeadline: new Date(Date.now() + 8 * 86400000).toISOString(),
+        deadline: new Date(Date.now() + 9 * 86400000).toISOString(),
+      }),
+    /7 days/,
+  );
+  await assert.rejects(
+    () =>
+      act(alice, "create", {
+        ...definition,
+        deadline: new Date(Date.now() + 40 * 86400000).toISOString(),
+      }),
+    /30 days/,
+  );
+});

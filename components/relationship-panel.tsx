@@ -54,7 +54,6 @@ export function RelationshipPanel({
     <section className="panel relationship-panel">
       <div className="section-heading">
         <div>
-          <div className="eyebrow accent">THE ASSUMPTIONS BETWEEN MARKETS</div>
           <h2>Why are these connected?</h2>
         </div>
         <Link2 size={22} />

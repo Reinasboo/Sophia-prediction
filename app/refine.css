@@ -1,0 +1,304 @@
+/*
+ * Refinement layer, loaded after globals.css and premium.css.
+ * Principles: one bold element per screen (the event network); colour means state;
+ * labels are sentence case and only exist when they carry information; nothing under 11px.
+ */
+:root {
+  --ink: #111113;
+  --paper: #f1efe9;
+  --slate: #a2a1a9;
+  --signal: #ff8b70;
+  --sage: #a9c9b1;
+  --hair: #2e2e33;
+}
+
+/* Labels: sentence case, legible, quiet. */
+.eyebrow,
+.panel .eyebrow,
+.page-heading .eyebrow,
+.discover-heading .eyebrow,
+.panel .section-heading .eyebrow,
+.modal > .eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--slate);
+}
+.eyebrow.accent,
+.panel .eyebrow.accent {
+  color: var(--slate);
+}
+.nav-label {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #8f8e98;
+}
+.page-heading h1 {
+  margin-top: 0;
+}
+
+/* Workspace brief: a list of next actions, not a box of boxes. */
+.workspace-brief {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 56px;
+}
+.workspace-brief-heading h1 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.workspace-brief-actions > span {
+  font-size: 13px;
+}
+.workspace-brief-actions .button {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+.workspace-tasks {
+  gap: 0 32px;
+  margin-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+.workspace-tasks button {
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  padding: 18px 0;
+  border-radius: 0;
+  background: none;
+  gap: 8px;
+}
+.workspace-tasks button:hover {
+  background: none;
+  border-color: var(--hair);
+}
+.workspace-tasks button:hover strong {
+  text-decoration: underline;
+  text-decoration-color: #5a5960;
+  text-underline-offset: 3px;
+}
+.task-label {
+  font-size: 13px;
+}
+.workspace-tasks strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.task-action {
+  font-size: 13px;
+}
+.workspace-assurance {
+  font-size: 12px;
+}
+
+/* Market cards: the question first, then its place in the network and its state. */
+.arena-card.market-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: #18181b;
+  box-shadow: none;
+}
+.arena-card.market-card:hover {
+  border-color: #4a4950;
+  box-shadow: none;
+}
+.market-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 29px;
+}
+.market-card-context {
+  color: var(--slate);
+  font-size: 13px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.market-card-context button {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #d8d6da;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.market-card-context button:hover {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.market-card .card-bookmark {
+  flex-shrink: 0;
+  background: none;
+  border-color: var(--hair);
+  color: var(--slate);
+}
+.market-card .card-bookmark:hover {
+  color: var(--paper);
+  border-color: #4a4950;
+}
+.market-card .card-title {
+  margin: 14px 0 20px;
+  min-height: 0;
+  font-family: Manrope, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.market-card .conviction {
+  margin-bottom: 18px;
+}
+.market-card-foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-top: 14px;
+  border-top: 1px solid #26262a;
+  color: var(--slate);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.market-card-time {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.market-state.live {
+  color: var(--sage);
+}
+.market-state.open,
+.market-state.done {
+  color: var(--paper);
+}
+
+/* Legibility floor for the compact conviction readout. */
+.conviction.compact .conviction-labels {
+  font-size: 12px;
+}
+.conviction.compact .conviction-labels small {
+  font-size: 11px;
+}
+
+/* Discover feed and sidebar. */
+.category-tabs button,
+.feed-filter button {
+  font-size: 13px;
+}
+.sophia-teaser h3 {
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.sophia-teaser p {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* Networks: the four dimensions are definitions, not steps. */
+.network-overview-dimensions h2 {
+  font-size: 16px;
+}
+.network-overview-dimensions p {
+  font-size: 13.5px;
+}
+.network-intro h2 {
+  max-width: 28ch;
+  text-wrap: balance;
+}
+.network-view-toolbar > span {
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .arena-card.market-card {
+    padding: 16px;
+  }
+  .market-card .card-title {
+    font-size: 17px;
+  }
+  .workspace-brief-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .workspace-brief-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Welcome, when a real network follows: a short introduction, not a second hero. */
+.workspace-welcome.compact {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  margin: 8px 0 40px;
+}
+.workspace-welcome.compact .workspace-welcome-story {
+  padding: 0;
+  background: none;
+}
+.workspace-welcome.compact .workspace-welcome-story h1 {
+  font-size: clamp(26px, 2.6vw, 32px);
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+.workspace-welcome.compact .workspace-welcome-story > p {
+  max-width: 560px;
+  font-size: 15px;
+  margin: 0 0 22px;
+}
+.workspace-welcome.compact .workspace-assurance {
+  padding-top: 18px;
+}
+
+/* Market page: neutral badges, with colour reserved for state. */
+.detail-kicker .badge {
+  background: none;
+  border-color: var(--hair);
+  color: #c9c7cd;
+  font-size: 12px;
+}
+.detail-kicker .badge.state.live {
+  color: var(--sage);
+  border-color: #3d4a40;
+}
+.breadcrumbs button {
+  max-width: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.versus {
+  font-style: normal;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  color: var(--slate);
+}
+/* The prediction form is a decision, so it is neutral and the coral button carries the action. */
+.prediction-form {
+  background: #18181b;
+  border-color: var(--hair);
+}
+.prediction-form p,
+.prediction-form .field span {
+  color: var(--slate);
+  font-size: 13.5px;
+  line-height: 1.6;
+}

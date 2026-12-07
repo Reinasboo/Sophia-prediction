@@ -1,5 +1,9 @@
 # Validation record
 
+## Fundable market schedules — December 6, 2026
+
+Market creation now rejects USDC schedules that PREDICT can never fund: predictions must close within 7 days, and the event deadline must fall between 10 minutes and 30 days after that. The same rule (`predictScheduleError` in `lib/pool-lifecycle.ts`) runs in the creation form and at the server boundary, so an unfundable market is refused at creation instead of failing later at pool setup. During funding, the pool panel now warns when one side has no USDC, because a one-sided pool cannot launch and refunds its committers. TypeScript, the production build and all 67 service tests passed, including new helper and server-boundary tests.
+
 ## Release and custom domain — December 4, 2026
 
 Anonymous HTTPS reads confirmed that `https://sophiax402.dev` redirects to `https://www.sophiax402.dev`, with HTTP 200 from health and public state. Production uses PostgreSQL and Solana devnet. APP_URL was updated to the canonical custom domain for generated invitation and social URLs.
@@ -46,7 +50,7 @@ One event now connects four market dimensions: event, action, asset/consequence 
 
 The service suite passed 53 tests. The full desktop/mobile browser suite passed 37 cases, with one intentionally desktop-skipped mobile-only case. Network browser coverage includes all four dimensions, actual persisted correlation conditions, unfunded-state labels, accessibility, responsive overflow and the dimension-aware creation action. The final network layout adjustment was checked separately on both viewport sizes. Test API clients now have isolated client identities so a fast local suite does not exhaust the unchanged production sign-up limit. Desktop/mobile network screenshots were inspected.
 
-The user's additional pasted product brief is tracked separately in `opportunity-graph-acceptance.md`. Typed relationship intelligence, exposure/strategy tooling and live funded acceptance are not claimed complete by this foundation release.
+The connected-markets product brief is tracked separately in `opportunity-graph-acceptance.md`. Typed relationship intelligence, exposure/strategy tooling and live funded acceptance are not claimed complete by this foundation release.
 
 ## Agent and transaction journal release — December 4, 2026
 

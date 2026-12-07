@@ -1,6 +1,6 @@
 # Opportunity trading implementation register
 
-Source: the user-provided `Pasted text.txt` attachment, December 4, 2026, beginning “The additions I would seriously consider”. This extends the existing Sophia.pdf scope and supersedes a disconnected social-first product structure. Implementation evidence and live financial acceptance are separate.
+Source: the December 4, 2026 connected-markets product brief. It extends the original product specification and replaces a disconnected social-first structure with the event network. Implementation evidence and live financial acceptance are separate.
 
 ## Connected market foundation
 

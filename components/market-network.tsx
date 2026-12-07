@@ -14,6 +14,8 @@ import {
   correlationOutcome,
   type MarketDimension,
 } from "@/lib/market-network";
+const plural = (n: number, word: string) =>
+  `${n} ${word}${n === 1 ? "" : "s"}`;
 export function MarketNetwork({
   arena,
   arenas,
@@ -43,20 +45,15 @@ export function MarketNetwork({
   return (
     <section className="market-network" aria-label="Connected market network">
       <div className="network-intro">
-        <span className="eyebrow accent">
-          ONE EVENT. MULTIPLE CONNECTED MARKETS.
-        </span>
-        <h2>Trade the whole story.</h2>
-        <p>
-          Follow the event, the response, the consequences, and the outcomes
-          that happen together.
-        </p>
+        <h2>{root.title}</h2>
       </div>
       <div className="network-view-toolbar">
         <span>
-          {markets.length} markets ·{" "}
-          {relationships.filter((r) => r.rootId === root.id).length}{" "}
-          relationships
+          {plural(markets.length, "market")} and{" "}
+          {plural(
+            relationships.filter((r) => r.rootId === root.id).length,
+            "stated relationship",
+          )}
         </span>
         <div role="group" aria-label="Network display">
           {(["Map", "Markets"] as const).map((name) => (
@@ -188,7 +185,7 @@ export function MarketNetwork({
       />
       {arena.correlation && (
         <section className="panel correlation-conditions">
-          <div className="eyebrow accent">COMBINATION CONTRACT</div>
+          <div className="eyebrow">Combination</div>
           <h3>
             {arena.correlation.operator === "ANY"
               ? "At least one condition must happen."
