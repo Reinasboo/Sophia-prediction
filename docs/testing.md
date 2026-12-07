@@ -81,5 +81,31 @@ On desktop and mobile viewports:
 | Pyth | A historical price request with the production key returns a price |
 | PREDICT pools | 26 public markets created by the team, each with a pool opened through Sophia's transaction journal, visible on Solana Explorer |
 | Funded activity | Team test wallets have committed test USDC to live pools through the full journal |
+| Full lifecycle | One QA market completed every PREDICT step on December 7, 2026 (below) |
+
+### A complete market, end to end
+
+On December 7, 2026, the team ran one short QA market through the live app with its test wallets: "Will SOL be above $59.57 on CoinGecko at 21:20 UTC?". Every step went through Sophia's transaction journal and was signed by the participant's own wallet:
+
+1. **Pool opened.** The creator opened the Bet Vault.
+2. **Funding.** Four testers committed 12 and 8 USDC to YES and 10 and 6 USDC to NO, each with their original forecast.
+3. **Launch.** After funding closed, the creator launched trading on the pm-AMM.
+4. **Trading.** Testers bought YES for 5 and 3 USDC and NO for 4 and 2 USDC, then sold one YES token.
+5. **Resolution.** CoinGecko's five-minute SOL/USD point at the deadline was $59.4914. Forecasts were revealed, and the creator resolved NO on chain, citing that source.
+6. **Settlement and payout.** The pool was settled, and both NO backers claimed their funding payout and redeemed their winning outcome tokens.
+
+Selected transactions, all finalized on devnet:
+
+| Step | Signature |
+| --- | --- |
+| Pool opened | [`2BJhdTDf…34zoUxc`](https://explorer.solana.com/tx/2BJhdTDfSXYKjPCNivUjtoM12rZ3ASrWQJwszSvDBUcSN3ZxyofwGR8MmUnWEMS9BzLdXpT87T5e6RLoG34zoUxc?cluster=devnet) |
+| Trading launched | [`3osYenii…E3VTHUCU`](https://explorer.solana.com/tx/3osYenii4VoGRP6XsYLRwEPqNs5kmU9ZSLUMC4MBtKGxE1qE8w5BjMxtFmqmggKDk1dK85rHSXiJrP4eE3VTHUCU?cluster=devnet) |
+| Bought YES | [`y6KsC47B…cZufp4`](https://explorer.solana.com/tx/y6KsC47BFrV1jBLKjdgFyE3zC8BfahomkKuK8VPHBxsdLP3dBR6DBhRpfvuXrvBXJ4MsDaeAaWhWsT4zPcZufp4?cluster=devnet) |
+| Resolved NO | [`4qJ8V8gg…FrBE2FaU`](https://explorer.solana.com/tx/4qJ8V8gg37TRnBpktyUEayLpwofsGyVp5J1vcDh7cB7XzD6Yobz5grcL1DYcF43pqXkh8cCc4CY5Ys24FrBE2FaU?cluster=devnet) |
+| Pool settled | [`2CCKMRAG…UZbaffqHz`](https://explorer.solana.com/tx/2CCKMRAGyYAxpZ24fw1qce4xMC2V895Vo8wGxrV8xGpHzesxnucMK6iexrvk5ncGAJsgdQV2sdJA5SdUZbaffqHz?cluster=devnet) |
+| Funding payout claimed | [`2ZtTVLuL…TLH217V3`](https://explorer.solana.com/tx/2ZtTVLuL3785dNXsWXUcwhFESCSDGcScWbDPLBvcqrxxAoLxSTfWEvef15YRX8NqPZ42YocYoJMC7akyTLH217V3?cluster=devnet) |
+| Winning tokens redeemed | [`4jKu8qFW…eMB7PJvFe`](https://explorer.solana.com/tx/4jKu8qFWiFgyXpChgbANV8XpgTdkBYqZzzY6pcGhME53EKCNgEvCnfuXxe6z4ipoLTPLSq1HasREg36eMB7PJvFe?cluster=devnet) |
+
+The market is public in the app as [the QA lifecycle market](https://www.sophiax402.dev/arena/07812a2e-5c72-4dbc-ae46-977edd81ffa4), labelled as team testing. It is QA activity and is excluded from the traction counts.
 
 The team's own wallets and test personas are QA, not users. They are listed in [lib/traction.ts](../lib/traction.ts) and the README, and the public [traction page](https://www.sophiax402.dev/traction) counts real people separately.
