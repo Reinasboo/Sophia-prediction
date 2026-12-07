@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import { Copy, Link2, RefreshCw, Check } from "lucide-react";
 import type { Arena } from "@/lib/domain";
@@ -41,7 +42,7 @@ export function ArenaInvitation({
         <p className="fine-print">
           {expired
             ? "Expired or fully used"
-            : `Expires ${new Date(rules.expires).toLocaleString()}`}{" "}
+            : `Expires ${formatDateTime(rules.expires)}`}{" "}
           · {rules.uses} of {rules.maxUses} uses
         </p>
       ) : (

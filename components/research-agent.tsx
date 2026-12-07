@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Search, ExternalLink } from "lucide-react";
 import type { ResearchReport } from "@/lib/domain";
@@ -18,7 +19,7 @@ function CitedReport({ report }: { report: ResearchReport }) {
   return (
     <article className="research-report">
       <div className="eyebrow">
-        AI research from {new Date(report.created).toLocaleString()}
+        AI research from {formatDateTime(report.created)}
       </div>
       <div className="research-text">{fragments}</div>
       <div className="research-sources">

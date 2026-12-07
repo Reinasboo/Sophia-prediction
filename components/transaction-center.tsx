@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { confirmDialog } from "@/lib/host";
 import { ArrowUpRight, RefreshCw, RotateCcw } from "lucide-react";
@@ -131,7 +132,7 @@ export function TransactionCenter() {
               </div>
               <div className="data-row">
                 <span>Prepared</span>
-                <span>{new Date(item.created).toLocaleString()}</span>
+                <span>{formatDateTime(item.created)}</span>
               </div>
               <div className="data-row">
                 <span>Fee payer</span>

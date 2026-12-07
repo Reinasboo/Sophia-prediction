@@ -1,4 +1,5 @@
 "use client";
+import { formatDate } from "@/lib/format";
 import { useState } from "react";
 import type { State, Profile } from "@/lib/domain";
 import { leagueStandings } from "@/lib/domain";
@@ -147,7 +148,7 @@ export function Leagues({
             </div>
             <p className="muted">
               {l.arenaIds.length} questions · {l.memberIds.length} members ·
-              ends {new Date(l.ends).toLocaleDateString()}
+              ends {formatDate(l.ends)}
             </p>
             <div className="table-wrap">
               <table>

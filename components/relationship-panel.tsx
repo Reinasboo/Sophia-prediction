@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import { ArrowRight, ExternalLink, Flag, Link2 } from "lucide-react";
 import type { Arena } from "@/lib/domain";
@@ -92,8 +93,8 @@ export function RelationshipPanel({
             <span>Submitted as {r.provenance.kind.replaceAll("-", " ")}</span>
           </div>
           <p className="fine-print">
-            Relevant from {new Date(r.windowStart).toLocaleString()} to{" "}
-            {new Date(r.windowEnd).toLocaleString()}.
+            Relevant from {formatDateTime(r.windowStart)} to{" "}
+            {formatDateTime(r.windowEnd)}.
           </p>
           <div className="relationship-invalidation">
             <Flag size={14} />
@@ -126,7 +127,7 @@ export function RelationshipPanel({
             {r.history.map((entry) => (
               <div key={entry.id}>
                 <span>
-                  {entry.action} · {new Date(entry.at).toLocaleString()} ·{" "}
+                  {entry.action} · {formatDateTime(entry.at)} ·{" "}
                   {entry.confidence}%
                 </span>
                 <p>{entry.reason}</p>

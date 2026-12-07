@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime, formatDate } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Code2, Copy } from "lucide-react";
 export function DeveloperKeys() {
@@ -146,9 +147,9 @@ export function DeveloperKeys() {
           <p>
             {k.scopes.join(" · ")}
             <br />
-            Expires {new Date(k.expires).toLocaleDateString()}
+            Expires {formatDate(k.expires)}
             {k.lastUsed
-              ? ` · Last used ${new Date(k.lastUsed).toLocaleString()}`
+              ? ` · Last used ${formatDateTime(k.lastUsed)}`
               : ""}
           </p>
           <button

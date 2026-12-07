@@ -371,7 +371,7 @@ export function NetworkDesk({
                         <strong>
                           {strategy.legs
                             .reduce((n, l) => n + Number(l.amount), 0)
-                            .toLocaleString()}{" "}
+                            .toLocaleString("en-US")}{" "}
                           USDC
                         </strong>
                       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import type { Arena, State, Profile } from "@/lib/domain";
 import { oracleResult } from "@/lib/domain";
@@ -80,7 +81,7 @@ export function OracleChallenges({
             <small>
               {c.benchmarkName} · snapshot{" "}
               {c.benchmarkAt
-                ? new Date(c.benchmarkAt).toLocaleString()
+                ? formatDateTime(c.benchmarkAt)
                 : "illustrative reference"}
             </small>
             <p>{c.reason}</p>

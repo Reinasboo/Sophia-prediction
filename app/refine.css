@@ -518,3 +518,139 @@ a.workspace-switch:focus-visible {
 .market-card-active {
   color: var(--paper);
 }
+
+/* "More" reveals the secondary market tools without crowding the core tabs. */
+.tab-bar .tab-more {
+  color: var(--slate);
+}
+.tab-bar .tab-more:hover {
+  color: var(--paper);
+}
+
+/* Your positions, at the top of My markets. */
+.positions {
+  margin: 0 0 40px;
+  padding: 22px 24px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: #18181b;
+}
+.positions h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+.positions h3 {
+  margin: 22px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.positions-summary {
+  display: flex;
+  gap: 36px;
+  margin: 0 0 16px;
+}
+.positions-summary dt {
+  color: var(--slate);
+  font-size: 12.5px;
+}
+.positions-summary dd {
+  margin: 4px 0 0;
+  font-family: Manrope, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.positions-summary dd.claimable {
+  color: var(--sage);
+}
+.positions-list,
+.positions-trades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.positions-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid #26262a;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.positions-list button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.positions-list strong {
+  font-weight: 500;
+}
+.positions-list b.yes {
+  color: var(--sage);
+}
+.positions-list b.no {
+  color: var(--signal);
+}
+.positions-list .state {
+  color: var(--slate);
+  font-size: 13px;
+}
+.positions-list .state.live,
+.positions-list .state.won {
+  color: var(--sage);
+}
+.positions-list .next {
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+}
+.positions-trades li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid #26262a;
+  font-size: 13px;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+.positions-trades a {
+  color: var(--paper);
+}
+@media (max-width: 760px) {
+  .positions-list button {
+    grid-template-columns: 1fr auto;
+  }
+  .positions-list .state {
+    grid-column: 1;
+  }
+  .positions-trades li {
+    grid-template-columns: 1fr auto;
+  }
+  .positions-trades li > span:nth-child(3) {
+    display: none;
+  }
+}
+
+/* Phones: market tabs scroll sideways in one row instead of spilling off the page. */
+@media (max-width: 760px) {
+  .detail-toolbar .tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .detail-toolbar .tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .detail-toolbar .tab-bar button {
+    flex: 0 0 auto;
+  }
+}

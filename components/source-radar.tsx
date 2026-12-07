@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import { Radio, ExternalLink, Download } from "lucide-react";
 export function SourceRadar({
@@ -75,13 +76,13 @@ export function SourceRadar({
         <>
           <p className="fine-print">
             {feed.source} · retrieved{" "}
-            {new Date(feed.retrievedAt).toLocaleString()}. This is a source
+            {formatDateTime(feed.retrievedAt)}. This is a source
             snapshot.
           </p>
           <div className="source-events">
             {feed.events.map((e) => (
               <article key={e.id}>
-                <small>{new Date(e.deadline).toLocaleString()}</small>
+                <small>{formatDateTime(e.deadline)}</small>
                 <h3>{e.title}</h3>
                 <div className="protocol-buttons">
                   <button

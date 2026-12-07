@@ -80,6 +80,8 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   await expect(
     page.getByRole("heading", { name: "Your group and the market." }),
   ).toBeVisible();
+  if (await page.getByRole("button", { name: "More", exact: true }).count())
+    await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Path \d/ }).click();
   await expect(
     page.getByRole("heading", { name: /more than one path/ }),
@@ -88,6 +90,9 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   await expect(
     page.getByRole("heading", { name: "Evidence and discussion" }),
   ).toBeVisible();
+  // Secondary tools sit behind "More" so the core loop stays in view.
+  if (await page.getByRole("button", { name: "More", exact: true }).count())
+    await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "Oracle", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Disagree? Put it on the record." }),

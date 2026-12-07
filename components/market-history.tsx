@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { RefreshCw, Activity } from "lucide-react";
 import type { Arena } from "@/lib/domain";
 export function MarketHistory({
@@ -87,13 +88,13 @@ export function MarketHistory({
               fill="var(--accent)"
             >
               <title>
-                {new Date(observations[i].at).toLocaleString()} ·{" "}
+                {formatDateTime(observations[i].at)} ·{" "}
                 {observations[i].yes.toFixed(2)}% YES
               </title>
             </circle>
           ))}
           <text x="48" y="196" fill="var(--muted)" fontSize="10">
-            {new Date(first.at).toLocaleString()}
+            {formatDateTime(first.at)}
           </text>
           <text
             x="652"
@@ -102,7 +103,7 @@ export function MarketHistory({
             fill="var(--muted)"
             fontSize="10"
           >
-            {new Date(last!.at).toLocaleString()}
+            {formatDateTime(last!.at)}
           </text>
         </svg>
       ) : (
@@ -152,7 +153,7 @@ export function MarketHistory({
       {arena.crowdClosing && (
         <p className="fine-print">
           Market prediction saved for scoring at{" "}
-          {new Date(arena.crowdClosing.at).toLocaleString()} ·{" "}
+          {formatDateTime(arena.crowdClosing.at)} ·{" "}
           {arena.crowdClosing.yes.toFixed(2)}% YES. This is the last recorded
           eligible observation, not a guaranteed closing quote.
         </p>

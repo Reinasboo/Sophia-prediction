@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState, useEffect } from "react";
 import { ArrowUpRight, RefreshCw, Wallet } from "lucide-react";
 import type { Arena, Profile } from "@/lib/domain";
@@ -268,7 +269,7 @@ export function ChainArena({
               <div className="data-row">
                 <span>Funding closes</span>
                 <strong>
-                  {new Date(chain.commitEndTs * 1000).toLocaleString()}
+                  {formatDateTime(chain.commitEndTs * 1000)}
                 </strong>
               </div>
               {creator &&

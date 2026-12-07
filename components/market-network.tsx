@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime, formatDate } from "@/lib/format";
 import { useState } from "react";
 import { marketState } from "@/lib/market-state";
 import { ArrowUpRight, Plus, GitBranch, Clock3, Link2 } from "lucide-react";
@@ -126,7 +127,7 @@ export function MarketNetwork({
                         <strong>{a.title}</strong>
                         <span>
                           <Clock3 size={12} />
-                          {new Date(a.deadline).toLocaleDateString()}
+                          {formatDate(a.deadline)}
                           <ArrowUpRight size={13} />
                         </span>
                       </button>
@@ -186,8 +187,8 @@ export function MarketNetwork({
               : "Every condition must happen."}
           </h3>
           <p>
-            From {new Date(arena.correlation.windowStart).toLocaleString()} to{" "}
-            {new Date(arena.correlation.windowEnd).toLocaleString()}. The linked
+            From {formatDateTime(arena.correlation.windowStart)} to{" "}
+            {formatDateTime(arena.correlation.windowEnd)}. The linked
             markets’ published rules define their observation windows.
           </p>
           {arena.correlation.legs.map((leg, i) => (

@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import { MessageSquare, ExternalLink, Flag } from "lucide-react";
 import type { Evidence, Profile } from "@/lib/domain";
@@ -69,7 +70,7 @@ export function EvidenceDiscussion({
                 </a>
               )}
               <time dateTime={entry.created}>
-                {new Date(entry.created).toLocaleString()}
+                {formatDateTime(entry.created)}
               </time>
             </article>
           ))}

@@ -1,4 +1,5 @@
 "use client";
+import { formatTime } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Link, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 type Request = {
@@ -109,7 +110,7 @@ export function AccountLinks() {
             {code.platform === "telegram"
               ? "directly to @Sophiapredbot"
               : "to the registered Sophia Discord app"}{" "}
-            before {new Date(Number(code.expires)).toLocaleTimeString()}.
+            before {formatTime(Number(code.expires))}.
           </p>
           <code>
             {code.platform === "telegram" ? "/link" : "/prediction link"}{" "}

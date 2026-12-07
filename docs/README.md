@@ -24,6 +24,7 @@ Begin with the [project README](../README.md) for product orientation, local set
 - [Source acceptance register](pdf-acceptance.md)
 - [Latest validation notes](validation.md)
 - [Deployment and operations](deployment.md)
+- [Mainnet readiness and known limits](mainnet-readiness.md)
 - [Dependency audit](dependency-audit.md)
 - [Deployment verification](deployment-verification.json)
 - [Platform activation verification](activation-verification.json)

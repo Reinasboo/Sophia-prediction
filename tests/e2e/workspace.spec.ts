@@ -136,6 +136,8 @@ test("members discuss evidence, manage invitations and create independently scor
   expect(
     after.arenas.find((a: { id: string }) => a.id === room.id).invite,
   ).not.toBe(room.invite);
+  if (await page.getByRole("button", { name: "More", exact: true }).count())
+    await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Path \d/ }).click();
   await page
     .getByRole("button", { name: "Create consequence forecast", exact: true })
@@ -178,6 +180,8 @@ test("members discuss evidence, manage invitations and create independently scor
   );
   expect(child).toBeTruthy();
   expect(child.snapshot).toBeUndefined();
+  if (await page.getByRole("button", { name: "More", exact: true }).count())
+    await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Path \d/ }).click();
   await expect(page.locator(".consequence-parent")).toContainText(title);
   await page.screenshot({

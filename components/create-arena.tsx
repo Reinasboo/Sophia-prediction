@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useMemo, useState, useRef } from "react";
 import type { Arena } from "@/lib/domain";
 import { findSimilarMarkets } from "@/lib/market-similarity";
@@ -716,9 +717,9 @@ export function CreateArena({
               ["Source", draft.resolutionSource],
               [
                 "Predictions close",
-                new Date(draft.commitDeadline).toLocaleString(),
+                formatDateTime(draft.commitDeadline),
               ],
-              ["Event deadline", new Date(draft.deadline).toLocaleString()],
+              ["Event deadline", formatDateTime(draft.deadline)],
               ["Minimum forecasters", draft.minimum],
               [
                 "Sophia round",

@@ -337,3 +337,24 @@
     animation: none;
   }
 }
+
+/* Phones: the question and its facts fit the first screen; the illustration follows. */
+@media (max-width: 560px) {
+  .event h2 {
+    font-size: 27px;
+    line-height: 1.12;
+  }
+  .meta {
+    font-size: 12.5px;
+  }
+  .rotation {
+    margin-top: 10px;
+  }
+  .next {
+    display: none;
+  }
+  .art {
+    max-width: 380px;
+    margin: 0 auto;
+  }
+}

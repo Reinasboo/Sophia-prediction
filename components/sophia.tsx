@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import {
   useState,
   useEffect,
@@ -77,6 +78,7 @@ import { SourceRadar } from "./source-radar";
 import { DiscoverFeature } from "./discover-feature";
 import { NetworkHero, featuredNetwork, marketState } from "./network-hero";
 import { MarketArt } from "./market-art";
+import { Positions } from "./positions";
 import { betCard, usdcLabel } from "@/lib/bet-card";
 import { WorkspaceStart } from "./workspace-start";
 import { CreateArena } from "./create-arena";
@@ -311,6 +313,7 @@ export default function Sophia() {
     [importUrl, setImportUrl] = useState(""),
     [filter, setFilter] = useState("All markets"),
     [tab, setTab] = useState("Conviction"),
+    [moreTabs, setMoreTabs] = useState(false),
     [mobile, setMobile] = useState(false),
     [toast, setToast] = useState(""),
     [error, setError] = useState(""),
@@ -519,11 +522,14 @@ export default function Sophia() {
   useEffect(() => {
     // A Telegram or Discord Mini App can reload; keep a phone-wallet connection made earlier.
     if (!me?.wallet || walletName) return;
-    import("@/lib/wallet").then(async ({ restoreRelayWallet, restoreBurnerWallet }) => {
-      const restored =
-        restoreRelayWallet(me.wallet) || (await restoreBurnerWallet(me.wallet));
-      if (restored) setWalletName(restored);
-    });
+    import("@/lib/wallet").then(
+      async ({ restoreRelayWallet, restoreBurnerWallet }) => {
+        const restored =
+          restoreRelayWallet(me.wallet) ||
+          (await restoreBurnerWallet(me.wallet));
+        if (restored) setWalletName(restored);
+      },
+    );
   }, [me?.wallet, walletName]);
   const arena = path.startsWith("/arena/")
     ? data?.arenas.find((a) => a.id === path.split("/")[2])
@@ -705,7 +711,8 @@ export default function Sophia() {
               const { currentHost } = await import("@/lib/host");
               const flag = `sophia-faucet:${me?.id || "me"}`;
               if (
-                (currentHost() !== "browser" || name === "Instant test wallet") &&
+                (currentHost() !== "browser" ||
+                  name === "Instant test wallet") &&
                 !localStorage.getItem(flag)
               ) {
                 localStorage.setItem(flag, String(Date.now()));
@@ -832,7 +839,11 @@ export default function Sophia() {
             return (
               <div className="market-card-pool">
                 <div className="market-card-pool-bar" aria-hidden="true">
-                  <i style={{ width: `${Math.max(3, Math.min(97, pool.yesShare * 100))}%` }} />
+                  <i
+                    style={{
+                      width: `${Math.max(3, Math.min(97, pool.yesShare * 100))}%`,
+                    }}
+                  />
                 </div>
                 <div className="market-card-pool-sides">
                   <span>YES {usdcLabel(pool.yes.atomic)}</span>
@@ -853,12 +864,18 @@ export default function Sophia() {
                 .reduce((m, x) => Math.max(m, Date.parse(x.created)), 0);
               const ago = clock - last;
               if (!last || ago > 48 * 3600_000)
-                return <span>{a.visibility === "public" ? "Public" : "Invite only"}</span>;
+                return (
+                  <span>
+                    {a.visibility === "public" ? "Public" : "Invite only"}
+                  </span>
+                );
               const label =
                 ago < 3600_000
                   ? `${Math.max(1, Math.round(ago / 60_000))}m`
                   : `${Math.round(ago / 3600_000)}h`;
-              return <span className="market-card-active">Active {label} ago</span>;
+              return (
+                <span className="market-card-active">Active {label} ago</span>
+              );
             })()}
             <span className="market-card-time">
               <Clock size={12} aria-hidden="true" />
@@ -1093,16 +1110,17 @@ export default function Sophia() {
         </div>
         <div className="detail-toolbar">
           <div className="tab-bar">
+            {/* The core loop stays in view; secondary tools wait behind "More". */}
             {[
               "Conviction",
               "Network",
-              "Path",
               "Evidence",
-              "Oracle",
-              "Research",
-              "Sophia",
               "Results",
               "Rules",
+              ...(moreTabs ||
+              ["Path", "Oracle", "Research", "Sophia"].includes(tab)
+                ? ["Path", "Oracle", "Research", "Sophia"]
+                : []),
             ].map((t) => (
               <button
                 key={t}
@@ -1114,6 +1132,15 @@ export default function Sophia() {
                 {t === "Path" && <span>{a.path.length}</span>}
               </button>
             ))}
+            {!["Path", "Oracle", "Research", "Sophia"].includes(tab) && (
+              <button
+                className="tab-more"
+                aria-expanded={moreTabs}
+                onClick={() => setMoreTabs((v) => !v)}
+              >
+                {moreTabs ? "Fewer" : "More"}
+              </button>
+            )}
           </div>
           <div className="toolbar-actions">
             <button
@@ -1351,7 +1378,7 @@ export default function Sophia() {
                           {mine.revealed.confidence}% confidence
                         </strong>
                         <p>{mine.revealed.reason}</p>
-                        <small>{new Date(mine.created).toLocaleString()}</small>
+                        <small>{formatDateTime(mine.created)}</small>
                       </div>
                     </div>
                     {mine.updates.map((u, i) => (
@@ -1362,7 +1389,7 @@ export default function Sophia() {
                             {u.side} · {u.confidence}% confidence
                           </strong>
                           <p>{u.reason}</p>
-                          <small>{new Date(u.created).toLocaleString()}</small>
+                          <small>{formatDateTime(u.created)}</small>
                         </div>
                       </div>
                     ))}
@@ -1786,7 +1813,7 @@ export default function Sophia() {
                     <div className="data-row">
                       <span>Prediction deadline</span>
                       <strong>
-                        {new Date(a.sophia.deadline).toLocaleString()}
+                        {formatDateTime(a.sophia.deadline)}
                       </strong>
                     </div>
                     <div className="data-row">
@@ -1998,10 +2025,10 @@ export default function Sophia() {
                   ["YES condition", a.yesCondition],
                   ["NO condition", a.noCondition],
                   ["Resolution source", a.resolutionSource],
-                  ["Event deadline", new Date(a.deadline).toLocaleString()],
+                  ["Event deadline", formatDateTime(a.deadline)],
                   [
                     "Commitment deadline",
-                    new Date(a.commitDeadline).toLocaleString(),
+                    formatDateTime(a.commitDeadline),
                   ],
                   ["Minimum predictions", String(a.minimum)],
                   [
@@ -2099,7 +2126,7 @@ export default function Sophia() {
                     {a.disputeReviews.map((r, i) => (
                       <div className="rule" key={i}>
                         <h4>
-                          {r.decision} · {new Date(r.at).toLocaleString()}
+                          {r.decision} · {formatDateTime(r.at)}
                         </h4>
                         <p>{r.reason}</p>
                         <small>Reviewed by {memberName(r.by)}</small>
@@ -2530,43 +2557,51 @@ export default function Sophia() {
               ))}
           </nav>
         </details>
-        <div className="nav-divider" />
-        <span className="nav-label">
-          Your groups
-          <button title="Create a group" onClick={() => open("group")}>
-            <Plus size={14} />
-          </button>
-        </span>
-        <nav aria-label="Collective navigation">
-          <button
-            className={path === "/groups" ? "active" : ""}
-            onClick={() => go("/groups")}
-          >
-            <Users size={18} />
-            Groups
-          </button>
-          <button
-            className={path === "/leagues" ? "active" : ""}
-            onClick={() => go("/leagues")}
-          >
-            <Trophy size={18} />
-            Seasons & leagues
-          </button>
-          <button
-            className={path === "/battles" ? "active" : ""}
-            onClick={() => go("/battles")}
-          >
-            <Swords size={18} />
-            Group battles
-          </button>
-          <button
-            className={path === "/radar" ? "active" : ""}
-            onClick={() => go("/radar")}
-          >
-            <CalendarDays size={18} />
-            Event radar
-          </button>
-        </nav>
+        {/* Group tools are secondary to the core loop, so they start folded away. */}
+        <details
+          className="nav-disclosure"
+          open={["/groups", "/leagues", "/battles", "/radar"].includes(path)}
+        >
+          <summary>
+            Groups and competitions <ChevronDown size={14} />
+          </summary>
+          <span className="nav-label">
+            Your groups
+            <button title="Create a group" onClick={() => open("group")}>
+              <Plus size={14} />
+            </button>
+          </span>
+          <nav aria-label="Collective navigation">
+            <button
+              className={path === "/groups" ? "active" : ""}
+              onClick={() => go("/groups")}
+            >
+              <Users size={18} />
+              Groups
+            </button>
+            <button
+              className={path === "/leagues" ? "active" : ""}
+              onClick={() => go("/leagues")}
+            >
+              <Trophy size={18} />
+              Seasons & leagues
+            </button>
+            <button
+              className={path === "/battles" ? "active" : ""}
+              onClick={() => go("/battles")}
+            >
+              <Swords size={18} />
+              Group battles
+            </button>
+            <button
+              className={path === "/radar" ? "active" : ""}
+              onClick={() => go("/radar")}
+            >
+              <CalendarDays size={18} />
+              Event radar
+            </button>
+          </nav>
+        </details>
         <div className="sidebar-bottom">
           <button
             className="sidebar-examples"
@@ -3016,6 +3051,15 @@ export default function Sophia() {
                     "My markets",
                     "Every call you made. Every future you’re following.",
                     button("Create a market", () => open("create")),
+                  )}
+                  {me && (
+                    <Positions
+                      arenas={data.arenas}
+                      predictions={data.predictions}
+                      userId={me.id}
+                      open={(id) => go(`/arena/${id}`)}
+                      now={clock}
+                    />
                   )}
                   <div className="tab-bar roomy">
                     {[
@@ -3831,7 +3875,7 @@ export default function Sophia() {
                                     <div>
                                       <strong>{a?.title}</strong>
                                       <small>
-                                        {new Date(p.created).toLocaleString()}
+                                        {formatDateTime(p.created)}
                                       </small>
                                     </div>
                                     <Badge

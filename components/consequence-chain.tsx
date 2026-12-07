@@ -1,4 +1,5 @@
 "use client";
+import { formatDate } from "@/lib/format";
 import { ArrowUpRight, GitBranch, Plus } from "lucide-react";
 import type { Arena } from "@/lib/domain";
 export function ConsequenceChain({
@@ -53,7 +54,7 @@ export function ConsequenceChain({
               {a.members.length} members ·{" "}
               {a.resolution
                 ? "Independent result"
-                : new Date(a.deadline).toLocaleDateString()}
+                : formatDate(a.deadline)}
               <ArrowUpRight size={15} />
             </span>
           </button>
