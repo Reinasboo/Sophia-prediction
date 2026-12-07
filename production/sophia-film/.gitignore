@@ -2,3 +2,4 @@ node_modules/
 out/
 public/audio/
 public/demo/score.wav
+public/films/score-*.wav

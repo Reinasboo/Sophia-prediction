@@ -1,0 +1,488 @@
+{
+  "fps": 30,
+  "total": 225.90918400000004,
+  "scenes": [
+    {
+      "id": "t01-title",
+      "chapter": "",
+      "text": "This is the technical walkthrough of Sophia: how one event becomes a network of USDC markets on Solana, and how every step is checked along the way.",
+      "start": 0,
+      "length": 13.091429,
+      "audioStart": 1.6,
+      "audio": 9.691429,
+      "captions": [
+        {
+          "text": "This is the technical walkthrough of Sophia:",
+          "start": 1.6,
+          "end": 4.544231594936709
+        },
+        {
+          "text": "how one event becomes a network of USDC markets on",
+          "start": 4.544231594936709,
+          "end": 7.8564921392405065
+        },
+        {
+          "text": "Solana, and how every step is checked along the way.",
+          "start": 7.8564921392405065,
+          "end": 11.291429
+        }
+      ]
+    },
+    {
+      "id": "t02-arch",
+      "chapter": "Architecture",
+      "text": "Sophia is a Next.js application on Vercel. The web app, the Telegram mini app, the Discord activity, both chat bots and a public developer API all call the same permission-checked services. State lives in Postgres on Supabase. Money lives on Solana, in PREDICT's p.m. A.M.M. program.",
+      "start": 13.091429,
+      "length": 22.273265,
+      "audioStart": 13.641429,
+      "audio": 20.323265,
+      "captions": [
+        {
+          "text": "Sophia is a Next.js application on Vercel.",
+          "start": 13.641429,
+          "end": 16.78914007744108
+        },
+        {
+          "text": "The web app, the Telegram mini app, the Discord",
+          "start": 16.78914007744108,
+          "end": 20.278993663299666
+        },
+        {
+          "text": "activity, both chat bots and a public developer API",
+          "start": 20.278993663299666,
+          "end": 24.04256125589226
+        },
+        {
+          "text": "all call the same permission-checked services.",
+          "start": 24.04256125589226,
+          "end": 27.463986340067343
+        },
+        {
+          "text": "State lives in Postgres on Supabase.",
+          "start": 27.463986340067343,
+          "end": 30.20112640740741
+        },
+        {
+          "text": "Money lives on Solana, in PREDICT's pm-AMM program.",
+          "start": 30.20112640740741,
+          "end": 33.964694
+        }
+      ]
+    },
+    {
+      "id": "t03-model",
+      "chapter": "Domain model",
+      "text": "The model has four dimensions: event, action, consequence and combination. Links between markets are attributed hypotheses, causal, conditional, correlated, contradictory or sequential, with evidence and invalidation conditions. They never move funds or change a resolution.",
+      "start": 35.364694,
+      "length": 18.714694,
+      "audioStart": 35.914694,
+      "audio": 17.214694,
+      "captions": [
+        {
+          "text": "The model has four dimensions:",
+          "start": 35.914694,
+          "end": 37.912303542662116
+        },
+        {
+          "text": "event, action, consequence and combination.",
+          "start": 37.912303542662116,
+          "end": 40.67370496928328
+        },
+        {
+          "text": "Links between markets are attributed hypotheses, causal,",
+          "start": 40.67370496928328,
+          "end": 44.198898279863485
+        },
+        {
+          "text": "conditional, correlated, contradictory or sequential,",
+          "start": 44.198898279863485,
+          "end": 47.54783192491468
+        },
+        {
+          "text": "with evidence and invalidation conditions.",
+          "start": 47.54783192491468,
+          "end": 50.25048012969284
+        },
+        {
+          "text": "They never move funds or change a resolution.",
+          "start": 50.25048012969284,
+          "end": 53.129388000000006
+        }
+      ]
+    },
+    {
+      "id": "t04-lifecycle",
+      "chapter": "Market lifecycle",
+      "text": "Each market follows PREDICT's lifecycle. A Bet Vault opens for funding. Commitments must close within seven days and the market within thirty, and Sophia checks that schedule before anything is signed. At launch, commitments set the opening price. Trading runs on the p.m. A.M.M. until the deadline, then the resolver settles, or the market is voided.",
+      "start": 54.079388,
+      "length": 23.81449,
+      "audioStart": 54.629388,
+      "audio": 21.86449,
+      "captions": [
+        {
+          "text": "Each market follows PREDICT's lifecycle.",
+          "start": 54.629388,
+          "end": 57.22248115363881
+        },
+        {
+          "text": "A Bet Vault opens for funding.",
+          "start": 57.22248115363881,
+          "end": 59.2262349541779
+        },
+        {
+          "text": "Commitments must close within seven days and the",
+          "start": 59.2262349541779,
+          "end": 62.290799590296494
+        },
+        {
+          "text": "market within thirty, and Sophia checks that",
+          "start": 62.290799590296494,
+          "end": 65.1196284851752
+        },
+        {
+          "text": "schedule before anything is signed.",
+          "start": 65.1196284851752,
+          "end": 67.41805196226414
+        },
+        {
+          "text": "At launch, commitments set the opening price.",
+          "start": 67.41805196226414,
+          "end": 70.30581479245282
+        },
+        {
+          "text": "Trading runs on the pm-AMM until the deadline, then the",
+          "start": 70.30581479245282,
+          "end": 73.78291697574123
+        },
+        {
+          "text": "resolver settles, or the market is voided.",
+          "start": 73.78291697574123,
+          "end": 76.493878
+        }
+      ]
+    },
+    {
+      "id": "t05-amm",
+      "chapter": "pm-AMM",
+      "text": "The p.m. A.M.M. scales liquidity with the square root of the time remaining. Liquidity providers face a uniform loss rate as resolution approaches, instead of the growing losses a constant-product pool suffers near expiry. That is what makes long-tail markets viable.",
+      "start": 77.893878,
+      "length": 18.166122,
+      "audioStart": 78.443878,
+      "audio": 16.666122,
+      "captions": [
+        {
+          "text": "The pm-AMM scales liquidity with the",
+          "start": 78.443878,
+          "end": 80.81627970818505
+        },
+        {
+          "text": "square root of the time remaining.",
+          "start": 80.81627970818505,
+          "end": 83.07006133096085
+        },
+        {
+          "text": "Liquidity providers face a uniform loss rate as",
+          "start": 83.07006133096085,
+          "end": 86.0948735088968
+        },
+        {
+          "text": "resolution approaches, instead of the growing losses a",
+          "start": 86.0948735088968,
+          "end": 89.53485598576512
+        },
+        {
+          "text": "constant-product pool suffers near expiry.",
+          "start": 89.53485598576512,
+          "end": 92.26311795017793
+        },
+        {
+          "text": "That is what makes long-tail markets viable.",
+          "start": 92.26311795017793,
+          "end": 95.11
+        }
+      ]
+    },
+    {
+      "id": "t06-journal",
+      "chapter": "Transaction journal",
+      "text": "Every financial action goes through a transaction journal. The server builds and simulates the transaction, checks the wallet can pay its fees, and binds it to an idempotency key. The participant signs in their own wallet. The server verifies the signature and the exact message, submits it, and reconciles against confirmed chain state, recovering safely when a broadcast is ambiguous.",
+      "start": 96.06,
+      "length": 26.034898,
+      "audioStart": 96.61,
+      "audio": 24.084898,
+      "captions": [
+        {
+          "text": "Every financial action goes through",
+          "start": 96.61,
+          "end": 98.87886720289855
+        },
+        {
+          "text": "a transaction journal.",
+          "start": 98.87886720289855,
+          "end": 100.39144533816425
+        },
+        {
+          "text": "The server builds and simulates the",
+          "start": 100.39144533816425,
+          "end": 102.6603125410628
+        },
+        {
+          "text": "transaction, checks the wallet can pay its",
+          "start": 102.6603125410628,
+          "end": 105.33641231884057
+        },
+        {
+          "text": "fees, and binds it to an idempotency key.",
+          "start": 105.33641231884057,
+          "end": 107.95433601449275
+        },
+        {
+          "text": "The participant signs in their own wallet.",
+          "start": 107.95433601449275,
+          "end": 110.63043579227053
+        },
+        {
+          "text": "The server verifies the signature and the exact message,",
+          "start": 110.63043579227053,
+          "end": 114.12100071980676
+        },
+        {
+          "text": "submits it, and reconciles against confirmed chain state,",
+          "start": 114.12100071980676,
+          "end": 117.6697417294686
+        },
+        {
+          "text": "recovering safely when a broadcast is ambiguous.",
+          "start": 117.6697417294686,
+          "end": 120.694898
+        }
+      ]
+    },
+    {
+      "id": "t07-wallets",
+      "chapter": "Wallets",
+      "text": "Inside Telegram there is no Solana wallet, so Sophia talks to Phantom and Solflare through encrypted deep links: an X twenty-five five-nineteen key exchange, and an authenticated box around every message. For first-timers, an instant test wallet is generated in the browser, never leaves it, and refuses to sign anything that is not on devnet or not its own fee payer.",
+      "start": 122.094898,
+      "length": 25.521429,
+      "audioStart": 122.644898,
+      "audio": 23.771429,
+      "captions": [
+        {
+          "text": "Inside Telegram there is no Solana wallet, so Sophia talks to",
+          "start": 122.644898,
+          "end": 126.83227709214091
+        },
+        {
+          "text": "Phantom and Solflare through encrypted deep links:",
+          "start": 126.83227709214091,
+          "end": 130.311022799458
+        },
+        {
+          "text": "an X25519 key exchange, and an",
+          "start": 130.311022799458,
+          "end": 132.5013441707317
+        },
+        {
+          "text": "authenticated box around every message.",
+          "start": 132.5013441707317,
+          "end": 135.27145649322492
+        },
+        {
+          "text": "For first-timers, an instant test wallet is generated in the",
+          "start": 135.27145649322492,
+          "end": 139.39441436856367
+        },
+        {
+          "text": "browser, never leaves it, and refuses to sign anything that",
+          "start": 139.39441436856367,
+          "end": 143.45295102710026
+        },
+        {
+          "text": "is not on devnet or not its own fee payer.",
+          "start": 143.45295102710026,
+          "end": 146.416327
+        }
+      ]
+    },
+    {
+      "id": "t08-chat",
+      "chapter": "Chat bets",
+      "text": "Chat bets reuse the same core. Slash bet is parsed into a schedule that fits PREDICT's limits, opens an invite-only market, and posts a card rendered on the server. Helius webhooks report pool activity, and every change redraws the card in place.",
+      "start": 147.616327,
+      "length": 17.225714,
+      "audioStart": 148.16632700000002,
+      "audio": 15.725714,
+      "captions": [
+        {
+          "text": "Chat bets reuse the same core.",
+          "start": 148.16632700000002,
+          "end": 150.22276652307696
+        },
+        {
+          "text": "/bet is parsed into a schedule that fits",
+          "start": 150.22276652307696,
+          "end": 152.88404120000004
+        },
+        {
+          "text": "PREDICT's limits, opens an invite-only market,",
+          "start": 152.88404120000004,
+          "end": 155.9082169692308
+        },
+        {
+          "text": "and posts a card rendered on the server.",
+          "start": 155.9082169692308,
+          "end": 158.5694916461539
+        },
+        {
+          "text": "Helius webhooks report pool activity, and",
+          "start": 158.5694916461539,
+          "end": 161.2912498384616
+        },
+        {
+          "text": "every change redraws the card in place.",
+          "start": 161.2912498384616,
+          "end": 163.89204100000006
+        }
+      ]
+    },
+    {
+      "id": "t09-ops",
+      "chapter": "Keeper",
+      "text": "A keeper runs on a schedule. It launches pools the team owns, and settles or voids markets through the steps PREDICT opens to anyone. It never decides an outcome. Reminders reach participants before their commitments close.",
+      "start": 164.84204100000002,
+      "length": 16.363673000000002,
+      "audioStart": 165.39204100000003,
+      "audio": 14.863673,
+      "captions": [
+        {
+          "text": "A keeper runs on a schedule.",
+          "start": 165.39204100000003,
+          "end": 167.35748536363639
+        },
+        {
+          "text": "It launches pools the team owns, and settles or voids",
+          "start": 167.35748536363639,
+          "end": 170.85843313636366
+        },
+        {
+          "text": "markets through the steps PREDICT opens to anyone.",
+          "start": 170.85843313636366,
+          "end": 174.17512050000002
+        },
+        {
+          "text": "It never decides an outcome.",
+          "start": 174.17512050000002,
+          "end": 176.14056486363637
+        },
+        {
+          "text": "Reminders reach participants before",
+          "start": 176.14056486363637,
+          "end": 178.53595018181818
+        },
+        {
+          "text": "their commitments close.",
+          "start": 178.53595018181818,
+          "end": 180.255714
+        }
+      ]
+    },
+    {
+      "id": "t10-privacy",
+      "chapter": "Sealed forecasts",
+      "text": "Forecasts are sealed. Sophia stores a salted commitment hash, can anchor it on chain with a memo, and reveals the reasoning only when the rules allow. Later updates append to the history. They never rewrite the original call.",
+      "start": 181.20571400000003,
+      "length": 16.024082,
+      "audioStart": 181.75571400000004,
+      "audio": 14.524082,
+      "captions": [
+        {
+          "text": "Forecasts are sealed.",
+          "start": 181.75571400000004,
+          "end": 183.24383715573774
+        },
+        {
+          "text": "Sophia stores a salted commitment hash, can",
+          "start": 183.24383715573774,
+          "end": 186.04150868852463
+        },
+        {
+          "text": "anchor it on chain with a memo, and reveals the",
+          "start": 186.04150868852463,
+          "end": 189.07727992622955
+        },
+        {
+          "text": "reasoning only when the rules allow.",
+          "start": 189.07727992622955,
+          "end": 191.4582769754099
+        },
+        {
+          "text": "Later updates append to the history.",
+          "start": 191.4582769754099,
+          "end": 193.83927402459022
+        },
+        {
+          "text": "They never rewrite the original call.",
+          "start": 193.83927402459022,
+          "end": 196.27979600000006
+        }
+      ]
+    },
+    {
+      "id": "t11-verify",
+      "chapter": "Failing closed",
+      "text": "Everything fails closed. A missing price, an ambiguous signature or an unclear transaction status stops the action and explains why. Eighty-four service tests and forty-one browser tests cover the failure paths as well as the happy ones.",
+      "start": 197.22979600000002,
+      "length": 17.277959,
+      "audioStart": 197.77979600000003,
+      "audio": 15.777959,
+      "captions": [
+        {
+          "text": "Everything fails closed.",
+          "start": 197.77979600000003,
+          "end": 199.52597328063246
+        },
+        {
+          "text": "A missing price, an ambiguous signature or an unclear",
+          "start": 199.52597328063246,
+          "end": 203.0806913162056
+        },
+        {
+          "text": "transaction status stops the action and explains why.",
+          "start": 203.0806913162056,
+          "end": 206.63540935177872
+        },
+        {
+          "text": "Eighty-four service tests and forty-one browser tests",
+          "start": 206.63540935177872,
+          "end": 210.19012738735185
+        },
+        {
+          "text": "cover the failure paths as well as the happy ones.",
+          "start": 210.19012738735185,
+          "end": 213.55775500000007
+        }
+      ]
+    },
+    {
+      "id": "t12-close",
+      "chapter": "",
+      "text": "Sophia. Running on Solana devnet today, at sophia x four oh two dot dev.",
+      "start": 214.50775500000003,
+      "length": 11.401429,
+      "audioStart": 215.05775500000004,
+      "audio": 5.851429,
+      "captions": [
+        {
+          "text": "Sophia.",
+          "start": 215.05775500000004,
+          "end": 216.04799683076928
+        },
+        {
+          "text": "Running on Solana devnet today, at sophiax402.dev.",
+          "start": 216.04799683076928,
+          "end": 220.90918400000004
+        }
+      ]
+    }
+  ]
+}
