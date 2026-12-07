@@ -27,6 +27,6 @@ Sophia runs on Solana devnet with test USDC. PREDICT's pm-AMM is also live on ma
 | Area | Current state | Plan |
 | --- | --- | --- |
 | Data model | All app state is one JSON record locked on every write. Timeouts, short lock waits and a three-connection pool keep it stable for a small group (`lib/database.ts`). | Move hot paths (predictions, transaction intents, activity, rate limits) to normalized tables. `supabase/migrations/001_sophia.sql` already defines them. Migrate reads first, then writes, one collection at a time. |
-| Price feeds | Price-reaction rounds settle from Pyth. The configured Pyth endpoint returns HTTP 429, and the public Hermes endpoint now requires authorization. Rounds stay pending rather than settle on a substitute source. | Configure a working Pyth access key, then verify one observation end to end before enabling automatic settlement. |
-| Research briefings | Disabled until `OPENAI_API_KEY` is configured. | Optional. |
+| Price feeds | Price-reaction rounds settle from Pyth through an authorized endpoint. On 2026-12-07 a historical price request with the configured key returned a price. If Pyth fails or the observation is stale, the round stays pending; it never settles on a substitute source. | Verify one production observation end to end on a live round. |
+| Research briefings | Disabled: the configured `OPENAI_API_KEY` was rejected (HTTP 401) on 2026-12-07. | Optional. Add a valid key in Vercel to enable it. |
 
