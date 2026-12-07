@@ -2,7 +2,7 @@
 
 **One event. Multiple connected markets.**
 
-[Open Sophia](https://sophia-prediction.vercel.app) · Built on Solana · Powered by the PREDICT pm-AMM · USDC on devnet
+[Open Sophia](https://www.sophiax402.dev) · Built on Solana · Powered by the PREDICT pm-AMM · USDC on devnet
 
 ![Sophia's connected market network on desktop](docs/screenshots/event-network-desktop.png)
 

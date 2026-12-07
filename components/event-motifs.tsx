@@ -15,6 +15,7 @@ export type Motif =
   | "screen"
   | "gaming"
   | "weather"
+  | "candles"
   | "calendar";
 
 const PAPER = "#f1efe9",
@@ -26,6 +27,10 @@ const RULES: [Motif, RegExp][] = [
   [
     "weather",
     /\b(rain|snow|temperature|weather|storm|hurricane|heatwave|°[cf])\b/,
+  ],
+  [
+    "candles",
+    /\b(btc|bitcoin|eth|ether|ethereum|sol|solana|crypto|gold|silver|oil|stocks?|shares|nasdaq|s&p|dow|ttwo|yields?)\b|\$\s?\d/,
   ],
   [
     "gaming",
@@ -60,6 +65,7 @@ const BY_CATEGORY: Record<string, Motif> = {
   Sports: "sport",
   Politics: "ballot",
   Economics: "rates",
+  Crypto: "candles",
   Technology: "tech",
   Culture: "screen",
   Gaming: "gaming",
@@ -82,6 +88,7 @@ export const MOTIF_LABEL: Record<Motif, string> = {
   screen: "a film, show or music release",
   gaming: "a gaming event",
   weather: "the weather",
+  candles: "a price moving against a threshold",
   calendar: "a dated event",
 };
 
@@ -303,6 +310,44 @@ export function EventMotif({ motif }: { motif: Motif }) {
             {...faint}
             strokeLinecap="round"
           />
+        </g>
+      );
+    case "candles":
+      return (
+        <g>
+          <path d="M14 110H208" {...faint} />
+          <path
+            d="M14 46H208"
+            stroke={SIGNAL}
+            strokeOpacity=".7"
+            strokeWidth="1.2"
+            strokeDasharray="2 5"
+          />
+          {[
+            [30, 74, 92, 66, 100, false],
+            [54, 70, 84, 60, 92, true],
+            [78, 60, 76, 52, 84, true],
+            [102, 64, 80, 56, 88, false],
+            [126, 52, 68, 44, 76, true],
+            [150, 56, 66, 50, 72, false],
+            [174, 42, 58, 34, 64, true],
+          ].map(([x, top, bottom, high, low, up], i) => (
+            <g key={i}>
+              <path d={`M${x} ${high}V${low}`} {...faint} />
+              <rect
+                x={(x as number) - 6}
+                y={top as number}
+                width="12"
+                height={(bottom as number) - (top as number)}
+                rx="1.5"
+                fill={i === 6 ? SIGNAL : up ? PAPER : INK}
+                fillOpacity={i === 6 ? 1 : up ? 0.55 : 1}
+                stroke={i === 6 ? SIGNAL : PAPER}
+                strokeOpacity={i === 6 ? 1 : 0.55}
+                strokeWidth="1.2"
+              />
+            </g>
+          ))}
         </g>
       );
     default:

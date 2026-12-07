@@ -13,6 +13,45 @@ type RuntimeDatabase = {
 };
 const globals = globalThis as unknown as { sophiaStorage?: RuntimeDatabase };
 const storage = (globals.sophiaStorage ??= {});
+
+/**
+ * Serverless instances can freeze mid-request or keep a pooled socket the pooler has
+ * dropped. A query on such a connection never returns, and with a small pool every later
+ * request in the instance waits for the function timeout. Bound every remote query, and
+ * on a timeout discard the pool so the next query opens a fresh connection.
+ */
+const QUERY_TIMEOUT_MS = 12_000;
+async function bounded<T>(work: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              Error("The database did not respond in time. Please try again."),
+            ),
+          QUERY_TIMEOUT_MS,
+        );
+      }),
+    ]);
+  } catch (error) {
+    if (
+      /did not respond in time|CONNECTION_(CLOSED|ENDED|DESTROYED)|ECONNRESET/i.test(
+        String(error),
+      )
+    ) {
+      const stale = storage.pg;
+      storage.pg = undefined;
+      storage.ready = undefined;
+      stale?.end({ timeout: 0 }).catch(() => {});
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const tables = [
   "app_state",
   "sessions",
@@ -42,7 +81,9 @@ async function initialize() {
           "PostgreSQL mode requires a stable SOPHIA_SECRET of at least 32 characters",
         );
       storage.pg ??= postgres(databaseConnectionString()!, {
-        max: process.env.VERCEL ? 1 : 5,
+        // Several connections per instance: one slow transaction must not queue every
+        // other request sharing the instance.
+        max: process.env.VERCEL ? 3 : 5,
         ssl: process.env.DATABASE_SSL === "disable" ? false : "require",
         connect_timeout: 15,
         idle_timeout: process.env.VERCEL ? 5 : 20,
@@ -117,17 +158,17 @@ export const db = {
       async all(...values: (string | number)[]) {
         await initialize();
         if (remote)
-          return (await storage.pg!.unsafe(qualified(query), values)) as Record<
-            string,
-            unknown
-          >[];
+          return (await bounded(() =>
+            storage.pg!.unsafe(qualified(query), values),
+          )) as Record<string, unknown>[];
         return storage.local!.prepare(query).all(...values);
       },
       async get(...values: (string | number)[]) {
         await initialize();
         if (remote)
-          return (await storage.pg!.unsafe(qualified(query), values))[0] as
-            Record<string, unknown> | undefined;
+          return (
+            await bounded(() => storage.pg!.unsafe(qualified(query), values))
+          )[0] as Record<string, unknown> | undefined;
         return storage.local!.prepare(query).get(...values);
       },
       async run(...values: (string | number)[]) {
@@ -138,7 +179,7 @@ export const db = {
             q =
               q.replace(/INSERT OR IGNORE/i, "INSERT") +
               " ON CONFLICT DO NOTHING";
-          await storage.pg!.unsafe(q, values);
+          await bounded(() => storage.pg!.unsafe(q, values));
           return;
         }
         storage.local!.prepare(query).run(...values);
@@ -164,21 +205,28 @@ export async function readState() {
 export async function mutate<T>(fn: (state: State) => T): Promise<T> {
   await initialize();
   if (remote) {
-    const result = await storage.pg!.begin(async (tx) => {
-      const rows = await tx.unsafe(
-        "SELECT json FROM sophia_private.runtime_app_state WHERE id=1 FOR UPDATE",
-      );
-      const state = decode(rows[0].json);
-      const out = fn(state);
-      await tx.unsafe(
-        "UPDATE sophia_private.runtime_app_state SET json=$1::jsonb WHERE id=1",
-        [JSON.stringify(state)],
-      );
-      await tx.unsafe(
-        "UPDATE sophia_private.runtime_state_revision SET version=version+1 WHERE id=1",
-      );
-      return out;
-    });
+    const result = await bounded(() =>
+      storage.pg!.begin(async (tx) => {
+        // Fail fast instead of queueing behind a stuck lock, and let Postgres end this
+        // transaction if the instance freezes while holding the state row.
+        await tx.unsafe(
+          "SET LOCAL lock_timeout = '8s'; SET LOCAL statement_timeout = '10s'; SET LOCAL idle_in_transaction_session_timeout = '10s'",
+        );
+        const rows = await tx.unsafe(
+          "SELECT json FROM sophia_private.runtime_app_state WHERE id=1 FOR UPDATE",
+        );
+        const state = decode(rows[0].json);
+        const out = fn(state);
+        await tx.unsafe(
+          "UPDATE sophia_private.runtime_app_state SET json=$1::jsonb WHERE id=1",
+          [JSON.stringify(state)],
+        );
+        await tx.unsafe(
+          "UPDATE sophia_private.runtime_state_revision SET version=version+1 WHERE id=1",
+        );
+        return out;
+      }),
+    );
     return result as T;
   }
   const local = storage.local!;

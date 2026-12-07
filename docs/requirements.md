@@ -70,7 +70,7 @@ Source: the Sophia product specification, including the original master specific
 | Mobile/accessibility | Desktop/mobile route, overflow, and discovery WCAG checks pass |
 | Production build | Native Next build and TypeScript pass |
 | Container deployment | Docker/Compose files provided; Docker unavailable on this workstation |
-| Public deployment | Vercel CLI production deployment verified at https://sophia-prediction.vercel.app |
+| Public deployment | Vercel CLI production deployment verified at https://www.sophiax402.dev and https://sophia-prediction.vercel.app |
 | Public repository | Published to Reinasboo/Sophia-prediction; commit author reinasboo |
 | Hackathon submission | README, integration report, tests, demo/deployment docs and pitch film prepared; funded on-chain lifecycle evidence and the submission form remain open |
 | Independent audit/legal approval | Not claimed |
