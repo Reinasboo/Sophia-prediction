@@ -1,0 +1,266 @@
+{
+  "fps": 30,
+  "total": 104.44061199999999,
+  "scenes": [
+    {
+      "id": "d01-hook",
+      "text": "One headline is never one question.",
+      "start": 0,
+      "length": 5.20102,
+      "audioStart": 0.45,
+      "audio": 2.35102,
+      "captions": [
+        {
+          "text": "One headline is never one question.",
+          "start": 0.45,
+          "end": 2.8010200000000003
+        }
+      ]
+    },
+    {
+      "id": "d02-problem",
+      "text": "A tariff announcement raises a dozen. Will China retaliate? Will the Fed respond? Will gold move? Today, those bets live in separate places, if they exist at all.",
+      "start": 5.20102,
+      "length": 12.834897999999999,
+      "audioStart": 5.65102,
+      "audio": 11.284898,
+      "captions": [
+        {
+          "text": "A tariff announcement raises a dozen.",
+          "start": 5.65102,
+          "end": 8.293685987341771
+        },
+        {
+          "text": "Will China retaliate? Will the Fed respond?",
+          "start": 8.293685987341771,
+          "end": 11.36489240506329
+        },
+        {
+          "text": "Will gold move?",
+          "start": 11.36489240506329,
+          "end": 12.436243481012658
+        },
+        {
+          "text": "Today, those bets live in separate",
+          "start": 12.436243481012658,
+          "end": 14.864639253164558
+        },
+        {
+          "text": "places, if they exist at all.",
+          "start": 14.864639253164558,
+          "end": 16.935918
+        }
+      ]
+    },
+    {
+      "id": "d03-product",
+      "text": "Sophia makes the event the market. Each event network takes the spotlight in turn, with its responses, consequences and combinations drawn around it.",
+      "start": 18.035918,
+      "length": 10.212245,
+      "audioStart": 18.485917999999998,
+      "audio": 9.012245,
+      "captions": [
+        {
+          "text": "Sophia makes the event the market.",
+          "start": 18.485917999999998,
+          "end": 20.570382829931972
+        },
+        {
+          "text": "Each event network takes the spotlight in turn, with its",
+          "start": 20.570382829931972,
+          "end": 24.003619020408163
+        },
+        {
+          "text": "responses, consequences and combinations drawn around it.",
+          "start": 24.003619020408163,
+          "end": 27.498162999999998
+        }
+      ]
+    },
+    {
+      "id": "d04-depth",
+      "text": "Every branch is a real market, with its own rules and its own USDC pool. People attach evidence, propose how markets connect, and state exactly what would prove them wrong.",
+      "start": 28.248162999999998,
+      "length": 12.563265,
+      "audioStart": 28.698162999999997,
+      "audio": 11.363265,
+      "captions": [
+        {
+          "text": "Every branch is a real market, with its",
+          "start": 28.698162999999997,
+          "end": 31.32045492307692
+        },
+        {
+          "text": "own rules and its own USDC pool.",
+          "start": 31.32045492307692,
+          "end": 33.47207906508876
+        },
+        {
+          "text": "People attach evidence, propose how markets connect,",
+          "start": 33.47207906508876,
+          "end": 36.96846829585799
+        },
+        {
+          "text": "and state exactly what would prove them wrong.",
+          "start": 36.96846829585799,
+          "end": 40.061428
+        }
+      ]
+    },
+    {
+      "id": "d05-combination",
+      "text": "Combinations trade outcomes together: the Fed cuts, and bitcoin holds above forty-eight thousand.",
+      "start": 40.811428,
+      "length": 7.469388,
+      "audioStart": 41.261428,
+      "audio": 6.269388,
+      "captions": [
+        {
+          "text": "Combinations trade outcomes together:",
+          "start": 41.261428,
+          "end": 44.05621542168675
+        },
+        {
+          "text": "the Fed cuts, and bitcoin holds above $48,000.",
+          "start": 44.05621542168675,
+          "end": 47.530816
+        }
+      ]
+    },
+    {
+      "id": "d06-chat",
+      "text": "And it works where friends already argue. Type slash bet in a Telegram group or a Discord channel, and Sophia posts a live card. As people pick sides, it redraws with who is in, and how much.",
+      "start": 48.280816,
+      "length": 14.832856999999999,
+      "audioStart": 48.730816000000004,
+      "audio": 12.982857,
+      "captions": [
+        {
+          "text": "And it works where friends already argue.",
+          "start": 48.730816000000004,
+          "end": 51.655525543956045
+        },
+        {
+          "text": "Type /bet in a Telegram group or a Discord",
+          "start": 51.655525543956045,
+          "end": 54.65156946703297
+        },
+        {
+          "text": "channel, and Sophia posts a live card.",
+          "start": 54.65156946703297,
+          "end": 57.36227587362637
+        },
+        {
+          "text": "As people pick sides, it redraws with",
+          "start": 57.36227587362637,
+          "end": 60.0016479010989
+        },
+        {
+          "text": "who is in, and how much.",
+          "start": 60.0016479010989,
+          "end": 61.713673
+        }
+      ]
+    },
+    {
+      "id": "d07-wallet",
+      "text": "Telegram has no built-in Solana wallet, so Sophia connects Phantom and Solflare through their encrypted deep links. Approve on your phone, and you are straight back in the chat.",
+      "start": 63.113673,
+      "length": 11.466121999999999,
+      "audioStart": 63.563673,
+      "audio": 10.266122,
+      "captions": [
+        {
+          "text": "Telegram has no built-in Solana wallet, so Sophia connects",
+          "start": 63.563673,
+          "end": 66.98571366666667
+        },
+        {
+          "text": "Phantom and Solflare through their encrypted deep links.",
+          "start": 66.98571366666667,
+          "end": 70.28975293103449
+        },
+        {
+          "text": "Approve on your phone, and you are",
+          "start": 70.28975293103449,
+          "end": 72.29577677011494
+        },
+        {
+          "text": "straight back in the chat.",
+          "start": 72.29577677011494,
+          "end": 73.829795
+        }
+      ]
+    },
+    {
+      "id": "d08-chain",
+      "text": "Underneath, every market runs on PREDICT's p.m. A.M.M. on Solana. Commitments set the opening price, liquidity follows the deadline, and anyone can exit before resolution.",
+      "start": 74.57979499999999,
+      "length": 12.197550999999999,
+      "audioStart": 75.029795,
+      "audio": 10.997551,
+      "captions": [
+        {
+          "text": "Underneath, every market runs on",
+          "start": 75.029795,
+          "end": 77.1888234171779
+        },
+        {
+          "text": "PREDICT's pm-AMM on Solana.",
+          "start": 77.1888234171779,
+          "end": 79.01050364417176
+        },
+        {
+          "text": "Commitments set the opening price, liquidity follows the",
+          "start": 79.01050364417176,
+          "end": 82.78880337423311
+        },
+        {
+          "text": "deadline, and anyone can exit before resolution.",
+          "start": 82.78880337423311,
+          "end": 86.02734599999998
+        }
+      ]
+    },
+    {
+      "id": "d09-proof",
+      "text": "This week we opened twenty-six real market pools on devnet, each through the same simulated, signed and verified transaction flow.",
+      "start": 86.777346,
+      "length": 9.721836999999999,
+      "audioStart": 87.227346,
+      "audio": 8.071837,
+      "captions": [
+        {
+          "text": "This week we opened 26 real market pools on",
+          "start": 87.227346,
+          "end": 90.11975425833333
+        },
+        {
+          "text": "devnet, each through the same simulated,",
+          "start": 90.11975425833333,
+          "end": 92.81036659166666
+        },
+        {
+          "text": "signed and verified transaction flow.",
+          "start": 92.81036659166666,
+          "end": 95.299183
+        }
+      ]
+    },
+    {
+      "id": "d10-close",
+      "text": "Sophia. One event. Multiple connected markets.",
+      "start": 96.49918299999999,
+      "length": 7.941429,
+      "audioStart": 96.94918299999999,
+      "audio": 3.291429,
+      "captions": [
+        {
+          "text": "Sophia. One event. Multiple connected markets.",
+          "start": 96.94918299999999,
+          "end": 100.24061199999998
+        }
+      ]
+    }
+  ]
+}

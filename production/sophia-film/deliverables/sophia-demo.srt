@@ -1,0 +1,127 @@
+1
+00:00:00,450 --> 00:00:02,801
+One headline is never one question.
+
+2
+00:00:05,651 --> 00:00:08,293
+A tariff announcement raises a dozen.
+
+3
+00:00:08,293 --> 00:00:11,364
+Will China retaliate? Will the Fed respond?
+
+4
+00:00:11,364 --> 00:00:12,436
+Will gold move?
+
+5
+00:00:12,436 --> 00:00:14,864
+Today, those bets live in separate
+
+6
+00:00:14,864 --> 00:00:16,935
+places, if they exist at all.
+
+7
+00:00:18,485 --> 00:00:20,570
+Sophia makes the event the market.
+
+8
+00:00:20,570 --> 00:00:24,003
+Each event network takes the spotlight in turn, with its
+
+9
+00:00:24,003 --> 00:00:27,498
+responses, consequences and combinations drawn around it.
+
+10
+00:00:28,698 --> 00:00:31,320
+Every branch is a real market, with its
+
+11
+00:00:31,320 --> 00:00:33,472
+own rules and its own USDC pool.
+
+12
+00:00:33,472 --> 00:00:36,968
+People attach evidence, propose how markets connect,
+
+13
+00:00:36,968 --> 00:00:40,061
+and state exactly what would prove them wrong.
+
+14
+00:00:41,261 --> 00:00:44,056
+Combinations trade outcomes together:
+
+15
+00:00:44,056 --> 00:00:47,530
+the Fed cuts, and bitcoin holds above $48,000.
+
+16
+00:00:48,730 --> 00:00:51,655
+And it works where friends already argue.
+
+17
+00:00:51,655 --> 00:00:54,651
+Type /bet in a Telegram group or a Discord
+
+18
+00:00:54,651 --> 00:00:57,362
+channel, and Sophia posts a live card.
+
+19
+00:00:57,362 --> 00:01:00,001
+As people pick sides, it redraws with
+
+20
+00:01:00,001 --> 00:01:01,713
+who is in, and how much.
+
+21
+00:01:03,563 --> 00:01:06,985
+Telegram has no built-in Solana wallet, so Sophia connects
+
+22
+00:01:06,985 --> 00:01:10,289
+Phantom and Solflare through their encrypted deep links.
+
+23
+00:01:10,289 --> 00:01:12,295
+Approve on your phone, and you are
+
+24
+00:01:12,295 --> 00:01:13,829
+straight back in the chat.
+
+25
+00:01:15,029 --> 00:01:17,188
+Underneath, every market runs on
+
+26
+00:01:17,188 --> 00:01:19,010
+PREDICT's pm-AMM on Solana.
+
+27
+00:01:19,010 --> 00:01:22,788
+Commitments set the opening price, liquidity follows the
+
+28
+00:01:22,788 --> 00:01:26,027
+deadline, and anyone can exit before resolution.
+
+29
+00:01:27,227 --> 00:01:30,119
+This week we opened 26 real market pools on
+
+30
+00:01:30,119 --> 00:01:32,810
+devnet, each through the same simulated,
+
+31
+00:01:32,810 --> 00:01:35,299
+signed and verified transaction flow.
+
+32
+00:01:36,949 --> 00:01:40,240
+Sophia. One event. Multiple connected markets.

@@ -48,3 +48,17 @@ Primary references reviewed December 4, 2026:
 H.264 MP4, 1080p, 30 fps, CRF 18. Voice is foreground, with a restrained stereo bed. The score is written directly as 44.1 kHz stereo PCM from original synthesis. Narration takes have measured lengths plus safety tails. Subtitles are supplied separately. Review a contact sheet and the final audio/video file before publication.
 
 The project demonstrates implemented flows and capabilities. It does not manufacture production traction or imply that illustrative conversations are recorded customer interactions. Native Telegram/Discord footage can replace reenactments without changing the narration.
+
+## Hackathon demo film (December 7, 2026)
+
+`deliverables/sophia-demo.mp4` is a 1:45 demo made to the brief in [DEMO-BRIEF.md](DEMO-BRIEF.md): 1920×1080, 30 fps, H.264, AAC at 48 kHz, mastered to −16 LUFS, with burned-in captions and a sidecar `deliverables/sophia-demo.srt`. Product shots are captures of the live app and renders from its code. The Telegram chat is an illustration around Sophia's real bet card, and it is labelled as one in the film.
+
+Reproduce it:
+
+```powershell
+npm install
+node scripts/demo-prepare.mjs        # timeline from the narration takes, captions, original score
+npx remotion render src/demo-root.tsx SophiaDemo out/sophia-demo-raw.mp4 --codec h264 --crf 18
+```
+
+The narration takes in `public/demo/audio/` were made with the ElevenLabs CLI (voice `JBFqnCBsd6RMkjVDRZzb`, `eleven_turbo_v2_5`). They are reused, so rendering does not spend any ElevenLabs credits. Refresh the captures with `scripts/demo-capture.mjs` and `scripts/demo-capture-grid.mjs`.
