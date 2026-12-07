@@ -47,6 +47,8 @@ export const prepareTransactionSchema = z.object({
     })
     .optional(),
 });
+/** Network fee plus rent for up to two new token accounts, with headroom. */
+const MIN_FEE_LAMPORTS = 5_000_000;
 export type PrepareTransactionInput = z.input<typeof prepareTransactionSchema>;
 export async function buildTransaction(
   userId: string,
@@ -360,6 +362,13 @@ export async function buildTransaction(
       }
     }
   }
+  // A wallet with no SOL does not exist on-chain and cannot pay the network fee. Say so plainly
+  // before simulating, instead of surfacing the runtime's "InvalidAccountForFee".
+  const lamports = await rpc.getBalance(wallet, "confirmed");
+  if (lamports < MIN_FEE_LAMPORTS)
+    throw Error(
+      `Your wallet needs a little devnet SOL to pay network fees (about 0.005 SOL; it has ${(lamports / 1e9).toFixed(4)}). Use "Get test funds" on this market, or send devnet SOL to ${wallet.toBase58()}. Nothing was signed.`,
+    );
   const latest = await rpc.getLatestBlockhash("confirmed");
   const make = (units: number) =>
     new VersionedTransaction(
@@ -384,9 +393,14 @@ export async function buildTransaction(
     );
     const sdk = createRequire(import.meta.url)("@pm-amm/sdk") as typeof import("@pm-amm/sdk");
     const mapped = failedLog ? sdk.mapAnchorError(new Error(failedLog)) : null;
+    const raw = JSON.stringify(simulation.value.err);
     const detail = mapped
       ? `${mapped.name}: ${mapped.msg || "The PREDICT program rejected this instruction."}`
-      : JSON.stringify(simulation.value.err);
+      : /InvalidAccountForFee|AccountNotFound/.test(raw)
+        ? "your wallet has no devnet SOL to pay the network fee. Get test funds, then try again"
+        : /InsufficientFunds|insufficient/i.test(raw + (simulation.value.logs || []).join(" "))
+          ? "your wallet does not hold enough test USDC or SOL for this. Get test funds, then try again"
+          : raw;
     throw Error(
       `Transaction simulation failed: ${detail}. No signature requested.`,
     );

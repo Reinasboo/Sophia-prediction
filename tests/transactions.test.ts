@@ -39,6 +39,8 @@ mock.method(
   "getGenesisHash",
   async () => "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
 );
+let feeBalance = 1_000_000_000;
+mock.method(Connection.prototype, "getBalance", async () => feeBalance);
 mock.method(Connection.prototype, "getLatestBlockhash", async () => ({
   blockhash: new PublicKey(new Uint8Array(32).fill(4)).toBase58(),
   lastValidBlockHeight: 100,
@@ -125,6 +127,13 @@ test("transaction journal binds preparation, wallet signatures, ownership, expir
     kind: "create-vault",
     idempotencyKey: "journal-prepare-001",
   };
+  // A wallet without SOL for fees is stopped before anything is simulated or signed.
+  feeBalance = 0;
+  await assert.rejects(
+    () => prepareTransaction(user, { ...input, idempotencyKey: "journal-no-sol" }),
+    /needs a little devnet SOL/,
+  );
+  feeBalance = 1_000_000_000;
   const prepared = await prepareTransaction(user, input);
   assert.equal(prepared.status, "PREPARED");
   assert.equal(prepared.summary.simulationUnits, 200_000);
