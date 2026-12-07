@@ -342,3 +342,66 @@
   font-size: 12.5px;
   font-weight: 400;
 }
+
+/* Market page: test funds and verifiable on-chain activity. */
+.test-funds {
+  margin: 4px 0 14px;
+}
+.test-funds .text-link {
+  font: inherit;
+  color: var(--paper);
+}
+.pool-activity {
+  margin-top: 20px;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.pool-activity summary {
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pool-activity summary span {
+  color: var(--slate);
+  font-weight: 400;
+}
+.pool-activity ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.pool-activity li {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.7fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #26262a;
+  font-size: 13px;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+.pool-activity li > span:first-child {
+  color: var(--paper);
+}
+.pool-activity li .failed {
+  color: var(--signal);
+}
+.pool-activity a {
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 560px) {
+  .pool-activity li {
+    grid-template-columns: 1fr auto;
+  }
+  .pool-activity li > span:nth-child(2) {
+    display: none;
+  }
+}

@@ -162,8 +162,9 @@ test("onboarding and a persistent private arena with invitation", async ({
       response.request().method() === "POST" &&
       response.request().postDataJSON()?.action === "create",
   );
+  // New markets default to public; private ones offer an invite link instead.
   await page
-    .getByRole("button", { name: "Create and get invite link" })
+    .getByRole("button", { name: /^(Publish public market|Create and get invite link)$/ })
     .click();
   expect((await creation).status()).toBe(200);
   await expect(page).toHaveURL(/arena\//);

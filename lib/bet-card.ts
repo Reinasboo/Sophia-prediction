@@ -44,7 +44,9 @@ export function betCard(state: State, arena: Arena, now = Date.now()): BetCard {
     : arena.stage === "VOIDED"
       ? "Voided, funds refundable"
       : now < Date.parse(arena.commitDeadline)
-        ? "Open for bets"
+        ? arena.vaultAddress
+          ? "Open for bets"
+          : "Waiting for the pool to open"
         : now < Date.parse(arena.deadline)
           ? "Bets closed, waiting for the result"
           : "Waiting for the result";

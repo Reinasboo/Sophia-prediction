@@ -117,7 +117,9 @@ export function joinUrl(arena: Arena, platform: "telegram" | "discord" | "web") 
 }
 
 export function cardCaption(arena: Arena) {
-  return `${arena.title}\n\nPick a side and back it with test USDC. The winning side shares the pool when the bet resolves.`;
+  return arena.vaultAddress
+    ? `${arena.title}\n\nPick a side and back it with test USDC. The winning side shares the pool when the bet resolves.`
+    : `${arena.title}\n\nThe person who started this bet opens it by setting up its USDC pool in Sophia: one tap, then approve in their wallet. Join now to be ready.`;
 }
 
 async function telegram(method: string, body: unknown) {

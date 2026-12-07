@@ -36,7 +36,7 @@ test("real workspace starts without fictional participation and examples require
   ).toHaveCount(0);
   await page
     .locator(".workspace-welcome")
-    .getByRole("button", { name: "Explore examples" })
+    .getByRole("button", { name: "Explore a guided example" })
     .click();
   await expect(page.locator(".example-mode")).toBeVisible();
   await expect(
@@ -228,12 +228,18 @@ test("arena drafts survive reopening, validate the agreement and review without 
   ).toBeVisible();
   await page
     .getByLabel("Event deadline", { exact: true })
-    .fill("2030-01-01T10:00");
+    .fill(
+      // Within PREDICT's 30-day trading limit after predictions close.
+      new Date(Date.now() + 3 * 86400000 - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16),
+    );
   await page.getByRole("button", { name: "Review arena", exact: true }).click();
   await expect(page.locator(".composer-review")).toContainText(
     "Official published release notes.",
   );
-  await expect(page.locator(".composer-review")).toContainText("invite only");
+  // New markets are public by default.
+  await expect(page.locator(".composer-review")).toContainText("public");
   const state = await (await page.request.get("/api/state")).json();
   expect(
     state.arenas.some(

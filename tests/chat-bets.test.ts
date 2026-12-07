@@ -81,5 +81,5 @@ test("bet cards count only funded predictions, per side", async () => {
   assert.equal(usdcLabel(card.yes.atomic), "15 USDC");
   assert.equal(usdcLabel(card.no.atomic), "5.50 USDC");
   assert.ok(card.yesShare! > 0.73 && card.yesShare! < 0.74);
-  assert.equal(card.status, "Open for bets");
+  assert.equal(card.status, "Waiting for the pool to open");
 });

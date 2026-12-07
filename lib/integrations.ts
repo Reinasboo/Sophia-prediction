@@ -2,13 +2,10 @@ import { createRequire } from "node:module";
 import { PublicKey, Connection } from "@solana/web3.js";
 import { marketState } from "./predict-helpers";
 import type { Observation } from "./domain";
+import { rpcUrl } from "./helius";
 export const PROGRAM = "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y";
 export const MINT = "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ";
-export const connection = () =>
-  new Connection(
-    process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com",
-    "confirmed",
-  );
+export const connection = () => new Connection(rpcUrl(), "confirmed");
 export async function predictClient() {
   const { PmAmmClient } = createRequire(import.meta.url)(
     "@pm-amm/sdk",

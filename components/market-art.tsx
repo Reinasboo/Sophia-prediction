@@ -1,5 +1,6 @@
 "use client";
 import type { Arena } from "@/lib/domain";
+import { EventMotif, motifFor, MOTIF_LABEL } from "./event-motifs";
 import {
   networkMembers,
   networkRoot,
@@ -216,49 +217,6 @@ function PriceSubject({ arena, live }: { arena: Arena; live: boolean }) {
   );
 }
 
-function LoneEventSubject() {
-  const root = { x: 140, y: 70 };
-  const ghosts = [
-    { x: 270, y: 34 },
-    { x: 300, y: 72 },
-    { x: 276, y: 112 },
-  ];
-  return (
-    <g>
-      {ghosts.map((g, i) => (
-        <g key={i}>
-          <path
-            d={curve({ x: root.x + 13, y: root.y }, { x: g.x - 6, y: g.y })}
-            fill="none"
-            stroke={SLATE}
-            strokeOpacity=".3"
-            strokeDasharray="3 5"
-          />
-          <circle
-            cx={g.x}
-            cy={g.y}
-            r="4"
-            fill={INK}
-            stroke={SLATE}
-            strokeOpacity=".45"
-            strokeDasharray="2 2"
-          />
-        </g>
-      ))}
-      <circle cx={root.x} cy={root.y} r="24" fill={SIGNAL} fillOpacity=".08" />
-      <circle
-        cx={root.x}
-        cy={root.y}
-        r="13"
-        fill={INK}
-        stroke={SIGNAL}
-        strokeWidth="1.5"
-      />
-      <circle cx={root.x} cy={root.y} r="4.5" fill={SIGNAL} />
-    </g>
-  );
-}
-
 export function MarketArt({
   arena,
   arenas,
@@ -281,7 +239,8 @@ export function MarketArt({
     members.length < 2 &&
     (arena.category === "Crypto" ||
       /\$\s?\d|price|close|above|below|\d+(\.\d+)?%/i.test(arena.title));
-  const kind = members.length > 1 ? "network" : priceMarket ? "price" : "lone";
+  const kind = members.length > 1 ? "network" : priceMarket ? "price" : "event";
+  const motif = motifFor(arena);
   return (
     <svg
       className="market-art"
@@ -290,10 +249,10 @@ export function MarketArt({
       role="img"
       aria-label={
         kind === "network"
-          ? `Position in a network of ${members.length} markets`
+          ? `Illustration of ${MOTIF_LABEL[motif]}, and this market's place in a network of ${members.length} markets`
           : kind === "price"
             ? "A market on whether a price crosses its threshold by the deadline"
-            : "A single event with no connected markets yet"
+            : `Illustration of ${MOTIF_LABEL[motif]}`
       }
     >
       <rect width={W} height={H} fill={INK} />
@@ -304,11 +263,21 @@ export function MarketArt({
         })}
       </g>
       {kind === "network" ? (
-        <NetworkSubject arena={arena} root={root} members={members} />
+        <>
+          <g transform="translate(18 22) scale(.85)">
+            <EventMotif motif={motif} />
+          </g>
+          {/* The network in miniature, with this market's node lit. */}
+          <g transform="translate(204 30) scale(.52)">
+            <NetworkSubject arena={arena} root={root} members={members} />
+          </g>
+        </>
       ) : kind === "price" ? (
         <PriceSubject arena={arena} live={live} />
       ) : (
-        <LoneEventSubject />
+        <g transform="translate(99 22) scale(.92)">
+          <EventMotif motif={motif} />
+        </g>
       )}
       {/* Lifetime: elapsed share of the time between creation and the event deadline. */}
       <g transform={`translate(0 ${H - 2})`}>

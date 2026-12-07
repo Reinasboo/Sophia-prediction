@@ -4,6 +4,7 @@ import { ArrowUpRight, RefreshCw, Wallet } from "lucide-react";
 import type { Arena, Profile } from "@/lib/domain";
 import { formatUsdc } from "@/lib/usdc";
 import { poolLifecycle } from "@/lib/pool-lifecycle";
+import { PoolActivity } from "./pool-activity";
 
 type ChainState = {
   yesAtomic: string;
@@ -221,6 +222,7 @@ export function ChainArena({
         </div>
       ) : !vault ? (
         <>
+          <TestFunds notify={notify} fail={fail} />
           {creator ? (
             action(
               "create-vault",
@@ -240,6 +242,7 @@ export function ChainArena({
         </>
       ) : (
         <>
+          {!market && <TestFunds notify={notify} fail={fail} />}
           <div className="data-row">
             <span>Pool funding</span>
             <strong>
@@ -403,6 +406,45 @@ export function ChainArena({
           </a>
         ))}
       </details>
+      {vault && <PoolActivity arenaId={arena.id} refresh={chain} />}
     </section>
+  );
+}
+
+/** Devnet test funds for the verified wallet, so anyone invited from a chat can take part. */
+function TestFunds({
+  notify,
+  fail,
+}: {
+  notify: (s: string) => void;
+  fail: (s: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <p className="fine-print test-funds">
+      Need test USDC?{" "}
+      <button
+        type="button"
+        className="text-link"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await fetch("/api/wallet/faucet", { method: "POST" });
+            const j = await r.json();
+            if (!r.ok) throw Error(j.error);
+            notify(
+              `${j.amount.toLocaleString("en-US")} test USDC${j.sol ? " and devnet SOL for fees" : ""} sent to your wallet. It has no real value.`,
+            );
+          } catch (e) {
+            fail((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Requesting…" : "Get 1,000 test USDC"}
+      </button>
+    </p>
   );
 }

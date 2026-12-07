@@ -32,7 +32,8 @@ test("the arena composer explains accessible similar questions without blocking 
   expect(existing.status()).toBe(200);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Create an event", exact: true }).click();
+  // Someone with markets sees "Create event" in their brief; a new visitor sees "Create an event".
+  await page.getByRole("button", { name: /^Create (an )?event$/ }).first().click();
   await page.getByLabel("The question", { exact: true }).fill(title);
   const warning = page.getByRole("status", {
     name: "Similar questions to review",
