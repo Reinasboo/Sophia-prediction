@@ -74,7 +74,7 @@
   display: grid;
   grid-template-columns: repeat(var(--branches), minmax(0, 1fr));
   gap: 0 32px;
-  margin-top: 36px;
+  margin-top: 20px;
   padding-top: 40px;
 }
 .trunk {
@@ -231,6 +231,109 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rail {
+    animation: none;
+  }
+}
+
+/* Spotlight rotation: which network is shown, and when it changes. */
+.rotation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding-bottom: 12px;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dot,
+.dotActive {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+.dot::after,
+.dotActive::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #4a4950;
+}
+.dotActive::after {
+  inset: 7px;
+  background: var(--signal);
+}
+.dot:hover::after {
+  background: #a2a1a9;
+}
+.next {
+  color: #a2a1a9;
+  font-size: 12.5px;
+}
+.timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #f1efe9;
+  opacity: 0.35;
+  transform-origin: left center;
+  animation-name: countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes countdown {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The lead: question and facts on the left, the event illustration on the right. */
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  align-items: center;
+  gap: 24px 40px;
+  animation: enter 520ms cubic-bezier(0.22, 0.7, 0.15, 1) both;
+}
+.copy {
+  min-width: 0;
+}
+.art {
+  min-width: 0;
+  max-width: 560px;
+  justify-self: end;
+  width: 100%;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 1100px) {
+  .lead {
+    grid-template-columns: 1fr;
+  }
+  .art {
+    justify-self: start;
+    max-width: 520px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lead,
+  .timer {
     animation: none;
   }
 }
