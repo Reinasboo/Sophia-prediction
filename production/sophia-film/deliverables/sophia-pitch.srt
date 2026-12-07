@@ -1,207 +1,179 @@
 1
-00:00:00,410 --> 00:00:03,930
-One headline creates many
-futures. A policy changes.
+00:00:01,100 --> 00:00:03,424
+One headline is never one question.
 
 2
-00:00:04,270 --> 00:00:08,150
-Governments respond. Assets move.
-Sophia connects the questions
+00:00:07,174 --> 00:00:10,804
+When the Fed meets, people want to bet on the decision, the
 
 3
-00:00:08,210 --> 00:00:08,750
-that follow.
+00:00:10,804 --> 00:00:14,030
+dissent, what bitcoin does next and where gold goes.
 
 4
-00:00:11,317 --> 00:00:14,097
-Sophia is a connected
-prediction market on Solana.
+00:00:14,030 --> 00:00:17,486
+Today each one is a separate listing, in a separate app,
 
 5
-00:00:14,897 --> 00:00:17,397
-The event becomes your
-workspace, bringing the whole
+00:00:17,486 --> 00:00:20,366
+and most never find enough liquidity to trade.
 
 6
-00:00:17,417 --> 00:00:18,457
-thesis into view.
+00:00:22,966 --> 00:00:24,067
+This is Sophia.
 
 7
-00:00:20,917 --> 00:00:26,217
-Four dimensions: events, actions,
-consequences, and combinations. Each
+00:00:24,067 --> 00:00:26,036
+It makes the event the market.
 
 8
-00:00:26,297 --> 00:00:31,277
-market keeps independent rules,
-deadlines, USDC collateral, and
+00:00:26,036 --> 00:00:28,295
+One news event becomes a network of
 
 9
-00:00:31,377 --> 00:00:31,897
-settlement.
+00:00:28,295 --> 00:00:30,206
+connected prediction markets:
 
 10
-00:00:33,697 --> 00:00:36,557
-Import a Polymarket question
-or create your own.
+00:00:30,206 --> 00:00:32,696
+what happens, who responds, what moves,
 
 11
-00:00:37,197 --> 00:00:40,017
-Define the outcomes, publish
-publicly, or invite a
+00:00:32,696 --> 00:00:34,434
+and what happens together.
 
 12
-00:00:40,057 --> 00:00:40,757
-private group.
+00:00:36,584 --> 00:00:39,977
+Every node is a real market, with its own rules,
 
 13
-00:00:44,583 --> 00:00:48,523
-Record your answer, confidence,
-and reasoning. Choose open
+00:00:39,977 --> 00:00:42,913
+its own USDC pool and its own resolution.
 
 14
-00:00:48,603 --> 00:00:52,503
-forecasts or a sealed
-group reveal. Mindshift updates
+00:00:42,913 --> 00:00:45,457
+Connections carry evidence, and say
 
 15
-00:00:52,583 --> 00:00:54,023
-preserve your original call.
+00:00:45,457 --> 00:00:48,067
+exactly what would prove them wrong.
 
 16
-00:00:56,077 --> 00:00:59,977
-Explore catalysts and alternative
-paths. Connect markets with
+00:00:48,067 --> 00:00:50,742
+Nothing is merged. Nothing is hidden.
 
 17
-00:01:00,057 --> 00:01:03,357
-evidence, conditions, confidence, and
-a clear reason the
+00:00:52,192 --> 00:00:53,858
+Joining takes a few taps.
 
 18
-00:01:03,397 --> 00:01:04,557
-relationship could fail.
+00:00:53,858 --> 00:00:56,731
+Pick a side, seal your reasoning so nobody can
 
 19
-00:01:08,263 --> 00:01:12,443
-Discuss supporting and conflicting
-evidence. Request cited research.
+00:00:56,731 --> 00:00:59,258
+copy it, and approve in your own wallet.
 
 20
-00:01:12,843 --> 00:01:15,723
-Use Oracle challenges to
-compare forecasts against a
+00:00:59,258 --> 00:01:00,292
+New to Solana?
 
 21
-00:01:15,763 --> 00:01:17,143
-recorded market reference.
+00:01:00,292 --> 00:01:03,107
+An instant test wallet and test funds get you
 
 22
-00:01:20,450 --> 00:01:25,650
-Map connected-wallet exposure. Plan
-multi-market strategies. Track catalysts
+00:01:03,107 --> 00:01:05,175
+to your first bet straight away.
 
 23
-00:01:25,670 --> 00:01:29,210
-and event updates. Every
-strategy leg receives its
+00:01:06,625 --> 00:01:09,231
+And it lives where people already argue.
 
 24
-00:01:29,290 --> 00:01:31,410
-own quote, approval, and receipt.
+00:01:09,231 --> 00:01:12,488
+Type /bet in a Telegram group or a Discord channel.
 
 25
-00:01:34,497 --> 00:01:37,637
-Predict what follows the
-result. Sophia rounds give
+00:01:12,488 --> 00:01:15,153
+Sophia posts a live card, friends connect
 
 26
-00:01:37,677 --> 00:01:40,717
-the price reaction its
-own observation window, reference,
+00:01:15,153 --> 00:01:18,054
+Phantom or Solflare without leaving the chat,
 
 27
-00:01:40,897 --> 00:01:41,817
-pool, and outcome.
+00:01:18,054 --> 00:01:20,601
+and the card redraws as the pool fills.
 
 28
-00:01:44,117 --> 00:01:48,036
-Groups compete through battles,
-seasons, and leagues. Reputation
+00:01:22,551 --> 00:01:26,033
+Connected markets multiply the liquidity problem.
 
 29
-00:01:48,097 --> 00:01:51,457
-reflects forecasting accuracy, with
-the sample behind every
+00:01:26,033 --> 00:01:28,727
+PREDICT's pm-AMM on Solana solves it.
 
 30
-00:01:51,597 --> 00:01:51,957
-score.
+00:01:28,727 --> 00:01:31,816
+Friends' commitments set the opening price,
 
 31
-00:01:55,650 --> 00:01:58,570
-Telegram brings Sophia into
-the conversation. Share a
+00:01:31,816 --> 00:01:34,838
+liquidity follows the deadline, and anyone
 
 32
-00:01:58,610 --> 00:02:00,770
-market, use the bot, and open the Mini
+00:01:34,838 --> 00:01:36,875
+can exit before resolution.
 
 33
-00:02:00,870 --> 00:02:01,730
-App in your group.
+00:01:36,875 --> 00:01:39,635
+Long-tail markets finally get a price.
 
 34
-00:02:06,497 --> 00:02:09,077
-In Discord, launch the
-Activity and return to
+00:01:41,085 --> 00:01:43,471
+It is running today on Solana devnet.
 
 35
-00:02:09,117 --> 00:02:12,897
-the same event workspace.
-Profiles, markets, and evidence
+00:01:43,471 --> 00:01:46,032
+Markets open real pools through Sophia's
 
 36
-00:02:13,157 --> 00:02:13,877
-stay connected.
+00:01:46,032 --> 00:01:48,826
+transaction flow, every pool links to Solana
 
 37
-00:02:18,050 --> 00:02:20,650
-Scoped APIs give agents access to the same
+00:01:48,826 --> 00:01:51,852
+Explorer, and a public traction page counts real
 
 38
-00:02:20,710 --> 00:02:24,950
-workflows. People retain wallet
-approval. Transaction history supports
+00:01:51,852 --> 00:01:54,355
+people separately from our own testing.
 
 39
-00:02:25,010 --> 00:02:26,450
-verification and recovery.
+00:01:56,205 --> 00:02:00,254
+Next comes mainnet with real USDC, once eligibility checks,
 
 40
-00:02:30,830 --> 00:02:36,830
-PREDICT’s outcome-token AMM powers
-independent USDC markets. Sophia
+00:02:00,254 --> 00:02:03,660
+independent resolution and an audit are in place.
 
 41
-00:02:36,910 --> 00:02:40,130
-checks signed messages and
-confirmed receipts, connecting the
+00:02:03,660 --> 00:02:06,230
+Then networks opened by group chats,
 
 42
-00:02:40,170 --> 00:02:41,990
-thesis to Solana infrastructure.
+00:02:06,230 --> 00:02:07,966
+creators and newsrooms.
 
 43
-00:02:45,583 --> 00:02:49,123
-Connect the evidence. Understand
-your exposure. Keep your
+00:02:07,966 --> 00:02:10,729
+Wherever a headline starts an argument.
 
 44
-00:02:49,183 --> 00:02:53,243
-conviction on record. Sophia.
-One event. Multiple connected
+00:02:12,179 --> 00:02:13,502
+Sophia. One event.
 
 45
-00:02:53,323 --> 00:02:53,803
-markets.
+00:02:13,502 --> 00:02:15,366
+Multiple connected markets.
