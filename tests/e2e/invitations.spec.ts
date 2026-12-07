@@ -94,7 +94,7 @@ test("a copied invitation carries a new visitor through sign-up and into the cor
   ).toBeVisible();
   await guestPage.goto(`${baseURL}/?invite=${room.invite}`);
   await guestPage
-    .getByRole("button", { name: "Open arena", exact: true })
+    .getByRole("button", { name: "Open market", exact: true })
     .click();
   await expect(guestPage).toHaveURL(new RegExp(`/arena/${room.id}$`));
   await page.request.post("/api/actions", {

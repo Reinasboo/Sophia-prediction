@@ -24,7 +24,7 @@ export default function BrandPage() {
         </a>
         <a href="/" className="text-link">
           <ArrowLeft size={14} />
-          Back to the arena
+          Back to Sophia
         </a>
       </header>
       <section className="brand-hub-intro">

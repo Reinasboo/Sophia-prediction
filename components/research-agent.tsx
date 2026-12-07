@@ -97,7 +97,7 @@ export function ResearchAgent({
           <Search size={19} />
           <div>
             <strong>Research with your circle.</strong>
-            <p>Join this arena to request a cited briefing.</p>
+            <p>Join this market to request a cited briefing.</p>
           </div>
         </div>
       ) : configured === false ? (

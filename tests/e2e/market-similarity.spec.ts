@@ -41,6 +41,6 @@ test("the arena composer explains accessible similar questions without blocking 
   await expect(warning).toBeVisible();
   await expect(warning).toContainText("The question wording matches");
   await expect(
-    page.getByRole("button", { name: "Review arena", exact: true }),
+    page.getByRole("button", { name: "Review market", exact: true }),
   ).toBeEnabled();
 });

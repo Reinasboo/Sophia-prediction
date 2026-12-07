@@ -40,7 +40,7 @@ export function ArenaAnnouncements({
   }, [arena.id, arena.announcementGroupId]);
   return (
     <section className="rule announcement-settings">
-      <h3>Room announcements</h3>
+      <h3>Chat announcements</h3>
       <p>
         Share this question, its private invite link, and future reveal,
         resolution, dispute, and consequence updates with an explicitly
@@ -78,14 +78,14 @@ export function ArenaAnnouncements({
             "arena-announcements",
             { arenaId: arena.id, groupId: selected },
             selected
-              ? "Room sharing enabled; first announcement queued"
-              : "Room sharing disabled",
+              ? "Sharing turned on. The first announcement is queued."
+              : "Sharing turned off",
           );
           if (result) await load();
         }}
       >
         {selected
-          ? "Share room and enable announcements"
+          ? "Share this market and turn on announcements"
           : "Disable announcements"}
       </button>
       {!records.groups.length && (

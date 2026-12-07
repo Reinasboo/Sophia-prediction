@@ -77,6 +77,7 @@ import { SourceRadar } from "./source-radar";
 import { DiscoverFeature } from "./discover-feature";
 import { NetworkHero, featuredNetwork, marketState } from "./network-hero";
 import { MarketArt } from "./market-art";
+import { betCard, usdcLabel } from "@/lib/bet-card";
 import { WorkspaceStart } from "./workspace-start";
 import { CreateArena } from "./create-arena";
 import { MarketHistory } from "./market-history";
@@ -100,7 +101,7 @@ type Modal =
   | "invite"
   | null;
 const categories = [
-  "All arenas",
+  "All markets",
   "Crypto",
   "Sports",
   "Economics",
@@ -125,7 +126,7 @@ function stageLabel(arena: Arena, now: number) {
     !arena.vaultAddress &&
     Date.parse(arena.commitDeadline) > now
   )
-    return "Awaiting pool setup";
+    return "Needs a USDC pool";
   if (
     !arena.resolution &&
     arena.stage !== "VOIDED" &&
@@ -159,7 +160,7 @@ function stageLabel(arena: Arena, now: number) {
 }
 const nav = [
   { label: "Discover", path: "/", icon: Compass },
-  { label: "My arenas", path: "/my-arenas", icon: Layers3 },
+  { label: "My markets", path: "/my-arenas", icon: Layers3 },
   { label: "Market networks", path: "/networks", icon: GitBranch },
   { label: "Transactions", path: "/transactions", icon: Wallet },
   { label: "Path explorer", path: "/paths", icon: GitBranch },
@@ -305,10 +306,10 @@ export default function Sophia() {
   const [data, setData] = useState<AppState | null>(null),
     [path, setPath] = useState("/"),
     [modal, setModal] = useState<Modal>(null),
-    [category, setCategory] = useState("All arenas"),
+    [category, setCategory] = useState("All markets"),
     [search, setSearch] = useState(""),
     [importUrl, setImportUrl] = useState(""),
-    [filter, setFilter] = useState("All arenas"),
+    [filter, setFilter] = useState("All markets"),
     [tab, setTab] = useState("Conviction"),
     [mobile, setMobile] = useState(false),
     [toast, setToast] = useState(""),
@@ -654,7 +655,7 @@ export default function Sophia() {
   };
   const invite = async (a: Arena) => {
     if (!a.invite) {
-      setToast("Join this room to get its invitation link");
+      setToast("Join this market to get its invitation link");
       return;
     }
     setShareArenaId(a.id);
@@ -698,6 +699,22 @@ export default function Sophia() {
               await load();
               setModal(null);
               setToast("Wallet ownership verified on Solana devnet");
+              // Someone arriving from a chat bet usually has no devnet funds. In Telegram and
+              // Discord, claim test USDC for them once per wallet; elsewhere the button stays manual.
+              const { currentHost } = await import("@/lib/host");
+              const flag = `sophia-faucet:${me?.id || "me"}`;
+              if (currentHost() !== "browser" && !localStorage.getItem(flag)) {
+                localStorage.setItem(flag, String(Date.now()));
+                fetch("/api/wallet/faucet", { method: "POST" })
+                  .then(async (r) => {
+                    const j = await r.json();
+                    if (r.ok)
+                      setToast(
+                        `Wallet verified, and ${Number(j.amount).toLocaleString("en-US")} test USDC is on its way. It has no real value.`,
+                      );
+                  })
+                  .catch(() => {});
+              }
             } catch (e) {
               setError((e as Error).message);
             } finally {
@@ -713,12 +730,12 @@ export default function Sophia() {
   };
   const filtered = (data?.arenas || []).filter(
     (a) =>
-      (category === "All arenas" || a.category === category) &&
+      (category === "All markets" || a.category === category) &&
       (!search ||
         `${a.title} ${a.group} ${a.category}`
           .toLowerCase()
           .includes(search.toLowerCase())) &&
-      (filter === "All arenas" ||
+      (filter === "All markets" ||
         (filter === "Closing soon" &&
           Date.parse(a.deadline) > Date.now() &&
           Date.parse(a.deadline) - Date.now() < 48 * 3600000) ||
@@ -785,15 +802,15 @@ export default function Sophia() {
             </span>
             <button
               className={`card-bookmark ${saved ? "saved" : ""}`}
-              aria-label={`${saved ? "Saved" : "Save"} arena: ${a.title}`}
+              aria-label={`${saved ? "Saved" : "Save"} market: ${a.title}`}
               aria-pressed={saved}
               onClick={() =>
                 perform(
                   saved ? "template-remove" : "template",
                   { arenaId: a.id },
                   saved
-                    ? "Arena removed from your templates"
-                    : "Arena saved to your templates",
+                    ? "Market removed from your templates"
+                    : "Market saved to your templates",
                 )
               }
             >
@@ -804,6 +821,22 @@ export default function Sophia() {
             {a.title}
           </button>
           {hasSignal && <Conviction a={a} compact />}
+          {(() => {
+            // Funded USDC per side, from recorded funded predictions only.
+            const pool = data ? betCard(data, a, clock) : null;
+            if (!pool || pool.yesShare === null) return null;
+            return (
+              <div className="market-card-pool">
+                <div className="market-card-pool-bar" aria-hidden="true">
+                  <i style={{ width: `${Math.max(3, Math.min(97, pool.yesShare * 100))}%` }} />
+                </div>
+                <div className="market-card-pool-sides">
+                  <span>YES {usdcLabel(pool.yes.atomic)}</span>
+                  <span>NO {usdcLabel(pool.no.atomic)}</span>
+                </div>
+              </div>
+            );
+          })()}
           <div className="market-card-foot">
             <span className={`market-state ${state.tone}`}>{state.text}</span>
             <span>
@@ -1015,7 +1048,7 @@ export default function Sophia() {
             {a.visibility === "public" && a.currency === "USDC" && (
               <Badge>Public market</Badge>
             )}
-            {a.sample && <Badge>Illustrative arena</Badge>}
+            {a.sample && <Badge>Illustrative market</Badge>}
             {a.source === "polymarket" && <Badge>Imported reference</Badge>}
           </div>
           <h1>{a.title}</h1>
@@ -1229,7 +1262,7 @@ export default function Sophia() {
                   )}
                 <section className="panel">
                   <div className="section-heading">
-                    <h2>Who’s in this arena</h2>
+                    <h2>Who’s in this market</h2>
                     <span className="muted">
                       {a.members.length}{" "}
                       {a.members.length === 1 ? "member" : "members"}
@@ -1246,7 +1279,7 @@ export default function Sophia() {
                           <strong>{memberName(id)}</strong>
                           <small>
                             {id === a.creatorId
-                              ? "Arena creator"
+                              ? "Market creator"
                               : prediction
                                 ? "Independent forecaster"
                                 : "Has not submitted yet"}
@@ -1438,8 +1471,8 @@ export default function Sophia() {
                     {(a.sample || !joined) && (
                       <p className="fine-print">
                         {a.sample
-                          ? "This is a read-only example. Create your own room to add scenarios."
-                          : "Join this arena to add a scenario."}
+                          ? "This is a read-only example. Create your own market to add scenarios."
+                          : "Join this market to add a scenario."}
                       </p>
                     )}
                   </form>
@@ -1572,8 +1605,8 @@ export default function Sophia() {
                   {(a.sample || !joined) && (
                     <p className="fine-print">
                       {a.sample
-                        ? "This is a read-only example. Create your own room to share evidence."
-                        : "Join this arena to share evidence."}
+                        ? "This is a read-only example. Create your own market to share evidence."
+                        : "Join this market to share evidence."}
                     </p>
                   )}
                 </form>
@@ -1928,7 +1961,7 @@ export default function Sophia() {
             )}
             {tab === "Rules" && (
               <section className="panel rules-panel">
-                <h2>Arena rules</h2>
+                <h2>Market rules</h2>
                 {me?.id === a.creatorId && !a.sample && (
                   <>
                     <ArenaInvitation
@@ -2137,7 +2170,7 @@ export default function Sophia() {
                           perform(
                             "void",
                             { arenaId: a.id },
-                            "Room voided. USDC claims follow the on-chain pool rules.",
+                            "Market voided. USDC claims follow the on-chain pool rules.",
                           )
                         }
                       >
@@ -2173,18 +2206,18 @@ export default function Sophia() {
                 <p>
                   {a.visibility === "public"
                     ? "Join this public market to record your forecast. Connect a devnet wallet to trade with USDC when trading opens."
-                    : "Join the room, bring your reasoning, and put your forecasting skills to the test."}
+                    : "Join the market, bring your reasoning, and put your forecasting skills to the test."}
                 </p>
                 <button
                   className="button full"
                   disabled={busy}
                   onClick={() =>
-                    perform("join", { arenaId: a.id }, "You joined the arena")
+                    perform("join", { arenaId: a.id }, "You joined the market")
                   }
                 >
                   {a.visibility === "public"
                     ? "Join this market"
-                    : "Join this arena"}
+                    : "Join this market"}
                 </button>
               </section>
             ) : a.stage === "COMMITMENT_OPEN" &&
@@ -2315,7 +2348,7 @@ export default function Sophia() {
               </section>
             )}
             <section className="panel compact-panel">
-              <h3>The arena journey</h3>
+              <h3>How this market works</h3>
               <div className="journey">
                 {[
                   ["Group prediction", "Independent answers. Shared reveal."],
@@ -2368,7 +2401,7 @@ export default function Sophia() {
                   const result = await perform(
                     "fork",
                     { arenaId: a.id },
-                    "Private arena created",
+                    "Private market created",
                   );
                   if (result) go(`/arena/${result.id}`);
                 }}
@@ -2419,16 +2452,16 @@ export default function Sophia() {
         >
           <BrandLogo />
         </button>
-        <button className="workspace-switch" onClick={() => go("/groups")}>
+        <a className="workspace-switch" href="/traction">
           <span className="workspace-avatar">S</span>
           <div>
-            <strong>Public markets</strong>
-            <small>USDC on Solana devnet</small>
+            <strong>Solana devnet</strong>
+            <small>Test USDC. See traction</small>
           </div>
           <ChevronRight size={14} />
-        </button>
+        </a>
         <span className="nav-label">Workspace</span>
-        <nav aria-label="Arena navigation">
+        <nav aria-label="Main navigation">
           {nav
             .filter(
               (n) => !["/paths", "/sophia", "/leaderboard"].includes(n.path),
@@ -2584,10 +2617,10 @@ export default function Sophia() {
             <span className={`sync-status sync-${connection}`} role="status">
               <i />
               {connection === "live"
-                ? "Connected"
+                ? "Live updates on"
                 : connection === "connecting"
-                  ? "Connecting"
-                  : "Reconnecting"}
+                  ? "Connecting to live updates"
+                  : "Live updates paused, reconnecting"}
             </span>
             <span className="network">
               <span />
@@ -2741,8 +2774,8 @@ export default function Sophia() {
                           <button
                             className="text-link"
                             onClick={() => {
-                              setCategory("All arenas");
-                              setFilter("All arenas");
+                              setCategory("All markets");
+                              setFilter("All markets");
                               setSearch("");
                             }}
                           >
@@ -2758,15 +2791,15 @@ export default function Sophia() {
                             className={category === c ? "active" : ""}
                             aria-pressed={category === c}
                           >
-                            {c === "All arenas" && <Compass size={14} />} {c}
+                            {c === "All markets" && <Compass size={14} />} {c}
                           </button>
                         ))}
                       </div>
                       <div className="feed-controls">
                         <div className="feed-filter">
                           <button
-                            className={filter === "All arenas" ? "active" : ""}
-                            onClick={() => setFilter("All arenas")}
+                            className={filter === "All markets" ? "active" : ""}
+                            onClick={() => setFilter("All markets")}
                           >
                             <Flame size={14} />
                             All
@@ -2793,8 +2826,8 @@ export default function Sophia() {
                         <label className="search-box">
                           <Search size={14} />
                           <input
-                            aria-label="Search arenas"
-                            placeholder="Search arenas"
+                            aria-label="Search markets"
+                            placeholder="Search markets"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                           />
@@ -2804,9 +2837,17 @@ export default function Sophia() {
                         {filtered
                           .filter(
                             (a) =>
-                              a.visibility === "public" ||
                               a.sample ||
-                              a.members.includes(me?.id || ""),
+                              a.members.includes(me?.id || "") ||
+                              (a.visibility === "public" &&
+                                // Not promoted until a pool can exist: PREDICT accepts
+                                // commitments for at most 7 days.
+                                !(
+                                  a.currency === "USDC" &&
+                                  !a.vaultAddress &&
+                                  Date.parse(a.commitDeadline) - clock >
+                                    7 * 24 * 3600 * 1000
+                                )),
                           )
                           .map(card)}
                       </div>
@@ -2814,9 +2855,9 @@ export default function Sophia() {
                         <Empty
                           title={
                             search ||
-                            category !== "All arenas" ||
-                            filter !== "All arenas"
-                              ? "No arenas match these filters."
+                            category !== "All markets" ||
+                            filter !== "All markets"
+                              ? "No markets match these filters."
                               : "Your next event starts here."
                           }
                           action={
@@ -2834,8 +2875,8 @@ export default function Sophia() {
                           }
                         >
                           {search ||
-                          category !== "All arenas" ||
-                          filter !== "All arenas"
+                          category !== "All markets" ||
+                          filter !== "All markets"
                             ? "Try another category or clear your search."
                             : "No public markets are open yet. Create an event network, or explore a guided example to see how connected markets work."}
                         </Empty>
@@ -2889,7 +2930,7 @@ export default function Sophia() {
                       </section>
                       <section className="aside-section">
                         <div className="section-heading">
-                          <h3>Inside the arena</h3>
+                          <h3>Recent activity</h3>
                           <Activity size={15} />
                         </div>
                         {data.activity.slice(0, 3).map((e, i) => (
@@ -2951,9 +2992,9 @@ export default function Sophia() {
                 <>
                   {pageHead(
                     "YOUR CONVICTION, IN MOTION",
-                    "My arenas",
+                    "My markets",
                     "Every call you made. Every future you’re following.",
-                    button("Create arena", () => open("create")),
+                    button("Create a market", () => open("create")),
                   )}
                   <div className="tab-bar roomy">
                     {[
@@ -2990,7 +3031,7 @@ export default function Sophia() {
                       title={
                         myFilter === "Saved templates"
                           ? "Keep a question for later."
-                          : "No arenas in this view yet."
+                          : "No markets in this view yet."
                       }
                       action={button("Discover arenas", () => go("/"))}
                     >
@@ -3150,7 +3191,7 @@ export default function Sophia() {
                   {!data.arenas.some((a) => a.sophia) && (
                     <Empty
                       title="The next chapter follows the result."
-                      action={button("Find an arena", () => go("/"))}
+                      action={button("Find a market", () => go("/"))}
                     >
                       After an event resolves, its creator can open a separate
                       asset-price forecast with a verified reference.
@@ -3352,7 +3393,7 @@ export default function Sophia() {
                   {!data.activity.length && (
                     <Empty
                       title="Your group’s story starts here."
-                      action={button("Start an arena", () => open("create"))}
+                      action={button("Start a market", () => open("create"))}
                     >
                       Market creation, forecasts, evidence, and results appear
                       here as your group participates.
@@ -3525,7 +3566,7 @@ export default function Sophia() {
                     "THE NEXT CATALYST IS ALREADY COMING",
                     "Upcoming events",
                     "Find upcoming events and start a prediction with your group.",
-                    button("Create an arena", () => open("create")),
+                    button("Create a market", () => open("create")),
                   )}
                   <SourceRadar
                     signedIn={!!me}
@@ -3808,7 +3849,7 @@ export default function Sophia() {
                       {
                         name: "USDC prediction pools",
                         status: "Available",
-                        desc: "Create rooms, make private predictions, discuss evidence, and track results with your group.",
+                        desc: "Create markets, make predictions, discuss evidence and track results with your group.",
                       },
                       {
                         name: "PREDICT pm-AMM",
@@ -4045,7 +4086,7 @@ export default function Sophia() {
                   const result = await perform(
                     "create",
                     v,
-                    "Your arena is ready. Invite your circle.",
+                    "Your market is ready. Invite your group.",
                   );
                   if (result) {
                     setModal(null);
@@ -4106,7 +4147,7 @@ export default function Sophia() {
                   <button className="button full" disabled={busy}>
                     {busy
                       ? "Reading the source market…"
-                      : "Import and create a private room"}
+                      : "Import and create a private market"}
                   </button>
                 </form>
                 <p className="fine-print">

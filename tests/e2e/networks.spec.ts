@@ -170,7 +170,7 @@ test("event networks expose four independently funded market dimensions and corr
   expect(agentReview.status()).toBe(200);
   expect((await agentReview.json()).data.status).toBe("INVALIDATED");
   await expect(
-    page.getByText("Awaiting USDC pool", { exact: true }),
+    page.locator(".market-network").getByText("Needs a USDC pool", { exact: true }),
   ).toHaveCount(4);
   expect(
     (

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import { marketState } from "@/lib/market-state";
 import { ArrowUpRight, MousePointer2 } from "lucide-react";
 import type { Arena } from "@/lib/domain";
 import type { MarketRelationship } from "@/lib/relationships";
@@ -80,13 +81,7 @@ export function OpportunityMap({
     return `M${x},${y} C${x + (right ? 40 : -40)},${y} ${toX + (right ? -40 : 40)},${toY} ${toX},${toY}`;
   }
   function node(a: Arena, central = false) {
-    const state = a.resolution
-      ? `Resolved ${a.resolution.side}`
-      : a.marketAddress
-        ? "Pool launched · check availability"
-        : a.vaultAddress
-          ? "Funding pool connected"
-          : "Awaiting USDC pool";
+    const state = marketState(a).text;
     return (
       <button
         key={a.id}

@@ -70,7 +70,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
       exact: true,
     }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "All arenas", exact: true }).click();
+  await page.getByRole("button", { name: "All markets", exact: true }).click();
   await page
     .getByRole("button", {
       name: "Will Bitcoin reach $150,000 before 2027?",
@@ -115,7 +115,7 @@ test("discover, filters, arena tabs and responsive navigation", async ({
   ).toEqual([]);
   await page.getByRole("button", { name: "Rules", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Arena rules" }),
+    page.getByRole("heading", { name: "Market rules" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
   expect(
@@ -155,7 +155,7 @@ test("onboarding and a persistent private arena with invitation", async ({
   await page
     .getByLabel("Resolution source", { exact: true })
     .fill("Official published BTC/USD price observation.");
-  await page.getByRole("button", { name: "Review arena", exact: true }).click();
+  await page.getByRole("button", { name: "Review market", exact: true }).click();
   const creation = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/actions") &&
@@ -315,7 +315,7 @@ test("group connection controls and scoped developer access are available to the
     page.getByRole("heading", { name: "Will the official test event happen?" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Create a room from this event" })
+    .getByRole("button", { name: "Create a market from this event" })
     .click();
   await expect(page.getByLabel("Polymarket event URL")).toHaveValue(
     "https://polymarket.com/event/controlled-event",
@@ -337,13 +337,13 @@ test("arena bookmarks work with the keyboard, persist, and can be removed withou
   });
   await page.goto("/");
   const save = page.getByRole("button", {
-    name: "Save arena: Will Bitcoin reach $150,000 before 2027?",
+    name: "Save market: Will Bitcoin reach $150,000 before 2027?",
     exact: true,
   });
   await save.focus();
   await page.keyboard.press("Enter");
   const saved = page.getByRole("button", {
-    name: "Saved arena: Will Bitcoin reach $150,000 before 2027?",
+    name: "Saved market: Will Bitcoin reach $150,000 before 2027?",
     exact: true,
   });
   await expect(saved).toHaveAttribute("aria-pressed", "true");
@@ -412,7 +412,7 @@ test("brand library presents portable assets and working downloads on desktop an
   );
   expect(guide.status()).toBe(200);
   expect((await guide.body()).subarray(0, 4).toString()).toBe("%PDF");
-  await page.getByRole("link", { name: "Back to the arena" }).click();
+  await page.getByRole("link", { name: "Back to Sophia" }).click();
   if ((page.viewportSize()?.width || 1440) <= 760)
     await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(

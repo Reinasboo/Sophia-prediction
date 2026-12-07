@@ -82,7 +82,7 @@ export function InvitationLanding({
     }
   }, [userId, requested, join]);
   return (
-    <section className="invitation-landing" aria-label="Arena invitation">
+    <section className="invitation-landing" aria-label="Market invitation">
       <div className="invitation-symbol">
         <LockKeyhole size={27} />
       </div>
@@ -108,8 +108,8 @@ export function InvitationLanding({
             </span>
             <span>
               {preview.visibility === "private"
-                ? "Invite-only room"
-                : "Public arena"}
+                ? "Invite-only market"
+                : "Public market"}
             </span>
             <span>USDC · Solana devnet</span>
           </div>
@@ -145,9 +145,9 @@ export function InvitationLanding({
                 Joining…
               </>
             ) : preview.isMember ? (
-              "Open arena"
+              "Open market"
             ) : userId ? (
-              "Join arena"
+              "Join market"
             ) : (
               "Join and get started"
             )}

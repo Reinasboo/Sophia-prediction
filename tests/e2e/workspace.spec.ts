@@ -164,7 +164,7 @@ test("members discuss evidence, manage invitations and create independently scor
   await page
     .getByLabel("Resolution source", { exact: true })
     .fill("Independent published consequence measurement.");
-  await page.getByRole("button", { name: "Review arena", exact: true }).click();
+  await page.getByRole("button", { name: "Review market", exact: true }).click();
   await page
     .getByRole("button", {
       name: "Create and get invite link",
@@ -220,7 +220,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
   await page
     .getByLabel("Event deadline", { exact: true })
     .fill("2020-01-01T10:00");
-  await page.getByRole("button", { name: "Review arena", exact: true }).click();
+  await page.getByRole("button", { name: "Review market", exact: true }).click();
   await expect(
     page.getByText("The event deadline must be after predictions close.", {
       exact: true,
@@ -234,7 +234,7 @@ test("arena drafts survive reopening, validate the agreement and review without 
         .toISOString()
         .slice(0, 16),
     );
-  await page.getByRole("button", { name: "Review arena", exact: true }).click();
+  await page.getByRole("button", { name: "Review market", exact: true }).click();
   await expect(page.locator(".composer-review")).toContainText(
     "Official published release notes.",
   );

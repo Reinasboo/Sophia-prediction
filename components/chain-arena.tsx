@@ -196,7 +196,7 @@ export function ChainArena({
           <h2>{layer === "sophia" ? "Reaction pool" : "Event market"}</h2>
         </div>
         <span className="stage-pill">
-          {!vault ? "Awaiting setup" : lifecycle?.label || "Checking pool"}
+          {!vault ? "Needs a USDC pool" : lifecycle?.label || "Checking pool"}
         </span>
       </div>
       <p className="muted">

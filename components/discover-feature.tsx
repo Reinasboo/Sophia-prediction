@@ -20,7 +20,7 @@ export function DiscoverFeature({
         : null;
   return (
     <>
-      <section className="discover-feature" aria-label="Featured arena">
+      <section className="discover-feature" aria-label="Featured market">
         <div className="feature-story">
           <div className="feature-overline">
             <span className="feature-index">01</span>
@@ -38,7 +38,7 @@ export function DiscoverFeature({
           </button>
           <div className="feature-footnote">
             <span className="feature-status" />
-            {arena.sample ? "Illustrative arena" : arena.group}
+            {arena.sample ? "Illustrative market" : arena.group}
             <span>Original forecasts stay on record</span>
           </div>
         </div>

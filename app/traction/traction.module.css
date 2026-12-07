@@ -1,0 +1,70 @@
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 64px 24px 96px;
+  color: #f1efe9;
+  font-family: "DM Sans", sans-serif;
+}
+.back {
+  color: #a2a1a9;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page h1 {
+  font-family: Manrope, sans-serif;
+  font-weight: 600;
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -0.03em;
+  margin: 28px 0 12px;
+}
+.lede {
+  color: #a2a1a9;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 62ch;
+  margin: 0 0 36px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid #2e2e33;
+  font-size: 15px;
+}
+.table thead th {
+  color: #a2a1a9;
+  font-weight: 500;
+  font-size: 13px;
+}
+.table tbody th {
+  font-weight: 500;
+}
+.table td:nth-child(2) {
+  color: #f1efe9;
+  font-weight: 600;
+}
+.table td:nth-child(3) {
+  color: #a2a1a9;
+}
+.note {
+  margin-top: 24px;
+  color: #a2a1a9;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.note code {
+  color: #f1efe9;
+}
+@media (max-width: 560px) {
+  .table th,
+  .table td {
+    font-size: 13.5px;
+    padding-right: 8px;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { marketState } from "@/lib/market-state";
 import { ArrowUpRight, Plus, GitBranch, Clock3, Link2 } from "lucide-react";
 import type { Arena } from "@/lib/domain";
 import type { MarketRelationship } from "@/lib/relationships";
@@ -120,14 +121,7 @@ export function MarketNetwork({
                         onClick={() => open(a.id)}
                       >
                         <span className="network-market-state">
-                          {a.resolution
-                            ? `Resolved ${a.resolution.side}`
-                            : a.marketAddress &&
-                                Date.parse(a.deadline) > Date.now()
-                            ? "Pool launched · check availability"
-                              : a.vaultAddress
-                                ? "Pool connected"
-                                : "Awaiting USDC pool"}
+                          {marketState(a).text}
                         </span>
                         <strong>{a.title}</strong>
                         <span>

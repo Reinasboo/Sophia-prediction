@@ -204,14 +204,14 @@ export function OracleChallenges({
           <ShieldCheck size={19} />
           <div>
             <strong>Your forecast, on the record.</strong>
-            <p>Join this arena to challenge a prediction after the reveal.</p>
+            <p>Join this market to challenge a prediction after the reveal.</p>
           </div>
         </div>
       )}
       <p className="fine-print">
         Brier scores measure forecasting quality; lower is better. Oracle
         results stay separate from the original event score.{" "}
-        {arena.sample ? "This arena and its references are illustrative." : ""}
+        {arena.sample ? "This market and its references are illustrative." : ""}
       </p>
     </section>
   );

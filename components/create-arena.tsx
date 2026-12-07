@@ -49,6 +49,81 @@ const localDate = (hours: number) => {
     .toISOString()
     .slice(0, 16);
 };
+/**
+ * Starting points for common markets. Each fills the rules, source and a fundable schedule
+ * (predictions close within PREDICT's 7-day limit); every field stays editable.
+ */
+const TEMPLATES: {
+  name: string;
+  values: Partial<Draft>;
+  /** Hours from now until predictions close, and until the event deadline. */
+  hours: [number, number];
+}[] = [
+  {
+    name: "Rate decision",
+    values: {
+      category: "Economics",
+      title: "Will the Fed cut rates at its next meeting?",
+      yesCondition:
+        "The official policy statement lowers the target rate by any amount.",
+      noCondition: "The statement leaves the rate unchanged or raises it.",
+      resolutionSource: "The central bank's official policy statement",
+    },
+    hours: [24, 30],
+  },
+  {
+    name: "Match result",
+    values: {
+      category: "Sports",
+      title: "Will the home team win on Saturday?",
+      yesCondition:
+        "The home team wins in regulation time, per the official result.",
+      noCondition:
+        "The match ends in a draw or an away win, or is not played by the deadline.",
+      resolutionSource: "The league's official match result",
+    },
+    hours: [48, 54],
+  },
+  {
+    name: "Price level",
+    values: {
+      category: "Crypto",
+      title: "Will SOL trade above $70 at 00:00 UTC on Friday?",
+      yesCondition:
+        "The named exchange's one-minute candle at the stated time opens above the threshold.",
+      noCondition: "That candle opens at or below the threshold.",
+      resolutionSource: "The named exchange's one-minute candles",
+    },
+    hours: [36, 72],
+  },
+  {
+    name: "Release date",
+    values: {
+      category: "Technology",
+      title: "Will the product ship publicly before the deadline?",
+      yesCondition:
+        "The product is generally available to the public before the deadline.",
+      noCondition:
+        "It is not publicly available by then. Betas and waitlists do not count.",
+      resolutionSource: "The company's official release notes or announcement",
+    },
+    hours: [72, 144],
+  },
+  {
+    name: "Friends' bet",
+    values: {
+      category: "Other",
+      visibility: "private",
+      title: "Will it happen before the weekend?",
+      yesCondition: "It happens before the deadline, as agreed by the group.",
+      noCondition: "It does not happen before the deadline.",
+      resolutionSource:
+        "Agreed by the group. The creator posts the evidence when resolving.",
+    },
+    hours: [20, 24],
+  },
+];
+
 const blankDraft = (): Draft => ({
   forecastVisibility: "open",
   observationStart: localDate(0),
@@ -267,7 +342,7 @@ export function CreateArena({
         </div>
       )}
       <h2 ref={heading} tabIndex={-1}>
-        {review ? "Review your arena" : "Create an arena"}
+        {review ? "Review your arena" : "Create a market"}
       </h2>
       <p>
         {review
@@ -311,6 +386,37 @@ export function CreateArena({
             <p>
               A clear binary question makes the final result easier to verify.
             </p>
+            {!parent && (
+              <div
+                className="composer-templates"
+                role="group"
+                aria-label="Start from a template"
+              >
+                <span>Start from</span>
+                {TEMPLATES.map((t) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    onClick={() => {
+                      const next = {
+                        ...draft,
+                        ...t.values,
+                        commitDeadline: localDate(t.hours[0]),
+                        deadline: localDate(t.hours[1]),
+                      };
+                      setDraft(next);
+                      setError("");
+                      try {
+                        localStorage.setItem(key, JSON.stringify(next));
+                        setSaved(true);
+                      } catch {}
+                    }}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            )}
             {field("title", "The question", {
               minLength: 12,
               maxLength: 160,
@@ -523,9 +629,13 @@ export function CreateArena({
                   onChange={(e) => update("forecastVisibility", e.target.value)}
                 >
                   <option value="open">Open · visible when submitted</option>
-                  <option value="sealed">Sealed · hidden until group reveal</option>
+                  <option value="sealed">
+                    Sealed · hidden until group reveal
+                  </option>
                 </select>
-                <small>Trading and on-chain transactions stay public in either mode.</small>
+                <small>
+                  Trading and on-chain transactions stay public in either mode.
+                </small>
               </label>
             </div>
             <div className="composer-privacy">
@@ -584,7 +694,7 @@ export function CreateArena({
             </div>
           </fieldset>
           <button className="button full" type="submit">
-            Review arena
+            Review market
             <ArrowRight size={17} />
           </button>
         </form>
@@ -615,7 +725,12 @@ export function CreateArena({
                 `${draft.asset} · ${Number(draft.window) / 60} minutes · opened separately after resolution`,
               ],
               ["Participation", "USDC · Solana devnet"],
-              ["Original forecasts", draft.forecastVisibility === "sealed" ? "Sealed until group reveal" : "Visible when submitted"],
+              [
+                "Original forecasts",
+                draft.forecastVisibility === "sealed"
+                  ? "Sealed until group reveal"
+                  : "Visible when submitted",
+              ],
               [
                 "Market dimension",
                 DIMENSION_COPY[draft.marketDimension as MarketDimension]
@@ -700,10 +815,10 @@ export function CreateArena({
                   <LoaderCircle size={16} className="spin" />
                   Creating arena…
                 </>
+              ) : draft.visibility === "public" ? (
+                "Publish public market"
               ) : (
-                draft.visibility === "public"
-                  ? "Publish public market"
-                  : "Create and get invite link"
+                "Create and get invite link"
               )}
             </button>
           </div>

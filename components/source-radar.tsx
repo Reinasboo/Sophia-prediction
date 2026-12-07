@@ -88,7 +88,7 @@ export function SourceRadar({
                     className="button secondary small"
                     onClick={() => importEvent(e.url)}
                   >
-                    Create a room from this event
+                    Create a market from this event
                   </button>
                   <a
                     className="text-link"
