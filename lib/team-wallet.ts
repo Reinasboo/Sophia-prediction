@@ -34,7 +34,11 @@ export function teamWallet(): Keypair | null {
 export const TOP_UP_USDC = 25;
 export const TOP_UP_SOL_LAMPORTS = 20_000_000; // 0.02 SOL covers fees and token-account rent
 
-/** Send a small devnet top-up from the team wallet. Returns the confirmed signature. */
+/**
+ * Send a small devnet top-up from the team wallet: 25 test USDC when the team holds it, and
+ * 0.02 SOL for fees when the recipient is low. Returns the confirmed signature and what was sent;
+ * throws when there is nothing to send.
+ */
 export async function teamTopUp(recipient: string) {
   const team = teamWallet();
   if (!team) throw Error("The backup test-funds wallet is not configured");
@@ -43,11 +47,22 @@ export async function teamTopUp(recipient: string) {
   const mint = new PublicKey(MINT);
   const from = await getAssociatedTokenAddress(mint, team.publicKey);
   const dest = await getAssociatedTokenAddress(mint, to);
-  const tx = new Transaction().add(
-    createAssociatedTokenAccountIdempotentInstruction(team.publicKey, dest, to, mint),
-    createTransferCheckedInstruction(from, mint, dest, team.publicKey, BigInt(TOP_UP_USDC) * 1_000_000n, 6),
-  );
-  if ((await rpc.getBalance(to)) < TOP_UP_SOL_LAMPORTS / 2)
+  const units = BigInt(TOP_UP_USDC) * 1_000_000n;
+  const held = await rpc
+    .getTokenAccountBalance(from)
+    .then((b) => BigInt(b.value.amount))
+    .catch(() => 0n);
+  const sendUsdc = held >= units;
+  const sendSol = (await rpc.getBalance(to)) < TOP_UP_SOL_LAMPORTS / 2;
+  if (!sendUsdc && !sendSol) throw Error("The backup test-funds wallet has no test USDC right now");
+  const tx = new Transaction();
+  if (sendUsdc)
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(team.publicKey, dest, to, mint),
+      createTransferCheckedInstruction(from, mint, dest, team.publicKey, units, 6),
+    );
+  if (sendSol)
     tx.add(SystemProgram.transfer({ fromPubkey: team.publicKey, toPubkey: to, lamports: TOP_UP_SOL_LAMPORTS }));
-  return sendAndConfirmTransaction(rpc, tx, [team], { commitment: "confirmed" });
+  const signature = await sendAndConfirmTransaction(rpc, tx, [team], { commitment: "confirmed" });
+  return { signature, usdc: sendUsdc ? TOP_UP_USDC : 0, sol: sendSol ? TOP_UP_SOL_LAMPORTS / 1e9 : 0 };
 }

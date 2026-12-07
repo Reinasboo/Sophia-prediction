@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sameOrigin, sessionUser } from "@/lib/auth";
 import { rateLimit, readState } from "@/lib/store";
 import { apiError } from "@/lib/api-error";
-import { teamTopUp, teamWallet, TOP_UP_USDC } from "@/lib/team-wallet";
+import { teamTopUp, teamWallet } from "@/lib/team-wallet";
 import { Connection, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { heliusRpcUrl, rpcUrl } from "@/lib/helius";
 
@@ -64,8 +64,9 @@ export async function POST(req: NextRequest) {
       // devnet wallet, once per wallet per day, so an invited friend can still join.
       if (teamWallet()) {
         await rateLimit(`team-top-up:${wallet}`, 1, 24 * 3600_000);
-        const signature = await teamTopUp(wallet);
-        return NextResponse.json({ amount: TOP_UP_USDC, sol: 0.02, signature, source: "team" });
+        const sent = await teamTopUp(wallet).catch(() => null);
+        if (sent?.usdc)
+          return NextResponse.json({ amount: sent.usdc, sol: sent.sol, signature: sent.signature, source: "team" });
       }
       // No USDC source right now, but SOL for fees still helps: it lets the wallet act once
       // someone sends test USDC.
