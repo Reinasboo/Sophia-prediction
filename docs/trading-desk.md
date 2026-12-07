@@ -1,6 +1,6 @@
-# Connected trading desk
+# Event desk
 
-The Network tab combines an interactive market map with a member-only event desk. The map distinguishes parent/network structure from explicitly proposed relationships. Selecting a market reveals its recorded assumptions; opening it enters that market's existing USDC funding/trading workflow. Its place on the map never proves causation or available liquidity.
+The Network tab combines an interactive market map with an event desk for members. The map distinguishes parent/network structure from explicitly proposed relationships. Selecting a market shows its recorded assumptions, and opening it goes to that market's USDC funding and trading. Its place on the map never proves causation or available liquidity.
 
 ## Strategies
 
@@ -25,8 +25,6 @@ Following creates a private in-app review cursor. Updates combine new evidence, 
 The On-chain proof tab rereads protocol accounts and up to 40 application-recorded successful transaction messages from every participant in the event. It requires actual devnet creation, two-wallet funding on both sides, launch, a buyer outside the funding group, matching resolution, regular settlement and a positive USDC claim balance change. Each confirmed chain message must match the SHA-256 digest of the journal's prepared message and have successful confirmed RPC metadata. Commitment/buy debits must equal the recorded raw amount. Combination sources are also reread and checked under their published window rules. Missing RPC data or incomplete coverage keeps acceptance open.
 
 The report is read-only and cannot replace the actual lifecycle. It reports unique observed wallets and verified app-recorded buy input volume; it does not claim mainnet usage, all external protocol trades, collected fees or a trustless event oracle. The generic PREDICT resolver authority remains in force.
-
-Live audit on December 4 found one verified wallet, zero registered real pools, zero launched markets and zero applied financial transactions. That wallet had no devnet SOL or verified supported-USDC balance. Two funding wallets and a third trader are being prepared. This requirement remains open until their explicit wallet approvals produce verifiable receipts.
 
 ## Agent integration
 

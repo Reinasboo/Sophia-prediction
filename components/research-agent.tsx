@@ -115,7 +115,7 @@ export function ResearchAgent({
         >
           <label className="consent">
             <input type="checkbox" required />
-            Send this room’s question, rules, resolution source, and deadline to
+            Send this market’s question, rules, resolution source, and deadline to
             OpenAI for web research. Private predictions and reasoning are
             excluded. Provider usage charges apply.
           </label>

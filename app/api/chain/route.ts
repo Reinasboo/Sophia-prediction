@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
         await recordProof(userId, input.predictionId, input.signature),
       );
     }
-    if (!input.arenaId) throw Error("Arena required");
+    if (!input.arenaId) throw Error("Market required");
     if (input.action === "read") {
       const a = (await readState()).arenas.find((a) => a.id === input.arenaId);
       const pool = input.layer === "event" ? a : a?.sophia;

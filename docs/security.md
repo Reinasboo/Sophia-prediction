@@ -1,36 +1,46 @@
-# Security and trust status
+# Security and trust model
 
-## Implemented controls
+## Keys and money
 
-- HttpOnly, SameSite session cookies; random tokens hashed in storage; expiring wallet challenges.
-- Same-origin checks on application writes and platform authentication endpoints.
-- Wallet Standard discovery and detached Ed25519 ownership verification; no user private-key storage.
-- AES-256-GCM sealed payloads with per-record random IVs and independent salted commitment hashes.
-- Server-side permission checks and filtered state responses for private arenas.
-- Atomic SQLite mutations, unique original predictions, duplicate-resolution/settlement protection, and append-only changes of mind.
-- Authorized resolution and independent dispute review with retained audit records and point-award reversal on void.
-- Confirmed transaction checks: successful metadata, expected signer, program, account, collateral, and authority.
-- Devnet genesis check before signing; explicit simulation and user confirmation before wallet requests.
-- Exact-integer settlement, bounded exponents, positive prices, confidence checks, time tolerance, immutable reference observations, and pending/void behavior.
-- Telegram HMAC, webhook-secret validation, Discord interaction signature verification, and webhook idempotency.
-- SQL constraints, indexes, immutable-original/snapshot triggers, private encrypted payload table, and tested RLS in the normalized migration.
+- **No user keys on the server.** Sophia never requests, receives or stores a participant's secret key or seed phrase. Every financial action is signed in the participant's own wallet.
+- **Exact transactions.** The server builds and simulates each transaction, records the digest of its exact message, and accepts a signature only for that message, owner and fee payer. A wallet that alters the transaction is rejected.
+- **Chain-verified effects.** Application state changes only after confirmed chain evidence: success metadata, signer, program, accounts, mint and, for commitments and buys, the actual USDC balance change. A client's report of success is never trusted.
+- **No double payments.** Each financial action has an idempotency key. A signed transaction is stored, encrypted, before broadcast, so a lost response is recovered by looking up the same transaction rather than by signing a second one. Parallel requests for the same commitment or pool are rejected.
+- **Devnet guard.** Signing checks the devnet genesis hash, and a wallet-signed transaction is never sent to another cluster.
+- **Instant test wallet** (devnet only). Its key is created and kept in the participant's browser. It refuses non-devnet networks and any transaction whose fee payer is not itself, and it signs only after Sophia's review and the server's simulation.
+- **Team wallet.** `TEAM_WALLET_SECRET` is the team's own devnet operations key, held in the hosting secret store. It funds test top-ups, and the keeper uses it only for steps PREDICT opens to anyone (settle and void), plus launching pools the team owns. It never resolves markets.
 
-## Trust assumptions
+## Sessions and requests
 
-The operator can decrypt server-held sealed payloads; sealing is not a trustless commit/reveal protocol. Local hash receipts become independently anchored only when the user signs and confirms the Solana memo. A displayed hash without an explorer signature is a local commitment.
+- Session cookies are HttpOnly and SameSite. Session tokens and wallet challenges are random, hashed in storage and expiring.
+- Same-origin checks cover every application write and platform sign-in.
+- Telegram requests are checked with HMAC (Mini App sign-in) and the webhook secret token. Discord requests are checked with Ed25519 signatures over the timestamp and body. Webhook update ids are de-duplicated.
+- The Helius webhook requires a shared secret.
+- Developer API keys are hashed, scoped, rate-limited (60 requests a minute), expire after 90 days and can be revoked. No key can sign a transaction.
+- Bet-card image URLs are signed, so a card cannot be fetched by guessing an id.
+- Wallet-relay replies are decrypted with a per-session X25519 key and bound to the relay and step ids. Tampered, stale and replayed replies are refused.
 
-USDC pool creators resolve their market in their wallet and publish supporting evidence. The server checks the confirmed on-chain outcome before recording it. Dispute review requires a different authorized wallet. The application does not claim decentralized arbitration or the ability to reverse a final on-chain settlement.
+## Privacy
 
-No points balances, point commitments or point rewards are issued. USDC is the sole participation currency; this deployment uses devnet test USDC with no real value. No mainnet deposit, customer-funds custody, unrestricted financial market, or in-app leveraged execution is enabled. The eligibility/payment/legal infrastructure discussed in the blueprint remains an activation prerequisite.
+- **Sealed forecasts.** When a market uses sealed forecasts, the original answer, confidence and reasoning are hashed with a random salt (SHA-256) and encrypted at rest (AES-256-GCM). Responses omit both the plaintext and the encrypted payload until reveal.
+- **Original records stay original.** Later updates (Mindshift, evidence) are appended and never change the first forecast or its score.
+- **Private markets.** Every read is filtered by membership on the server. Invitation codes, encrypted payloads and unrevealed content never appear in public state, the developer API or the event stream.
+- **Research consent.** Research sends only the metadata the participant consents to, and never forecasts or reasoning.
 
-## Dependency review
+## What the operator can and cannot do
 
-`docs/dependency-audit.json` records the current npm report. Patched `toml` and CommonJS-compatible `uuid` overrides were applied and the actual SDK API smoke check still passes. Unused Telegram SDK dependencies were removed.
+- The server holds the key that encrypts sealed forecasts. Sealing therefore stops early disclosure through the app, but it is not secrecy from the operator. A participant can anchor the commitment hash on Solana with a memo, so that it can be checked independently.
+- **Resolution:** PREDICT's Bet Vault resolution is performed by the market's creator or named resolver, with no oracle. Sophia requires published evidence before it prepares a resolution. For a combination, it requires that every source market has resolved as the contract specifies. These are application rules, not an on-chain oracle.
+- **Disputes:** the 24-hour challenge window and independent review cover the accuracy record only. They never reverse a final on-chain payout.
+- **Money:** Sophia holds no participant funds and keeps no internal balance. USDC is the only currency, and this deployment uses devnet test USDC with no real value.
 
-Upstream PREDICT/SPL dependencies retain a `bigint-buffer` native-buffer advisory and legacy JSON-stream advisories. The Discord SDK pins a Zod version affected by an oversized-collection advisory. No compatible upstream fix is currently declared by npm for those dependency chains. Do not silently force incompatible major versions or represent the application as audited. Native install scripts are disabled in documented installation/container commands.
+## Before real money
 
-This is a devnet USDC build. Resolve the remaining upstream dependency issues, review adversarial load/rate limits, implement account-recovery/operational controls for production, and independently audit the financial path before mainnet use.
+Real-money use needs:
 
-## Remaining external verification
+- an independent audit of the transaction path
+- independent resolution
+- eligibility and compliance controls
+- the removal of the devnet-only test wallet and the team top-up
 
-Automated tests never sign real wallet transactions. The configured Pyth provider currently returns HTTP 429. Telegram bot identity is verified; Mini App/webhook/Discord acceptance still requires registered apps and HTTPS hosting. The Supabase migration/runtime is tested locally but no user cloud project has been changed. The app has not been claimed as legally approved, independently audited, or trustless.
+All of this is listed in [mainnet readiness](mainnet-readiness.md).

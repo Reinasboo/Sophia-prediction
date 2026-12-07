@@ -59,4 +59,4 @@ Sophia's distinction is the combination of event-level context, explicit relatio
 
 ## Product scope
 
-Sophia is a Solana devnet prediction-market product using USDC test tokens. Its design and implementation do not imply real-money value, guaranteed liquidity, trustless event resolution, or mainnet availability. Environment-specific operational checks are tracked in the [release evidence](validation.md), separate from this product thesis.
+Sophia is a Solana devnet prediction-market product using USDC test tokens. Its design and implementation do not imply real-money value, guaranteed liquidity, trustless event resolution, or mainnet availability. What has been checked on the live deployment is in [testing and verification](testing.md), and what a real-money launch needs is in [mainnet readiness](mainnet-readiness.md).

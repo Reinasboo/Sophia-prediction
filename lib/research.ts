@@ -98,7 +98,7 @@ export async function runResearch(
     arena = s.arenas.find(
       (a) => a.id === arenaId && a.members.includes(userId),
     );
-  if (!arena) throw Error("Join this room before requesting research");
+  if (!arena) throw Error("Join this market before requesting research");
   await rateLimit(`research:${userId}`, 3, 3600000);
   const model = process.env.RESEARCH_MODEL || "gpt-6.2-astra";
   const response = await send("https://api.openai.com/v1/responses", {
@@ -142,7 +142,7 @@ export async function runResearch(
   };
   await mutate((s) => {
     if (!s.arenas.some((a) => a.id === arenaId && a.members.includes(userId)))
-      throw Error("Room access changed");
+      throw Error("Market access changed");
     s.researchReports ??= [];
     s.researchReports.unshift(report);
   });

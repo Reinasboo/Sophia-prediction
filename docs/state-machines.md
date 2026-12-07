@@ -1,47 +1,83 @@
-# Runtime lifecycle and trust boundaries
+# Lifecycles
 
-USDC is the only participation currency, following the December 3, 2026 product decision. Solana devnet is the active network. No internal spendable balance or reward currency exists. Earlier point records remain historical and cannot receive new stakes.
+USDC is the only participation currency, and Solana devnet is the active network. Sophia keeps no internal balance and issues no rewards.
 
-## Event pool
+## Market and pool
 
-Saving a question creates a USDC arena awaiting pool setup. The creator creates a PREDICT Bet Vault v2 with the arena-bound name, configured test-USDC mint, 2 USDC launch minimum, 50% liquidity allocation (protocol-capped), creator resolution authority, and 300-second unresolved grace period. The server validates these settings and freezes the on-chain deadlines at attachment.
+```mermaid
+stateDiagram-v2
+  [*] --> Saved: question and rules saved
+  Saved --> Funding: creator opens a Bet Vault
+  Funding --> Trading: funding closes, minimum met, creator launches
+  Funding --> Refunded: funding fails, committers refund
+  Trading --> Resolved: deadline passes, resolver signs the outcome
+  Resolved --> Settled: settle (anyone), winners claim
+  Trading --> Voided: unresolved after the grace period, void (anyone)
+  Voided --> Settled: committers reclaim pro rata
+```
 
-`COMMITMENT_OPEN` accepts one immutable original per member. Before the wallet request, a server preflight checks membership, wallet, rules and deadline. After confirmation, the server checks devnet genesis, pool ownership and mint, wallet signer, exact SDK instruction accounts/data, side, amount and transaction time. A private signature receipt is consumed in the same database transaction that stores encrypted reasoning. Replay cannot fund another account, arena, side or layer. Retrying the same saved original is idempotent. Browser storage retains a submitted transaction while its prediction is being saved; it never retries by automatically paying again.
+1. **Saved.** Saving a question creates a market that is waiting for its pool. The creator opens a PREDICT Bet Vault. Sophia checks its settings and freezes the on-chain deadlines when the pool is attached:
+   - a name bound to the market id
+   - the test-USDC mint
+   - a 2 USDC launch minimum
+   - a liquidity allocation capped by the protocol
+   - creator resolution authority
+   - a 300-second unresolved grace period
+2. **Funding.** Members commit USDC to YES or NO, and each commitment records their original forecast. Before the wallet is asked, the server checks membership, wallet, rules and deadline. After confirmation, it checks:
+   - the devnet genesis hash
+   - pool ownership and mint
+   - the signer
+   - the exact SDK instruction accounts and data
+   - side, amount and time
 
-Reveal validates hashes and minimum participation and freezes the original USDC-weighted snapshot. `LIVE` indicates revealed reasoning, while `marketAddress` separately identifies a verified launched market. The creator launches after funding closes and the minimum is reached. Public Discover lists only launched USDC markets; private rooms retain membership access. Blockchain transactions are always public.
+   A private receipt for the signature is consumed in the same database transaction that stores the forecast, so one payment can never fund a second market, side or layer. The creator can also seed both sides evenly so the pool can launch near 50%. Seeds are not forecasts.
+3. **Launch.** After funding closes with the minimum met, the creator launches. The commitments set the opening price and seed liquidity. A team-owned pool is launched by the keeper.
+4. **Trading.** Anyone with a verified wallet can buy and sell YES and NO on the pm-AMM, without joining the forecasting group.
+5. **Resolution.** After the deadline, the creator or named resolver signs the outcome and publishes evidence. Sophia checks the market's actual outcome on chain before recording the result.
+6. **Settlement.** Settling is open to anyone (the keeper does it). Committers claim with `claimBet`, and outside traders redeem outcome tokens with `claimWinnings`. Sophia never computes a competing payout.
+7. **Failure paths:**
+   - A pool whose funding fails refunds with `refundBet`.
+   - A launched market left unresolved past its end plus the grace period can be voided by anyone, and committers then reclaim pro rata.
+   - Voiding a market's accuracy record in the app never claims that funds moved.
 
-After expiry, the creator signs the protocol resolution and submits evidence. The server checks the actual market outcome before setting the immutable app resolution. Winners claim their share through `settleBetVault` and `claimBet`; outside traders redeem outcome tokens separately. The app never calculates or credits a competing cash ledger. Disputes pause accuracy scoring and allow an independent review of the accuracy record; they cannot reverse a final chain payout.
+Public markets appear in Discover as soon as they are published, labelled with their real state ("Needs a USDC pool", "Funding open", "Trading", "Resolved" and so on). Trading controls appear only once the launch is confirmed on chain.
 
-Failed funding can be refunded through `refundBet`. A launched but unresolved market can be voided after its end plus the 300-second grace period; committers then request pro-rata refunds with `claimBet`. Single-sided outside outcome tokens have no void refund. An app-level room void never claims that funds have been returned.
+## Price-reaction round
 
-## Reaction pool
+After an event resolves, a separate USDC pool can ask whether a price goes UP (YES) or DOWN (NO) over a set window.
 
-Event resolution enables a separate USDC reaction pool. Its creator sets up a 180-second commitment window; the verified on-chain funding cutoff fixes both the prediction deadline and Pyth measurement start. Its market ends one configured measurement window later. UP maps to YES, DOWN to NO. These are separately funded commitments and cannot reuse an event receipt.
+- **Timing:** the verified on-chain funding cutoff fixes both the prediction deadline and the start of the Pyth measurement. Commitments are funded separately and cannot reuse an event receipt.
+- **Outcome:** the server compares eligible Pyth observations at the frozen times exactly. Equal prices void the round, and missing observations leave it pending.
+- **Payout:** the creator confirms the outcome on chain, and participants claim.
 
-The server obtains eligible Pyth reference/ending observations at the frozen timestamps, validates confidence/freshness, and compares prices exactly. Equal prices produce an accuracy VOID; missing observations leave the result pending. Publishing the price result does not itself settle funds. The creator must confirm that outcome on-chain, prepare settlement, and each participant claims USDC. A price tie uses the protocol’s overdue-void path after its grace period, never an invented instant refund. Pyth HTTP 429 remains an external live acceptance blocker.
+## Linked markets
 
-## Consequence rooms
+- **Own identity:** each action, consequence or combination market has its own id and a link to its parent (`parentArenaId`).
+- **Creating one:** requires access to the parent. A child of a private market stays private.
+- **Independence:** membership, invitations, commitments, deadlines, results and scores are all independent, and the parent's outcome never supplies a child's result.
 
-Each related question has its own arena ID and `parentArenaId`. Creation checks access to the parent and requires membership. A consequence of a private arena must remain private. Membership, invitations, commitments, deadlines, result and scores are independent. The parent’s outcome never supplies a child’s result. Path scenario branches alone are unscored contributions; a linked consequence room is a separately scored forecast.
+## Transactions
 
-## Market observations
+`PREPARED → SIGNED → SUBMITTED → CONFIRMED → APPLIED`, with `FAILED`, `EXPIRED` and (unsigned only) `CANCELLED` branches.
 
-Only server-fetched source references may enter history. Entries retain source identity, timestamp and YES price; duplicate/out-of-order, post-deadline and closed-source observations are excluded. The opening observation remains fixed. Resolution freezes the last recorded eligible pre-deadline observation for crowd scoring. This recorded benchmark is not represented as a continuous feed or a guaranteed final market tick.
+- **Prepare.** The server validates the market and wallet, builds exact PREDICT instructions and token accounts, checks the wallet has SOL for fees, simulates, and freezes the v0 message and its blockhash lifetime.
+- **Submit.** The server verifies the signature, the exact message, the fee payer and the cluster, then stores the signed bytes (encrypted) before broadcasting.
+- **Reconcile.** The server reads confirmed RPC status and applies the effect once. A client status is never accepted as proof.
 
-## Protocol transactions
+The same idempotency key returns the same intent. Resubmitting sends the same approved transaction, so it can never execute as a second payment. Signed bytes are removed after the effect is applied.
 
-USDC wallet operations use a private server-managed transaction journal shared by browser users and agents. Preparation validates the arena and wallet, builds exact PREDICT instructions plus required token accounts, simulates and estimates fees, and freezes the Solana v0 message and its blockhash lifetime. The caller reviews that summary and signs using its external wallet. Submission verifies the Ed25519 signature, exact message, fee payer and cluster, and stores the approved signed bytes before broadcasting. API keys never sign transactions.
+## Invitations and examples
 
-States are `PREPARED → SIGNED → SUBMITTED → CONFIRMED → APPLIED`, with `FAILED`, `EXPIRED` and unsigned-only `CANCELLED` branches. Reconciliation uses confirmed RPC status and retries saving the original sealed action or binding the actual pool; a client status is never accepted as proof. The same request/idempotency key returns the same intent. Parallel pending requests for the same prediction or pool are rejected. Signed bytes are encrypted in storage, retained for ambiguous broadcast recovery and removed after successful application. Repeated submission uses the same approved transaction and signature, while still valid, and cannot execute as a second payment. An expired signed intent remains inspectable and can be reconciled again.
+- Only the creator can rotate an invitation. A new code has its own expiry and use limit, and the old code stops working.
+- Joining consumes one use transactionally, while existing members can reopen without using another.
+- Examples are excluded from the workspace and read-only on the server.
+- A remix creates a new private market without the original's members, forecasts, history, resolution or pool.
 
-Original reasoning is encrypted before signing. Verified on-chain commitment time governs delayed save eligibility; transaction-service latency cannot turn a timely payment into a late forecast. Reveal and reaction settlement reconcile pending commits before scoring. A read-only Transactions screen exposes owner-bound statuses and Explorer receipts, never sealed reasoning, signed bytes or private funding journals. Optional hash-only Memo proofs still use their separate wallet review and proof verification route.
+## Announcement jobs
 
-## Invitation and example boundaries
+Sharing a market to connected chats freezes the approved destination ids.
 
-Invitation rotation is creator-only. It generates a new secret code with expiry/use limits; the former code no longer matches a room. A new membership consumes one use transactionally. Existing members can reopen without consuming another use. Expiry does not eject existing members.
-
-Examples are excluded from the normal workspace and read-only on the server. Bookmarking and remixing are allowed. A remix creates a new private arena without original members, predictions, price history, resolution, protocol accounts, or announcement destinations.
-
-## Delivery jobs
-
-An explicit room-sharing action freezes approved destination IDs. Durable `PENDING` jobs are claimed transactionally as `SENDING`. A provider-confirmed message ID is required for `SENT`. Known rate limits return to `PENDING` with bounded backoff. Rejected messages become `FAILED`. Ambiguous network outcomes and abandoned sends become `UNKNOWN` and are held for review, preventing automatic duplicate delivery.
+- Jobs move from `PENDING` to `SENDING`, then to `SENT` only with a message id confirmed by the provider.
+- A known rate limit sends a job back to `PENDING` with bounded backoff.
+- A rejected message becomes `FAILED`.
+- An ambiguous outcome becomes `UNKNOWN` and is held for review, never sent twice automatically.

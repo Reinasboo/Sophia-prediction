@@ -7,8 +7,8 @@ This repository is Sophia, a Solana devnet prediction-market product organized a
 1. [README](README.md) for the product promise, current release status and local commands.
 2. [Why Sophia](docs/why-sophia.md) for the product thesis and boundaries.
 3. [Architecture](docs/architecture.md) for runtime authority, persistence and lifecycle.
-4. The focused implementation document: [technical guide](docs/technical-guide.md), [market networks](docs/market-networks.md), [trading desk](docs/trading-desk.md), [developer API](docs/developer-api.md), or [security](docs/security.md).
-5. [Validation](docs/validation.md) and [acceptance register](docs/pdf-acceptance.md) before describing a capability as live.
+4. The focused implementation document: [technical guide](docs/technical-guide.md), [market networks](docs/market-networks.md), [integrations](docs/integrations.md), [event desk](docs/trading-desk.md), [developer API](docs/developer-api.md), or [security](docs/security.md).
+5. [Testing and verification](docs/testing.md) and [mainnet readiness](docs/mainnet-readiness.md) before describing a capability as live.
 
 ## Where to start in code
 
@@ -48,7 +48,7 @@ This repository is Sophia, a Solana devnet prediction-market product organized a
 
 This repository uses a Next.js version with breaking changes. Before changing application code, read the relevant installed guide under `node_modules/next/dist/docs/` and honor the repository's generated upgrade guidance below. Do not rely on remembered APIs.
 
-Use the smallest focused change that preserves the product's real workflow. Update the technical docs and acceptance status with implementation changes. Do not call a capability complete merely because a component renders.
+Use the smallest focused change that preserves the product's real workflow. Update the relevant docs, and `docs/testing.md` when what is verified changes, with each implementation change. Do not call a capability complete merely because a component renders.
 
 Run relevant checks when asked to verify or when the change's acceptance requires them:
 
@@ -63,7 +63,7 @@ For money, identity, market resolution, privacy or chain changes, inspect the as
 
 ## Documentation map
 
-`README.md` is the reviewer entry point. `docs/why-sophia.md` explains differentiation. `docs/architecture.md` is the system design. `docs/technical-guide.md` guides implementation. `docs/requirements.md` and `docs/pdf-acceptance.md` track blueprint coverage and outstanding acceptance. `docs/validation.md` and JSON evidence records state what was actually checked. `docs/demo-script.md` is the reviewer walkthrough.
+`README.md` is the reviewer entry point. `docs/why-sophia.md` explains differentiation. `docs/architecture.md` is the system design. `docs/technical-guide.md` guides implementation. `docs/integrations.md` covers PREDICT, Helius, wallets, chat bets and platforms. `docs/testing.md` states what is tested and what has been checked live. `docs/mainnet-readiness.md` lists what a real-money launch needs. `docs/demo-script.md` is the reviewer walkthrough. Verification scripts write their reports to `.data/`, which is not committed.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

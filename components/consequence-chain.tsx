@@ -62,7 +62,7 @@ export function ConsequenceChain({
       </div>
       {!children.length && (
         <p className="fine-print">
-          No visible consequence rooms yet. A related question can be recorded
+          No visible consequence markets yet. A related question can be recorded
           before this event resolves.
         </p>
       )}

@@ -167,10 +167,10 @@ export function ChainArena({
   if (arena.currency !== "USDC")
     return (
       <section className="panel">
-        <div className="eyebrow">Historical room</div>
-        <h3>This room is archived for participation.</h3>
+        <div className="eyebrow">Historical market</div>
+        <h3>This market is archived for participation.</h3>
         <p className="muted">
-          Create a new USDC arena to make funded predictions. Earlier records
+          Create a new USDC market to make funded predictions. Earlier records
           retain their original scores and have no USDC value.
         </p>
       </section>
@@ -423,7 +423,7 @@ export function ChainArena({
         <p className="fine-print">
           {arena.visibility === "public"
             ? "Public markets appear in Discover after their on-chain launch is verified."
-            : "This room remains invite-only. On-chain transactions and market addresses are public."}
+            : "This market remains invite-only. On-chain transactions and market addresses are public."}
         </p>
         <p className="fine-print">
           Test USDC has no real value. Wallet transactions require devnet SOL
@@ -479,7 +479,7 @@ function TestFunds({
           }
         }}
       >
-        {busy ? "Requesting…" : "Get 1,000 test USDC"}
+        {busy ? "Requesting…" : "Get test funds"}
       </button>
     </p>
   );

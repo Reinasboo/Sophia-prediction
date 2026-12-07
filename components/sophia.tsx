@@ -2001,7 +2001,7 @@ export default function Sophia() {
                   </>
                 ) : (
                   <Empty title="Reality gets the final word.">
-                    This arena has not resolved. Your prediction history and
+                    This market has not resolved. Your prediction history and
                     scores will appear here once its outcome is verified.
                   </Empty>
                 )}
@@ -2097,7 +2097,7 @@ export default function Sophia() {
                             Uphold original resolution
                           </option>
                           <option value="VOID">
-                            Void the room’s accuracy record
+                            Void the market’s accuracy record
                           </option>
                         </select>
                       </label>
@@ -2439,7 +2439,7 @@ export default function Sophia() {
             <section className="panel compact-panel">
               <h3>Make it your own.</h3>
               <p className="muted">
-                Keep this question and create a new room for your group. Start a
+                Keep this question and create a new market for your group. Start a
                 fresh prediction.
               </p>
               <button
@@ -2455,7 +2455,7 @@ export default function Sophia() {
                 }}
               >
                 <GitBranch size={15} />
-                Remix arena
+                Remix market
               </button>
             </section>
             <section className="panel protocol-panel">
@@ -2707,7 +2707,7 @@ export default function Sophia() {
               <div>
                 <strong>You’re exploring examples</strong>
                 <span>
-                  Illustrative rooms and profiles are included for learning.
+                  Illustrative markets and profiles are included for learning.
                   Your real workspace stays separate.
                 </span>
               </div>
@@ -3040,7 +3040,7 @@ export default function Sophia() {
                   detail(arena)
                 ) : (
                   <Empty title="An invitation opens this door.">
-                    This room may be private or the link may have changed. Ask a
+                    This market may be private or the link may have changed. Ask a
                     member for its invitation.
                   </Empty>
                 ))}
@@ -3085,7 +3085,7 @@ export default function Sophia() {
                       title="Your first call is waiting."
                       action={button("Join Sophia", () => open("onboard"))}
                     >
-                      Create a profile to keep your predictions and rooms
+                      Create a profile to keep your predictions and markets
                       together.
                     </Empty>
                   ) : (
@@ -3098,9 +3098,9 @@ export default function Sophia() {
                           ? "Keep a question for later."
                           : "No markets in this view yet."
                       }
-                      action={button("Discover arenas", () => go("/"))}
+                      action={button("Discover markets", () => go("/"))}
                     >
-                      Join a room or create a circle of your own.
+                      Join a market or create a circle of your own.
                     </Empty>
                   )}
                 </>
@@ -3408,7 +3408,7 @@ export default function Sophia() {
                       title="A record is earned, one result at a time."
                       action={button("Make your first call", () => go("/"))}
                     >
-                      Once an arena resolves, eligible original forecasts appear
+                      Once a market resolves, eligible original forecasts appear
                       here with their scores and sample sizes.
                     </Empty>
                   )}
@@ -3976,7 +3976,7 @@ export default function Sophia() {
                     <h2>Your community. Every platform.</h2>
                     <p className="muted">
                       Platform credentials are configured by the deployment
-                      owner. The same backend serves web rooms, Telegram Mini
+                      owner. The same backend serves web markets, Telegram Mini
                       Apps, and Discord Activities.
                     </p>
                     <div className="platform-grid">
@@ -3984,7 +3984,7 @@ export default function Sophia() {
                         <MessageSquare size={24} />
                         <h3>Telegram Mini App</h3>
                         <p>
-                          Open an arena inside Telegram, make predictions, and
+                          Open a market inside Telegram, make predictions, and
                           share the same invitation with your group.
                         </p>
                         {process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME ? (
@@ -4005,7 +4005,7 @@ export default function Sophia() {
                         <h3>Discord Activity</h3>
                         <p>
                           Shared web client, authenticated interactions, group
-                          commands, and embedded room entry.
+                          commands, and embedded market entry.
                         </p>
                         <Badge>
                           {process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
@@ -4216,7 +4216,7 @@ export default function Sophia() {
                   </button>
                 </form>
                 <p className="fine-print">
-                  This creates a social prediction room, not a duplicate
+                  This creates a social prediction market, not a duplicate
                   Polymarket trading instrument.
                 </p>
               </>

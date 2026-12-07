@@ -89,14 +89,14 @@ export function DeveloperKeys() {
             value="arenas:read"
             defaultChecked
           />
-          Read arenas available to this profile
+          Read markets available to this profile
         </label>
         <label className="consent">
           <input type="checkbox" name="scope" value="profile:read" />
           Read my public profile and statistics
         </label>
         {[
-          ["arenas:write", "Create arenas and manage participation"],
+          ["arenas:write", "Create markets and manage participation"],
           ["forecasts:write", "Submit verified forecasts and update views"],
           ["evidence:write", "Publish evidence and scenario discussions"],
           [
@@ -185,7 +185,7 @@ export function DeveloperKeys() {
         </a>
         <p className="fine-print">
           Send Authorization: Bearer YOUR_KEY. 60 requests per minute per key.
-          Sealed predictions, invitation codes, and private rooms outside your
+          Sealed predictions, invitation codes, and private markets outside your
           membership are excluded.
         </p>
       </div>

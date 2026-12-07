@@ -1,3 +1,0 @@
-import fs from 'node:fs';import {execFileSync} from 'node:child_process';import ffmpeg from 'ffmpeg-static';
-const scenes=JSON.parse(fs.readFileSync('src/full-story.json'));let at=0;fs.mkdirSync('out/final-frames',{recursive:true});for(let i=0;i<scenes.length;i++){execFileSync(ffmpeg,['-hide_banner','-loglevel','error','-y','-ss',String(at+8),'-i','out/sophia-complete-product-film.mp4','-frames:v','1','out/final-frames/'+String(i).padStart(2,'0')+'.png']);at+=scenes[i].duration;}
-execFileSync(ffmpeg,['-hide_banner','-loglevel','error','-y','-framerate','1','-i','out/final-frames/%02d.png','-vf','scale=640:360,tile=3x5','-frames:v','1','out/final-contact-sheet.jpg']);

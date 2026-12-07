@@ -1,31 +1,30 @@
 # Sophia documentation
 
-Begin with the [project README](../README.md) for product orientation, local setup and reviewer status.
+Start with the [project README](../README.md) for the product, the videos and local setup.
 
-## Product and design
+## Product
 
-- [Why Sophia](why-sophia.md): product thesis, differentiation and market dimensions.
-- [Demo script](demo-script.md): concise reviewer walkthrough.
-- [Market networks](market-networks.md): event, action, consequence and combination behavior.
-- [Trading desk](trading-desk.md): strategy, exposure, catalyst and acceptance implementation.
+- [Why Sophia](why-sophia.md): the thesis, the four market dimensions and why the network runs on the pm-AMM.
+- [Reviewer walkthrough](demo-script.md): a five-minute tour of the live app.
+- [Market networks](market-networks.md): events, actions, consequences, combinations and relationships.
+- [Event desk](trading-desk.md): strategies, exposure, catalysts and on-chain proof.
 
 ## Engineering
 
-- [Architecture](architecture.md): runtime map, authority and trust boundaries.
-- [Technical guide](technical-guide.md): code map, request flow and implementation detail.
-- [Developer API](developer-api.md): scoped agent access and SDK.
-- [Security](security.md): privacy and security model.
-- [Integrations](integrations.md): provider and platform behavior.
-- [State machines](state-machines.md): lifecycle transitions.
+- [Architecture](architecture.md): authority, the money path, wallets, chats and background work.
+- [Technical guide](technical-guide.md): the code map, request path and how to run the checks.
+- [Integrations](integrations.md): PREDICT, Helius, wallets, chat bets, Telegram, Discord, Pyth and Polymarket.
+- [Lifecycles](state-machines.md): markets, pools, transactions, invitations and jobs.
+- [Developer API](developer-api.md): scoped keys, endpoints and the TypeScript client.
+- [Security](security.md): keys, privacy and the trust model.
 
-## Evidence and operations
+## Operations and evidence
 
-- [Blueprint coverage](requirements.md)
-- [Source acceptance register](pdf-acceptance.md)
-- [Latest validation notes](validation.md)
-- [Deployment and operations](deployment.md)
-- [Mainnet readiness and known limits](mainnet-readiness.md)
-- [Dependency audit](dependency-audit.md)
-- [Deployment verification](deployment-verification.json)
-- [Platform activation verification](activation-verification.json)
-- [Blueprint page map](pdf-page-map.json)
+- [Testing and verification](testing.md): what the tests cover and what has been checked live.
+- [Deployment and operations](deployment.md): environment, platforms, scheduled work and backups.
+- [Mainnet readiness](mainnet-readiness.md): what a real-money launch needs, and the known limits.
+
+## Submission
+
+- [Submission text](submission.md): the short and full descriptions.
+- [Films](../production/sophia-film/README.md): the pitch and technical videos, and how they were made.

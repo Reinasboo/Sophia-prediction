@@ -1,15 +1,13 @@
 {
-  "name": "sophia-product-film",
+  "name": "sophia-submission-films",
   "private": true,
   "type": "module",
   "scripts": {
-    "studio": "remotion studio src/index.tsx",
-    "render": "remotion render src/index.tsx Sophia out/sophia-full-film.mp4 --codec h264 --crf 18 --concurrency 3",
-    "still": "remotion still src/index.tsx Sophia out/frame.png --frame 900",
-    "render:proof": "remotion render src/index.tsx SophiaProof out/solana-proof.mp4 --codec h264 --crf 18 --concurrency 1",
-    "finish": "node scripts/master.mjs && node scripts/finish.mjs && node scripts/qa.mjs",
-    "render:wide": "remotion render src/index.tsx SophiaPath out/path-wide.mp4 --codec h264 --crf 18 --concurrency 1 && remotion render src/index.tsx SophiaEvidence out/evidence-wide.mp4 --codec h264 --crf 18 --concurrency 1 && remotion render src/index.tsx SophiaDesk out/desk-wide.mp4 --codec h264 --crf 18 --concurrency 1",
-    "render:agents": "remotion render src/index.tsx SophiaAgents out/agents.mp4 --codec h264 --crf 18 --concurrency 1"
+    "studio": "remotion studio src/films/root.tsx",
+    "voice": "node scripts/films-voice.mjs all eleven",
+    "prepare:films": "node scripts/films-prepare.mjs pitch && node scripts/films-prepare.mjs tech",
+    "stills": "node scripts/films-stills.mjs pitch && node scripts/films-stills.mjs tech",
+    "render": "bash scripts/films-render.sh"
   },
   "dependencies": {
     "remotion": "4.0.419",

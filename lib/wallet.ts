@@ -407,7 +407,7 @@ export async function protocolAction(
       (a: { vaultAddress?: string; marketAddress?: string }) =>
         a.vaultAddress === address || a.marketAddress === address,
     );
-    if (!arena) throw Error("Open a USDC arena to prepare this transaction");
+    if (!arena) throw Error("Open a USDC market to prepare this transaction");
     context = { arenaId: arena.id, layer: "event" };
   }
   const feature = selected?.wallet.features["solana:signTransaction"] as

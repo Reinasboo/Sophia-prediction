@@ -32,9 +32,9 @@ export function DiscoverFeature({
           <button
             className="feature-open"
             onClick={() => open(arena.id)}
-            aria-label={`Open featured arena: ${arena.title}`}
+            aria-label={`Open featured market: ${arena.title}`}
           >
-            Explore the arena <ArrowUpRight size={20} />
+            Explore the market <ArrowUpRight size={20} />
           </button>
           <div className="feature-footnote">
             <span className="feature-status" />

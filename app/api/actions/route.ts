@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
       const arenaId = z.string().parse(data.arenaId);
       const arena = (await readState()).arenas.find((a) => a.id === arenaId);
       if (!arena || !arena.members.includes(userId))
-        throw Error("Join this room first");
+        throw Error("Join this market first");
       if (
         !arena.sample &&
         (arena.source === "polymarket" || arena.marketAddress)
@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
           current.referenceClosed = reference.referenceClosed;
         });
       } else if (action === "refresh-reference")
-        throw Error("This room has no live external reference");
+        throw Error("This market has no live external reference");
       if (action === "refresh-reference")
         return NextResponse.json({ result: true });
     }

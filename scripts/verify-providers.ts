@@ -1,4 +1,4 @@
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { priceAt } from "../lib/integrations";
 import { validateObservation } from "../lib/domain";
 const report: Record<string, unknown> = { checkedAt: new Date().toISOString() };
@@ -54,8 +54,9 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
     };
   }
 } else report.telegram = { configured: false };
+mkdirSync(".data", { recursive: true });
 writeFileSync(
-  "docs/provider-verification.json",
+  ".data/provider-verification.json",
   JSON.stringify(report, null, 2) + "\n",
 );
 console.log(JSON.stringify(report, null, 2));

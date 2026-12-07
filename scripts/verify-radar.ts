@@ -1,5 +1,5 @@
 import { radarEvents } from "../lib/radar";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 try {
   const feed = await radarEvents();
   const report = {
@@ -8,8 +8,9 @@ try {
     count: feed.events.length,
     first: feed.events[0] || null,
   };
+  mkdirSync(".data", { recursive: true });
   writeFileSync(
-    "docs/radar-verification.json",
+    ".data/radar-verification.json",
     JSON.stringify(report, null, 2) + "\n",
   );
   console.log(JSON.stringify(report));

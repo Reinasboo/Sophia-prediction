@@ -92,7 +92,7 @@ export function mergeAccountRecords(
   );
   if (s.predictions.some((p) => p.userId === source && own.has(p.arenaId)))
     throw Error(
-      "Both profiles submitted original predictions in the same arena. Those independent records cannot be merged.",
+      "Both profiles submitted original predictions in the same market. Those independent records cannot be merged.",
     );
   for (const a of s.arenas)
     if (

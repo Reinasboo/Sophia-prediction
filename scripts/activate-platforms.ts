@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { TELEGRAM_COMMANDS, DISCORD_PREDICTION_COMMAND } from "../lib/bot-commands";
 const apply = process.argv.includes("--apply");
@@ -210,8 +210,9 @@ if (dcToken && dcId) {
     report.discord = { ok: false, error: (e as Error).message };
   }
 }
+mkdirSync(".data", { recursive: true });
 writeFileSync(
-  "docs/platform-activation.json",
+  ".data/platform-activation.json",
   JSON.stringify(report, null, 2) + "\n",
 );
 console.log(JSON.stringify(report));

@@ -129,7 +129,7 @@ test("expired link codes and overlapping original histories cannot be claimed or
   );
   assert.throws(
     () => mergeAccountRecords(s, "conflict-a", "conflict-b", "discord"),
-    /same arena/,
+    /same market/,
   );
   assert.equal(s.predictions[0].hash === undefined, false);
   assert.equal(

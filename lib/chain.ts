@@ -120,7 +120,7 @@ export async function syncChain(
     (!arena.members.includes(userId) && arena.visibility !== "public") ||
     !user?.wallet
   )
-    throw Error("Join your own arena and verify a wallet first");
+    throw Error("Join your own market and verify a wallet first");
   if (attach && arena.creatorId !== userId)
     throw Error("Only the creator can attach a vault");
   const pool = layer === "event" ? arena : arena.sophia;
@@ -132,7 +132,7 @@ export async function syncChain(
   )
     throw Error("The reaction pool is not available yet");
   if (!attach && pool.vaultAddress !== vaultAddress)
-    throw Error("The vault does not match this arena");
+    throw Error("The vault does not match this market");
   const client = await predictClient();
   if (
     (await client.connection.getGenesisHash()) !==
@@ -154,12 +154,12 @@ export async function syncChain(
   if (attach) {
     const name = Buffer.from(vault.name).toString("utf8").replace(/\0/g, "");
     if (arena.currency !== "USDC")
-      throw Error("Historical rooms cannot accept USDC. Create a new market.");
+      throw Error("Historical markets cannot accept USDC. Create a new market.");
     if (
       name !==
       (layer === "event" ? `Sophia ${arena.id}` : `Sophia reaction ${arena.id}`)
     )
-      throw Error("Vault name does not bind to this arena");
+      throw Error("Vault name does not bind to this market");
     if (
       s.arenas.some(
         (a) =>
@@ -169,7 +169,7 @@ export async function syncChain(
             a.sophia?.vaultAddress === vaultAddress),
       )
     )
-      throw Error("This vault is already attached to another arena");
+      throw Error("This vault is already attached to another market");
     if ("resolver" in vault && !vault.resolver.equals(vault.authority))
       throw Error("The pool creator must be its published resolver");
     if (
@@ -188,14 +188,14 @@ export async function syncChain(
         vault.commitEndTs.toNumber() * 1000 - Date.parse(arena.commitDeadline),
       ) > 60_000
     )
-      throw Error("Pool funding deadline does not match the arena rules");
+      throw Error("Pool funding deadline does not match the market rules");
     if (
       layer === "event" &&
       Math.abs(
         vault.marketEndTs.toNumber() * 1000 - Date.parse(arena.deadline),
       ) > 60_000
     )
-      throw Error("Pool event deadline does not match the arena rules");
+      throw Error("Pool event deadline does not match the market rules");
   }
   await verifyTransaction(
     signature,

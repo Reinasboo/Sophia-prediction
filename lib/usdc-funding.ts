@@ -26,7 +26,7 @@ export async function checkFundingIntent(
     !a.members.includes(userId) ||
     !s.profiles.find((p) => p.id === userId)?.wallet
   )
-    throw Error("Join the arena and connect your devnet wallet first");
+    throw Error("Join the market and connect your devnet wallet first");
   const pool = layer === "event" ? a : a.sophia;
   if (!pool?.vaultAddress)
     throw Error("The creator needs to set up this USDC pool first");

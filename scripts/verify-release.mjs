@@ -1,5 +1,5 @@
-import { writeFileSync } from "node:fs";
-const origin = "https://sophia-prediction.vercel.app";
+import { writeFileSync, mkdirSync } from "node:fs";
+const origin = process.env.APP_URL || "https://www.sophiax402.dev";
 const report = { checkedAt: new Date().toISOString(), origin, checks: {} };
 async function json(path, options = {}) {
   const response = await fetch(origin + path, { ...options, signal: AbortSignal.timeout(25000) });
@@ -40,7 +40,8 @@ report.checks.agentGuide = (await fetch(origin + "/llms.txt", { signal: AbortSig
 report.checks.telegramRejectsUnsigned = (await json("/api/platform/telegram/webhook", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.checks.discordRejectsUnsigned = (await json("/api/platform/discord/interactions", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status;
 report.financialAcceptance = "Pending an explicitly approved funded wallet lifecycle; no transaction was sent by this verifier.";
-writeFileSync("docs/deployment-verification.json", JSON.stringify(report, null, 2) + "\n");
+mkdirSync(".data", { recursive: true });
+writeFileSync(".data/deployment-verification.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 if (health.status !== 200 || health.body.services?.currency !== "USDC" || states.some((s) => s.status !== 200) || !report.checks.workspace.pointsOmitted || !report.checks.workspace.privateFundingOmitted || report.checks.invalidInvitation !== 404 || report.checks.telegramRejectsUnsigned !== 401 || report.checks.discordRejectsUnsigned !== 401)
   process.exitCode = 1;

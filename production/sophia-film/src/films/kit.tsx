@@ -199,7 +199,7 @@ export function Phone({ src, x, y, h, from, to, t0 = 0, t1, cursor = [], opacity
 
 /* ---------- 3D constellation ---------- */
 
-export type Node3 = { id: string; label: string; kind: "event" | "action" | "consequence" | "combination" | "plain"; x: number; y: number; z: number; at: number; tag?: string };
+export type Node3 = { id: string; label: string; kind: "event" | "action" | "consequence" | "combination" | "plain"; x: number; y: number; z: number; at: number; tag?: string; hidden?: boolean };
 export type Edge3 = { a: string; b: string; at: number; dashed?: boolean };
 const KIND: Record<Node3["kind"], { color: string; name: string }> = {
   event: { color: C.coral, name: "Event" },
@@ -257,7 +257,7 @@ export function Constellation({ nodes, edges, yaw = [0, 0], pitch = 12, t0 = 0, 
       </svg>
       {sorted.map((n) => {
         const p = proj.get(n.id)!;
-        if (p.pop <= 0.001) return null;
+        if (p.pop <= 0.001 || n.hidden) return null;
         const blur = Math.min(9, Math.abs(p.z - focus) / 120);
         const kind = KIND[n.kind];
         const hero = n.kind === "event";

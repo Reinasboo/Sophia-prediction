@@ -68,7 +68,7 @@ export async function buildTransaction(
       !(arena.visibility === "public" &&
         ["buy-yes", "buy-no", "sell-yes", "sell-no", "claim"].includes(input.kind)))
   )
-    throw Error("Join the USDC arena and verify your wallet first");
+    throw Error("Join the USDC market and verify your wallet first");
   const pool = input.layer === "event" ? arena : arena.sophia;
   if (!pool) throw Error("The reaction round is not available yet");
   const wallet = new PublicKey(user.wallet),

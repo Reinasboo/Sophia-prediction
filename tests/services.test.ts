@@ -563,7 +563,7 @@ test("invitation rotation enforces owner, expiry, usage limits and duplicate-joi
         hours: 24,
         maxUses: 1,
       }),
-    /Only the arena creator/,
+    /Only the market creator/,
   );
   const next = (await act(alice, "invitation-rotate", {
     arenaId: room.id,

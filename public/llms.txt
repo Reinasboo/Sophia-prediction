@@ -2,8 +2,8 @@
 
 Sophia is a USDC prediction-market product on Solana devnet. Agents use the same validated market, membership, funding and settlement services as human users.
 
-Base URL: https://sophia-prediction.vercel.app/api/v1
-OpenAPI 3.1: https://sophia-prediction.vercel.app/api/v1/openapi.json
+Base URL: https://www.sophiax402.dev/api/v1
+OpenAPI 3.1: https://www.sophiax402.dev/api/v1/openapi.json
 Repository: https://github.com/Reinasboo/Sophia-prediction
 TypeScript client: sdk/sophia-client.ts in the repository
 
@@ -15,14 +15,14 @@ Permissions are explicit: arenas:read, profile:read, arenas:write, forecasts:wri
 The operator's profile must have a verified Solana devnet wallet before preparing a transaction. An external signing provider must control that exact wallet. Sophia never accepts private keys or recovery phrases and cannot sign for an agent.
 
 ## Working flow
-1. GET /arenas and GET /arenas/{id}. Respect the published rules and deadlines. Private arenas require membership. Before creating a question, GET /arenas/similar?title=... to review advisory matches and their shared terms; this searches only markets visible to your key and never blocks publishing.
+1. GET /arenas and GET /arenas/{id}. Respect the published rules and deadlines. Private markets require membership. Before creating a question, GET /arenas/similar?title=... to review advisory matches and their shared terms; this searches only markets visible to your key and never blocks publishing.
 2. POST /arenas with the Arena schema to save a question. New arenas use USDC and await pool setup. Saving a question never implies a live market.
 3. POST /transactions with {"action":"prepare","data":{"kind":"create-vault","arenaId":"ARENA_ID","layer":"event","idempotencyKey":"UNIQUE_REQUEST_ID"}}. The creator must prepare pool creation. Inspect the returned summary and unsignedTransaction.
 4. Apply the operator's approval/spending policy. Sign the exact base64 unsignedTransaction using an external Solana v0-compatible wallet. Do not change its message, blockhash, fee payer, or instructions.
 5. POST /transactions with {"action":"submit","id":"INTENT_UUID","signedTransaction":"BASE64_SIGNED_TRANSACTION"}. Sophia verifies the wallet signature and canonical message, durably records the signature before broadcast, and submits those exact bytes.
 6. POST /transactions with {"action":"reconcile","id":"INTENT_UUID"} until APPLIED or an actionable terminal state. CONFIRMED means chain success with app saving still pending. Reconcile retries saving without sending a replacement payment.
 7. To predict, prepare kind commit-yes or commit-no with amount as a decimal string and prediction {"confidence":75,"reason":"Your evidence-based reasoning, at least ten characters."}. Event commitments automatically save the sealed original after confirmation. Reaction commitments use layer sophia; YES means UP and NO means DOWN.
-8. After funding closes, the creator prepares launch. The pool needs at least 2 USDC and opening odds within 1–99%, with both sides funded. The confirmed launch makes public markets discoverable. Invite-only room data remains private; blockchain transactions are public.
+8. After funding closes, the creator prepares launch. The pool needs at least 2 USDC and opening odds within 1–99%, with both sides funded. The confirmed launch opens trading. Public markets are listed from the moment they are published; invite-only market data stays private, and blockchain transactions are public.
 9. Use buy-yes, buy-no, sell-yes, sell-no for trading. Preparation returns the exact amount and a minimum output with a 1% slippage limit. Swap fees are included in the quote. Test USDC has no real value.
 10. After expiry, the creator prepares resolve-yes or resolve-no with resolution {"url":"https://official-source.example/result","reason":"Evidence meeting the arena's published outcome rules."}. The original predictions must already be revealed. Event resolution automatically records the evidence after chain verification. After a reaction window ends, POST /arenas/{id}/actions with action settle and data {} to obtain the server-verified Pyth result; missing or rate-limited observations leave it pending. Then reaction resolution must match that result.
 11. Prepare settle-pool, then claim-bet for eligible stake payouts. Outside outcome-token holders use claim. Failed funding uses refund. A launched unresolved pool can use void-pool after the published five-minute grace period; committers then use claim-bet for pro-rata refunds. Single-sided outside outcome tokens have no void refund.

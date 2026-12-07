@@ -327,7 +327,7 @@ export function CreateArena({
       return "Choose a valid start and end for the combination window.";
     return "";
   };
-  if (!ready) return <p className="muted">Preparing your arena…</p>;
+  if (!ready) return <p className="muted">Preparing your market…</p>;
   return (
     <div className="arena-composer">
       {parent && (
@@ -343,7 +343,7 @@ export function CreateArena({
         </div>
       )}
       <h2 ref={heading} tabIndex={-1}>
-        {review ? "Review your arena" : "Create a market"}
+        {review ? "Review your market" : "Create a market"}
       </h2>
       <p>
         {review
@@ -351,7 +351,7 @@ export function CreateArena({
           : "Ask a question with a clear YES or NO answer. Add the rules your group will use to check the result."}
       </p>
       <div className="composer-progress" aria-label="Creation progress">
-        <span className={!review ? "current" : ""}>01 Define the arena</span>
+        <span className={!review ? "current" : ""}>01 Define the market</span>
         <ArrowRight size={14} />
         <span className={review ? "current" : ""}>02 Review & publish</span>
       </div>
@@ -610,7 +610,7 @@ export function CreateArena({
                 max: 100,
               })}
               <label className="field">
-                Room visibility
+                Market visibility
                 <select
                   name="visibility"
                   value={draft.visibility}
@@ -648,12 +648,12 @@ export function CreateArena({
               <div>
                 <strong>
                   {draft.visibility === "private"
-                    ? "Only invited members can see this room"
+                    ? "Only invited members can see this market"
                     : "Anyone can discover this question"}
                 </strong>
                 <p>
                   {draft.visibility === "private"
-                    ? "You’ll receive an invitation link after creating the arena."
+                    ? "You’ll receive an invitation link after creating the market."
                     : "Anyone can find and open this market in Discover as soon as you publish it. USDC trading opens after the pool is funded and its on-chain launch is verified."}
                 </p>
               </div>
@@ -814,7 +814,7 @@ export function CreateArena({
               {busy ? (
                 <>
                   <LoaderCircle size={16} className="spin" />
-                  Creating arena…
+                  Creating market…
                 </>
               ) : draft.visibility === "public" ? (
                 "Publish public market"

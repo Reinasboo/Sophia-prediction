@@ -24,7 +24,7 @@ Calm confidence, with depth and light instead of noise. Think of a Linear or App
 - **Orientation:** a chapter marker and progress line sit top left. Captions are burned in at the bottom centre, because judges often start muted.
 - **Sound:** an original score generated in code (`scripts/films-prepare.mjs`), with pads, a muted pulse after the reveal, whooshes on cuts, risers into the reveal and the close, and sub impacts on hits. It ducks smoothly under every narration line, and the master is −16 LUFS.
 
-## Honesty rules (unchanged from the demo)
+## Honesty rules
 
 - Every product image is a capture of the live app (`scripts/film-capture.mjs` and the demo captures). Code panels are excerpts of the committed source, and test names come from the real test files.
 - Staged material is labelled on screen: the chat ("Illustrative chat"), the sealed-history entries ("Illustrative entries") and the LP loss chart ("illustrative shape").

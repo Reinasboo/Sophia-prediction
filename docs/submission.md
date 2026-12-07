@@ -55,7 +55,7 @@ Unlike a parimutuel pool, participants get a continuous price and can sell befor
 - **PREDICT's lifecycle, checked before signing.** Commitments must close within 7 days and markets within 30, and Sophia rejects an impossible schedule before it reaches a wallet. Funding, launch, trading on the pm-AMM, then settlement by the named resolver, or a void.
 - **A keeper for the steps anyone may take.** A scheduled job launches pools the team owns, and settles or voids markets through PREDICT's permissionless instructions. It never decides an outcome. Reminders reach participants by Telegram before their commitments close.
 - **Helius** provides RPC and enhanced-transaction webhooks for live pool activity.
-- **Fails closed.** A missing price, an ambiguous signature or an unclear transaction status stops the action and explains why in plain language. 84 service tests and 41 browser tests cover the failure paths as well as the happy ones.
+- **Fails closed.** A missing price, an ambiguous signature or an unclear transaction status stops the action and explains why in plain language. 84 service tests and 41 desktop and mobile browser test runs cover the failure paths as well as the happy ones.
 
 ### What is live today
 

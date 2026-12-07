@@ -1,22 +1,93 @@
-# Deployment
+# Deployment and operations
 
-## Local preview
+Production runs at **https://www.sophiax402.dev** on Vercel, with Postgres on Supabase and Solana devnet. Every push to `main` deploys.
 
-`npm run dev -- --port 3000` serves http://127.0.0.1:3000. Node 24+ is required for the built-in SQLite API. Node 26 was used for verification.
+## Run locally
 
-## Persistent Node hosting
-
-Choose a host with a persistent filesystem (a VM or persistent Node/container service). Set environment variables from `.env.example`; retain `SOPHIA_SECRET` and the persistent data directory across every deploy.
+Requires Node.js 24 or newer (for the built-in SQLite API).
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-npx next start --hostname 0.0.0.0 --port 3000
+npm ci
+npm run configure:env        # writes .env.local with generated secrets
+npm run dev -- --port 3000
 ```
 
-Terminate HTTPS at the host's ingress. Set `APP_URL` to the canonical HTTPS domain. Forward SSE without buffering at `/api/events`. Health checks use `/api/health`.
+Open http://127.0.0.1:3000. A local run uses SQLite in `.data/`. `npm run preview:local` forces SQLite even when `.env.local` names a hosted database, and never migrates or edits anything.
 
-For a host with an ephemeral filesystem, configure DATABASE_URL to Supabase Postgres and a stable SOPHIA_SECRET. The implemented PostgreSQL runtime keeps application/session/platform state in shared server-only tables. Supabase service-role HTTP credentials alone do not enable this driver: use the database connection URI. The current Node backend is not compatible with Cloudflare Workers/Sites. Serverless SSE lifetime limits must be handled by the platform; the EventSource client reconnects automatically.
+## Environment
+
+Every setting has an entry in [.env.example](../.env.example). PREDICT's devnet program and test-USDC mint are built in. The main groups:
+
+| Group | Variables | Notes |
+| --- | --- | --- |
+| App | `APP_URL`, `SOPHIA_SECRET`, `CRON_SECRET` | `APP_URL` is the canonical HTTPS origin, used for invitations, wallet callbacks and card images. Keep `SOPHIA_SECRET` stable: it encrypts sealed forecasts. |
+| Database | `DATABASE_URL`, `DATABASE_PASSWORD`, `DATABASE_SSL`, `SOPHIA_DATA_DIR` | Supabase **transaction pooler**, port 6543 |
+| Solana | `NEXT_PUBLIC_SOLANA_RPC_URL`, `SOLANA_RPC_URL`, `HELIUS_API_KEY`, `HELIUS_WEBHOOK_SECRET` | With no explicit RPC, the server uses Helius when its key is set |
+| Resolution | `RESOLVER_WALLETS` | Comma-separated wallets allowed to review disputed results |
+| Team wallet | `TEAM_WALLET_SECRET` | The team's devnet operations key, for test top-ups and the keeper |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `NEXT_PUBLIC_TELEGRAM_BOT_NAME` | |
+| Discord | `DISCORD_CLIENT_ID`, `NEXT_PUBLIC_DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN` | |
+| Providers | `PYTH_API_KEY`, `PYTH_API_URL`, `OPENAI_API_KEY`, `RESEARCH_MODEL` | Optional; each feature stays off without its key |
+
+Keep secrets in `.env.local` (ignored by git) or the host's secret store. `NEXT_PUBLIC_*` values are public and baked in at build time.
+
+## Database
+
+Use Supabase's transaction pooler (port 6543) for serverless hosting. The driver disables prepared statements for pooler compatibility and keeps a small pool (three connections on Vercel). Each query is bounded by a 12-second timeout, and writes set short lock and statement timeouts, so a stuck connection cannot stall the service.
+
+Session mode exhausts its reserved connections under concurrent serverless traffic, so use it only for persistent clients. If your network has no IPv6, use the IPv4-compatible pooler hostname from the Supabase dashboard.
+
+## Telegram
+
+1. Set the Telegram variables above.
+2. Run `node --env-file=.env.local --import tsx scripts/activate-platforms.ts --apply --app-url=https://YOUR_DOMAIN`.
+
+The second step sets:
+
+- the bot's name, descriptions and avatar
+- its commands
+- the menu button that opens the Mini App
+- the webhook at `/api/platform/telegram/webhook`, with the secret token
+
+To change only the commands later, run `scripts/register-bot-commands.ts`.
+
+## Discord
+
+1. Set the Discord variables above.
+2. Run the same activation script. It sets the application's description, icon and avatar, the interactions endpoint `/api/platform/discord/interactions` (Discord checks it live before accepting it) and the `/prediction` command.
+3. In the Discord Developer Portal, enable Activities and map `/` to your domain.
+4. Invite the bot with Send Messages permission, so bet cards can be edited in place.
+
+## Helius
+
+Set `HELIUS_API_KEY` and `HELIUS_WEBHOOK_SECRET`, then run `node --env-file=.env.local --import tsx scripts/register-helius-webhook.ts`. It creates or updates a devnet webhook on PREDICT's program that posts to `/api/helius/webhook`.
+
+## Scheduled work
+
+`vercel.json` runs two daily crons:
+
+- `/api/jobs/announcements` at 08:00 UTC
+- `/api/jobs/keeper` at 09:30 UTC
+
+Both require `Authorization: Bearer CRON_SECRET`.
+
+On Vercel, the app also runs a background sweep after ordinary page loads, at most every five minutes. The `.github/workflows/announcements.yml` workflow can run both jobs every five minutes.
+
+- **Keeper:** settles resolved pools, voids pools left unresolved past the grace period, launches team-owned pools, catches up launches made elsewhere, then sends due reminders.
+- **Announcements:** deliver durable outbound jobs to chats that a market's creator chose to share with.
+  - A job is marked sent only with a message id confirmed by the provider.
+  - Known rate limits retry with backoff.
+  - An ambiguous delivery is held for review, never sent twice.
+
+## Chat connections
+
+- **Connecting a group:**
+  1. In **Groups**, the group's owner generates a connection code.
+  2. A Telegram group administrator runs `/connect CODE`, or a Discord member with Manage Server runs `/prediction connect CODE` in the channel.
+  3. The owner approves that exact destination in Sophia.
+
+  Connecting a chat never adds its members to private markets.
+- **Sharing a market:** on a market's Rules tab, its creator can share the question and invite link with connected chats. The approved destinations are frozen at that moment.
 
 ## Container
 
@@ -24,60 +95,8 @@ For a host with an ephemeral filesystem, configure DATABASE_URL to Supabase Post
 docker compose --env-file .env.local up --build -d
 ```
 
-Compose mounts `/data` in a persistent named volume. Provider secrets are runtime environment values. `NEXT_PUBLIC_*` values are public build configuration and must be supplied when building. No private provider secret belongs in build arguments.
+Compose keeps `/data` in a persistent volume. Pass provider secrets at runtime, never as build arguments.
 
-Docker is not installed in the current workstation; the container configuration is supplied but has not been executed here. The native production build has been executed successfully.
+## Backups
 
-## Telegram activation
-
-1. Set `TELEGRAM_BOT_TOKEN` and `NEXT_PUBLIC_TELEGRAM_BOT_NAME` in `.env.local` or the host's secret manager.
-2. Preserve the generated `TELEGRAM_WEBHOOK_SECRET`.
-3. Configure the bot's main Mini App URL and HTTPS domain in BotFather.
-4. Register `https://YOUR_DOMAIN/api/platform/telegram/webhook` as the webhook and provide the same `secret_token` through Telegram's official API. Never put the bot token in a repository or a shared command log.
-5. Open the Mini App in Telegram and verify the server-authenticated identity.
-6. In a test group, share a supported open Polymarket event link and follow the returned room invitation.
-
-## Discord activation
-
-1. Set both server `DISCORD_CLIENT_ID` and public `NEXT_PUBLIC_DISCORD_CLIENT_ID`, plus `DISCORD_CLIENT_SECRET` and `DISCORD_PUBLIC_KEY`.
-2. Enable Activities and map the app root to the deployed HTTPS domain.
-3. Configure `/api/platform/discord/interactions` as the interactions endpoint.
-4. Register `/prediction` subcommands `create`, `import`, `room`, `leaderboard`, `challenge`, `link`, and `connect` (the latter two require a string `code` option) through the official application setup.
-5. Authorize the Activity and confirm that a prediction appears in the same web room.
-
-The verified production origin is https://sophia-prediction.vercel.app. The configured custom-domain alias currently has a DNS failure and is not advertised as a working origin. Telegram and Discord registration is complete. Discord Activities are enabled with root mapping `/` to `sophia-prediction.vercel.app`, Web/iOS/Android support, and its native `/launch` entry point. Native user acceptance tests and wallet-signed transactions remain separate checks. See `deployment-verification.json` for actual endpoint results.
-
-## Backup
-
-Back up the data directory using SQLite's backup API or during a clean shutdown. Retain the encryption secret securely with the backup. Recovery needs both the encrypted prediction records and the same key. Test restore before inviting real users.
-
-## Chat connections and announcement worker
-
-On Groups, the collective owner generates a connection command. A Telegram group administrator runs `/connect CODE`; a Discord server administrator or member with Manage Server permission runs `/prediction connect CODE` in the destination channel. The product owner returns to Sophia and approves that exact destination. Connecting a chat does not add its members to private rooms.
-
-On the room's Rules tab, its creator can explicitly share the question and invite link with connected destinations. This freezes the approved destination IDs; adding another chat later requires the creator to enable sharing again. Disabling sharing cancels pending jobs. Disconnecting a destination prevents its pending jobs from sending.
-
-Run `npm run announcements:once` from a scheduler to process up to ten queued jobs, or POST to `/api/jobs/announcements` with `Authorization: Bearer CRON_SECRET`. The worker reads the same persistent store as the app. Use `TELEGRAM_BOT_TOKEN` for Telegram and `DISCORD_BOT_TOKEN` for Discord; an OAuth client secret cannot send bot messages. Production actions trigger immediate background dispatch. A daily Vercel cron at 08:00 UTC provides fallback retries within the Hobby plan. The five-minute GitHub Actions workflow is configured with repository secrets, but GitHub currently blocks its jobs because of an account billing lock; it cannot provide timely retries until that lock is cleared.
-
-Jobs are committed with the domain event. Workers claim a job transactionally before sending. Delivery is marked SENT only after a provider confirms a message ID. Known rate limits retry with a bounded delay; rejection is FAILED. Network ambiguity and abandoned in-flight jobs become UNKNOWN and are held for operator review rather than automatically duplicated. Delivery status is visible to the room creator under Rules. No live announcements were sent during agent validation.
-
-## Optional research
-
-Set `OPENAI_API_KEY` and `RESEARCH_MODEL` for cited web research. A room participant must explicitly consent to send its question, outcome rules, resolution source, and deadline; forecasts and private reasoning are excluded. Three requests per hour per profile are permitted. Provider usage charges apply. No fabricated report is shown when the key or source citations are missing.
-
-## Developer access
-
-Profile includes key creation/revocation for the versioned read-only [developer API](developer-api.md). Keys are hashed, scoped, rate-limited, and expire after 90 days. They inherit their owner's room visibility.
-
-Event Radar includes a read-only upcoming Polymarket source feed (filtered to supported open binary events) and private `.ics` deadline export. Export requires a session and includes only that profile?s joined non-sample rooms. Downloaded calendar titles should be treated as private; the export does not include invitation secrets. The worker also schedules one commitment/event/Sophia reminder per applicable deadline window and cancels obsolete reminders.
-
-## IPv4-only local networks
-
-The supplied Supabase direct database hostname resolves to IPv6 only (AAAA record); this workstation cannot open that direct connection. Use an IPv4-compatible pooler URI from the Supabase dashboard. For Vercel, select Transaction mode on port 6543. Preserve the database password locally and do not paste it into chat. The PostgreSQL driver already disables prepared statements for pooler compatibility. See [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres).
-
-`npm run preview:local` explicitly uses local SQLite for a working preview, overriding DATABASE_URL only in that process. It does not edit `.env.local`, migrate data, or silently fail over from a hosted database. `npm start` continues to honor the configured hosted URL.
-
-
-## Serverless database connections
-
-Vercel production uses the Supabase **Transaction Pooler** on port 6543, with prepared statements disabled, one connection per function instance, a five-second idle timeout and a bounded connection lifetime. Session mode exhausted its 15 reserved backend connections under concurrent serverless traffic. Switching the verified endpoint restored service; 24 simultaneous production health/state requests returned HTTP 200. Use Session mode for persistent clients when needed, not for the serverless deployment. See [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres).
+Back up the database, and keep `SOPHIA_SECRET` with the backup: sealed forecasts can only be read with the same key. Test a restore before inviting real users.

@@ -97,8 +97,8 @@ export function InvitationLanding({
           <h1>{preview.title}</h1>
           <p>
             {preview.isMember
-              ? "You’re already a member of this arena. Open it to continue."
-              : `${preview.group} invited you to predict with them. Join the room to read the rules, make your own call, and see how your group does.`}
+              ? "You’re already a member of this market. Open it to continue."
+              : `${preview.group} invited you to predict with them. Join the market to read the rules, make your own call, and see how your group does.`}
           </p>
           <div className="invitation-facts">
             <span>

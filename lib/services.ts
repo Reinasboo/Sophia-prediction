@@ -62,7 +62,7 @@ function getArena(s: State, arenaId: string, userId: string) {
     !a ||
     (a.visibility === "private" && !a.sample && !a.members.includes(userId))
   )
-    throw Error("Room not found or invitation required");
+    throw Error("Market not found or invitation required");
   return a;
 }
 function reveal(s: State, a: Arena) {
@@ -246,12 +246,12 @@ export async function act(userId: string, action: string, input: unknown) {
       if (p.parentArenaId) {
         const parent = getArena(s, p.parentArenaId, userId);
         if (parent.sample || !parent.members.includes(userId))
-          throw Error("Join the original arena before creating a consequence");
+          throw Error("Join the original market before creating a consequence");
         if (
           p.visibility !== parent.visibility &&
           parent.visibility === "private"
         )
-          throw Error("A private arena’s consequence must remain private");
+          throw Error("A private market’s consequence must remain private");
       }
       if (
         Date.parse(p.commitDeadline) <= Date.now() ||
@@ -305,7 +305,7 @@ export async function act(userId: string, action: string, input: unknown) {
       if (!a) throw Error("Invitation not found");
       if (a.sample)
         throw Error(
-          "Example arenas are read-only. Remix one to start your own room.",
+          "Example markets are read-only. Remix one to start your own market.",
         );
       if (!a.members.includes(userId)) {
         if (
@@ -356,7 +356,7 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("Opponent group not found");
       const battleArena = getArena(s, p.arenaId, userId);
       if (battleArena.sample)
-        throw Error("Choose a real arena for a group battle");
+        throw Error("Choose a real market for a group battle");
       if (
         battleArena.resolution ||
         battleArena.snapshot ||
@@ -404,7 +404,7 @@ export async function act(userId: string, action: string, input: unknown) {
         throw Error("The season must end in the future and after its start");
       for (const arenaId of p.arenaIds)
         if (getArena(s, arenaId, userId).sample)
-          throw Error("Choose real arenas for a season");
+          throw Error("Choose real markets for a season");
       const league = {
         ...p,
         arenaIds: [...new Set(p.arenaIds)],
@@ -436,7 +436,7 @@ export async function act(userId: string, action: string, input: unknown) {
     const a = getArena(s, arenaId, userId);
     if (a.sample && !["template", "template-remove", "fork"].includes(action))
       throw Error(
-        "Example arenas are read-only. Remix one to start your own room.",
+        "Example markets are read-only. Remix one to start your own market.",
       );
     if (action === "publish") {
       if (a.creatorId !== userId)
@@ -463,7 +463,7 @@ export async function act(userId: string, action: string, input: unknown) {
     }
     if (action === "invitation-rotate") {
       if (a.creatorId !== userId)
-        throw Error("Only the arena creator can manage invitations");
+        throw Error("Only the market creator can manage invitations");
       const p = z
         .object({
           hours: z.number().int().min(1).max(720),
@@ -497,10 +497,10 @@ export async function act(userId: string, action: string, input: unknown) {
       return { saved: true };
     }
     if (!a.members.includes(userId) && !(a.sample && action === "fork"))
-      throw Error("Join this room first");
+      throw Error("Join this market first");
     if (action === "arena-announcements") {
       if (a.sample || a.creatorId !== userId)
-        throw Error("Only this room’s creator can change its sharing settings");
+        throw Error("Only this market’s creator can change its sharing settings");
       const groupId = z.string().max(100).parse(data.groupId);
       if (groupId) {
         const group = s.groups.find(
@@ -718,9 +718,9 @@ export async function act(userId: string, action: string, input: unknown) {
       return { hash: record.hash, id: record.id };
     }
     if (action === "reveal") {
-      if (a.sample) throw Error("Create your own arena to run a new lifecycle");
+      if (a.sample) throw Error("Create your own market to run a new lifecycle");
       if (a.stage !== "COMMITMENT_OPEN")
-        throw Error("This room has already revealed");
+        throw Error("This market has already revealed");
       const count = s.predictions.filter((p) => p.arenaId === a.id).length;
       if (
         Date.now() < Date.parse(a.commitDeadline) &&
@@ -913,7 +913,7 @@ export async function act(userId: string, action: string, input: unknown) {
       const p = z.object({ reason: text(20, 3000), url: safeUrl }).parse(data);
       if (!a.resolution) throw Error("There is no resolution to challenge");
       if (a.sample) throw Error("Sample outcomes are read-only");
-      if (a.stage === "VOIDED") throw Error("This arena is already voided");
+      if (a.stage === "VOIDED") throw Error("This market is already voided");
       if (Date.now() - Date.parse(a.resolution.at) > 86400000)
         throw Error("The 24-hour dispute window has closed");
       a.disputes.push({ ...p, id: randomUUID(), userId, created: now() });
@@ -992,7 +992,7 @@ export async function act(userId: string, action: string, input: unknown) {
         (a.currency === "USDC" || a.source === "private") &&
         a.creatorId !== userId
       )
-        throw Error("Only the room creator can propose a private room result");
+        throw Error("Only the market creator can propose a private market result");
       if (a.resolution) throw Error("This event is already resolved");
       if (Date.now() < Date.parse(a.deadline))
         throw Error("The event deadline has not passed");
@@ -1037,7 +1037,7 @@ export async function act(userId: string, action: string, input: unknown) {
         Date.now() < Date.parse(a.commitDeadline)
       )
         throw Error(
-          "Only an expired unrevealed room can be voided by its creator",
+          "Only an expired unrevealed market can be voided by its creator",
         );
       if (a.stage === "VOIDED") throw Error("Already voided");
       a.stage = "VOIDED";

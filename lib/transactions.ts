@@ -413,7 +413,7 @@ export async function reconcileArenaTransactions(
   const state = await readState();
   const arena = state.arenas.find((a) => a.id === arenaId);
   if (!arena?.members.includes(userId) || arena.sample)
-    throw Error("Join this arena first");
+    throw Error("Join this market first");
   const pending = (state.transactionIntents || []).filter(
     (i) =>
       i.arenaId === arenaId &&

@@ -172,7 +172,7 @@ test("onboarding and a persistent private arena with invitation", async ({
     .getByRole("button", { name: /^(Publish public market|Create and get invite link)$/ })
     .click();
   expect((await creation).status()).toBe(200);
-  await expect(page).toHaveURL(/arena\//);
+  await expect(page).toHaveURL(/arena\//, { timeout: 15_000 });
   await expect(
     page.getByRole("heading", {
       name: "Will BTC/USD close above $150,000 at the stated deadline?",

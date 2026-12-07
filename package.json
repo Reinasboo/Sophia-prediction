@@ -14,7 +14,7 @@
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "verify:integrations": "tsx scripts/verify-integrations.ts",
-    "verify:platforms": "node --env-file=.env.local --import tsx scripts/verify-platforms.ts --app-url=https://sophia-prediction.vercel.app",
+    "verify:platforms": "node --env-file=.env.local --import tsx scripts/verify-platforms.ts --app-url=https://www.sophiax402.dev",
     "configure:env": "node scripts/configure-env.mjs",
     "verify:providers": "node --env-file=.env.local --import tsx scripts/verify-providers.ts",
     "announcements:once": "node --env-file=.env.local --import tsx scripts/run-announcements.ts --once"

@@ -2,7 +2,7 @@
 export class SophiaClient {
   constructor(
     private readonly token: string,
-    private readonly origin = "https://sophia-prediction.vercel.app",
+    private readonly origin = "https://www.sophiax402.dev",
   ) {}
   private async request<T>(path: string, body?: unknown): Promise<T> {
     const response = await fetch(`${this.origin}/api/v1${path}`, {

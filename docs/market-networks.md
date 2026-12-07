@@ -1,36 +1,94 @@
 # Connected market networks
 
-One event creates a network of independently funded USDC markets:
+One event anchors a network of independently funded USDC markets, organised in four dimensions:
 
-- **Event:** what happens next, such as whether tariffs take effect or China retaliates.
-- **Action:** what an actor does in response, such as restrictions or a policy response.
-- **Asset and consequence:** a measurable change, such as gold rising, the yuan weakening, or an economic indicator moving.
-- **Correlation:** a combination of specific outcomes, directions and observation windows.
+| Dimension | Question | Example (Fed, December 2026) |
+| --- | --- | --- |
+| **Event** | What will happen? | Will the Fed cut at its December 8–9 meeting? |
+| **Action** | Who will respond, and how? | Will any FOMC voter dissent from the decision? |
+| **Consequence** | What will move or change? | Will bitcoin trade above $48,000 on December 11? |
+| **Combination** | What happens together, within what window? | The Fed cuts and bitcoin holds above $48,000 by December 11 |
 
-`/networks` is the discovery/creation surface. Every arena also has a Network tab. The centre event links to four dimension columns, each containing real accessible arenas and their actual setup/trading/resolution status. The tariffs example is explicitly educational and creates no fabricated positions, liquidity or activity. Adding a market opens the existing rules/review/USDC pool creation workflow with its parent and dimension preserved.
+## Where networks appear
 
-New arenas default to public USDC markets. Creators can still choose invite-only visibility, or publish an existing private USDC arena from its detail page. Public markets appear in Discover as soon as they are published, including while pool setup or funding is in progress. Opening a listing does not imply trading is active: the verified pool lifecycle controls funding, launch and trade actions. Private markets remain filtered from public state.
+- **Discover:** the spotlight puts one event network in focus at a time, moving every five minutes, and shows its connected markets by their real state.
+- **Market networks (`/networks`):** browse every network and add to one.
+- **Network tab:** every market has one. It shows the central event and its four dimensions, with each market's actual status: needs a pool, funding open, trading, resolved or voided.
 
-Verified wallets can buy, sell and redeem outcome tokens in public markets without joining the forecasting group. Group membership is still required for the original forecast, evidence contributions and private market access. Active trading controls are expanded by default. Funding totals for YES and NO are displayed separately so creators can see whether opening odds are viable.
+Adding a market from a network opens the normal creation and review flow, with the parent and dimension already filled in. A new market then needs its own USDC pool.
 
-New markets default to open original forecasts: the answer, confidence and reasoning become visible on submission. Creators can explicitly select sealed forecasts before creation. Existing arenas without a forecast visibility setting retain their sealed behavior; publishing a private arena does not reveal previously sealed submissions. Both modes preserve the original hash and timestamp, with group snapshots frozen through the existing reveal lifecycle. Forecast visibility does not change the underlying pool's on-chain funding cutoff.
+## Every market stays independent
 
-Each market retains its own membership, source, rules, observation start, deadline, funding, liquidity, USDC claims and outcome. Linking markets never moves collateral between pools. A connection expresses a thesis rather than proof of causation. Original gold/FX questions can use published human-verifiable data sources; the separate automated Pyth reaction feature currently supports BTC, ETH and SOL. A resolver still has to publish evidence and sign its protocol outcome.
+Each market keeps its own:
 
-## Combination contracts
+- membership
+- source and rules
+- observation start and deadline
+- funding, liquidity and USDC claims
+- outcome
 
-The composer supports two conditions; the API supports two to four. A condition selects a specific original market and required YES/NO result. The immutable contract uses `operator: ALL` (AND) or `ANY` (OR) and an explicit `windowStart`/`windowEnd`, with the end equal to its event deadline. Neither is AND over NO/NO; an asymmetric contract can require YES on A and NO on B. Each linked source's full observation window must fit inside that interval, and prediction commitments close before any source event deadline. A market cannot repeat a condition, nest a combination, link another event network, expose private sources publicly, or use sources the creator has not joined.
+Linking markets never moves collateral between pools. A connection expresses a thesis, not proof of causation.
 
-Every source must have a matching app/chain resolution before settlement. AND requires every specified result; OR requires at least one. Missing, disputed, voided or conflicting source records block resolution independently of leg order. The server enforces the expected result before preparing a resolution transaction and before accepting the app result. The underlying generic PREDICT program delegates resolution to its published resolver; these application checks are not claimed to be an on-chain cross-market oracle. A resolver can use an external client, so the app continues to disclose controlled resolution and its evidence boundary.
+- **Visibility:** new markets are public by default. Creators can choose invite-only, or publish a private market later.
+- **Trading:** anyone with a verified wallet can buy and sell YES and NO in a public market. Joining the forecasting group is needed only for original forecasts, evidence and private access.
+- **Forecasts:** they are open by default, so the answer, confidence and reasoning are visible on submission. A creator can choose sealed forecasts before creating the market. Both modes keep the original hash and timestamp.
 
-## Typed relationship engine
+## Combinations
 
-The network also records explicit directed hypotheses: causal, conditional, correlated, contradictory and sequential. Every proposal contains its source/target markets, direction, conditions, relevant window, author-assessed confidence, HTTPS evidence, declared provenance and invalidation conditions. Both endpoints require membership and must share a root network. Duplicate active connections are rejected. Data-derived and model-suggested origins are declarations, not independently verified badges; a model suggestion must identify its model.
+A combination market specifies:
 
-Members of both endpoint markets can support or challenge a connection. Only its author or the event creator can invalidate/restore it, restoration needs new source evidence, and only the author can revise their confidence. Original definitions remain unchanged; reviews append an attributed timestamped history. Access-filtered graph/API responses expose relationships only when both source markets are available. These hypotheses never create bets, change a resolution, or establish causation by themselves.
+- two to four source markets from the same network, each with a required YES or NO
+- an `ALL` (AND) or `ANY` (OR) operator
+- an observation window that contains every source's own window
 
-Agents create the same contracts through `POST /api/v1/arenas`, using `marketDimension`, `parentArenaId`, optional `observationStart` and a `correlation` definition. Existing OpenAPI and transaction scopes cover their funding, trading, resolution and recovery. Detail/list APIs expose parent and dimension metadata only through their existing room-access checks.
+The creation form offers two conditions, and the API accepts up to four. Asymmetric combinations are allowed, such as YES on A and NO on B. A combination cannot:
 
-## Verification
+- repeat a condition
+- nest another combination
+- link markets from another network
+- expose a private source publicly
+- use sources its creator has not joined
 
-Service tests exercise independent pools, four dimensions, roots, privacy, duplicate conditions, cross-network rejection and deterministic combination results. Browser tests create a real persisted four-dimension network, inspect its conditions, run accessibility and overflow checks, and verify that Add action market opens the matching composer. Live funded acceptance is separately required; an unfunded card is never shown as tradable.
+To resolve, every source needs a matching verified result. ALL requires every specified result, and ANY requires at least one. A missing, disputed, voided or conflicting source blocks resolution. Sophia enforces this before it prepares a resolution transaction and before it records a result.
+
+PREDICT itself has no cross-market oracle, so these are application checks. The resolver still signs the outcome and publishes evidence.
+
+## Relationships between markets
+
+Beyond the network structure, members can propose explicit, directed hypotheses of five types: **causal**, **conditional**, **correlated**, **contradictory** and **sequential**. Each proposal records:
+
+- its source and target markets, and its direction
+- its conditions and time window
+- the author's confidence
+- HTTPS evidence
+- what would prove it wrong (invalidation conditions)
+- its declared provenance (human, data or model; a model suggestion must name its model)
+
+Members of both markets can support or challenge a proposal, and those reviews are appended to its history.
+
+- **Who can change what:** only the author or the event's creator can invalidate or restore a relationship, and restoring requires new evidence. Only the author can revise the confidence.
+- **What it cannot do:** a relationship never creates a bet, changes a resolution or establishes causation.
+- **Visibility:** relationships appear only where both markets are visible to the viewer.
+
+## For agents
+
+Agents create the same contracts through `POST /api/v1/arenas`, using:
+
+- `marketDimension`
+- `parentArenaId`
+- an optional `observationStart`
+- a `correlation` definition
+
+See the [developer API](developer-api.md).
+
+## Tests
+
+Service tests cover:
+
+- independent pools across the four dimensions
+- roots and privacy
+- duplicate conditions
+- rejection of links across networks
+- every AND and OR truth table, including asymmetric requirements
+
+Browser tests build a persisted four-dimension network, inspect its conditions, run accessibility and overflow checks, and check that adding an action market opens the matching form.

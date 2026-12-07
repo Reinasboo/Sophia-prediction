@@ -39,7 +39,7 @@ export function SourceRadar({
         <Radio size={28} />
       </div>
       <p className="muted">
-        Load upcoming source events, then create an independent room for your
+        Load upcoming source events, then create an independent market for your
         circle. Provider deadlines can change; source markets remain on
         Polymarket.
       </p>
@@ -116,7 +116,7 @@ export function SourceRadar({
         Calendar export includes upcoming deadlines for your joined, non-sample
         rooms. It contains private room titles: choose where you import it.
         Export again after deadlines change. Connected-group reminders are
-        managed by each room’s creator.
+        managed by each market’s creator.
       </p>
     </section>
   );

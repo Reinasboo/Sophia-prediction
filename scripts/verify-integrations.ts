@@ -72,9 +72,9 @@ for (const [name, fn] of Object.entries({
     report[name] = { ok: false, error: (e as Error).message };
   }
 }
-mkdirSync("docs", { recursive: true });
+mkdirSync(".data", { recursive: true });
 writeFileSync(
-  "docs/integration-verification.json",
+  ".data/integration-verification.json",
   JSON.stringify(report, null, 2) + "\n",
 );
 console.log(JSON.stringify(report, null, 2));

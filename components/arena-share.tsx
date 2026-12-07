@@ -47,7 +47,7 @@ export function ArenaShare({
       )}
       <p className="fine-print">
         Anyone with a valid link can join. You can replace or limit it in the
-        arena’s Rules tab.
+        market’s Rules tab.
       </p>
     </div>
   );

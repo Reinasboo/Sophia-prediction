@@ -41,7 +41,7 @@ function Open({ s }: S) {
     <AbsoluteFill>
       <Atmosphere energy={lerp(frame, 0, 60, 0, 1)} />
       <AbsoluteFill style={{ opacity: lerp(frame, 30, 70, 0, 1) }}>
-        <Constellation nodes={shift(FED, 34)} edges={shiftE(FED_EDGES, 34)} yaw={[-18, 6]} t0={0} t1={L + 300} dist={1600} scale={1.25} dimAll={lerp(frame, 34, L, 0.75, 0.35)} showKinds={false} focus={-400} />
+        <Constellation nodes={shift(FED, 34).map((n) => (n.id === "fed" ? { ...n, hidden: true } : n))} edges={shiftE(FED_EDGES, 34)} yaw={[-18, 6]} t0={0} t1={L + 300} dist={1600} scale={1.25} dimAll={lerp(frame, 34, L, 0.75, 0.35)} showKinds={false} focus={-400} />
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: textOut, background: `radial-gradient(ellipse 52% 30% at 50% 52%, ${C.ink}f6 40%, transparent)` }}>
         <Kinetic text="One headline is never one question." at={f(1.1) - 6} x={160} y={455} size={112} width={1600} align="center" stagger={0.9} accent={["one"]} />

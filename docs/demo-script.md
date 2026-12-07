@@ -1,58 +1,64 @@
-# Hackathon review walkthrough
+# Reviewer walkthrough
 
-## The story in one sentence
+A five-minute tour of the live product at **[sophiax402.dev](https://www.sophiax402.dev)**. Everything runs on Solana devnet with test USDC, so you can sign real transactions without spending anything.
 
-**Sophia turns one important event into a connected set of markets, so participants can inspect what may happen, who may act, what may change, and which outcomes may arrive together.**
+## The idea in one sentence
 
-## Three-minute product tour
+**Sophia turns one news event into a network of connected prediction markets, and lets friends bet on them from the chats they already use, on PREDICT's pm-AMM.**
 
-### 0:00–0:25 — Start with the event
+## 1. Discover (30 seconds)
 
-Open **Market networks** and introduce the sample event: **“US announces new tariffs on China.”** Explain that it is the anchor for the network, not a single prediction card. Identify the four dimensions: event, action, consequence and combination.
+Open the home page.
 
-Suggested narration: “The event creates the opportunity network. Sophia lets us reason about the event and its branches in one workspace, while keeping every market independent.”
+- **The spotlight:** one event network at a time, for example the Fed's December decision. Its connected markets are grouped as *Who responds?*, *What moves?* and *What happens together?* The spotlight moves to the next network every five minutes, and the dots switch it by hand.
+- **Market cards:** each card's art is drawn from that market's own data. Its state label (Needs a USDC pool, Funding open, Trading, Resolved) always matches the chain.
 
-### 0:25–1:05 — Explore the network
+## 2. One market, and its network (60 seconds)
 
-Open the network map. Select the central event, then a child market. Point out the difference between dashed network structure and a proposed relationship. Open a relationship to show its evidence, confidence, conditions and invalidation criteria.
+Open the Fed market.
 
-Say explicitly: “A connection is a thesis, not proof of causation. Each market still has its own rules and pool.”
+- **Market tab:** the question, rules, deadline, who's in, and the USDC panel with live pool activity.
+- **Network tab:** the event at the centre and its action, consequence and combination markets around it. Each market has its own pool.
+- **Relationships:** open one to see its type, direction, window, evidence and *what would prove it wrong*. Members support or challenge it, and the history is kept.
+- **Combinations:** open "The Fed cuts and bitcoin holds above $48,000". It names its source markets, the required outcomes, `ALL` and a window. It resolves only when every source has resolved as required.
 
-### 1:05–1:40 — Show the opportunity dimensions
+A connection is a stated thesis, not proof of causation, and no pool is shared.
 
-Move through:
+## 3. Take a side (90 seconds)
 
-- **Event:** Will China retaliate?
-- **Action:** Will China impose restrictions? Will the Fed respond?
-- **Consequence:** Will gold rise? Will the yuan weaken?
-- **Combination:** Will gold rise while the yuan falls during a defined window?
+On a market with funding open:
 
-Show that a combination records source outcomes and a window rather than drawing an unqualified line between markets.
+1. **Connect a wallet.** Use Phantom or Solflare, or choose **Instant test wallet**, which is created in your browser with a key that never leaves it.
+2. **Get test funds.** One tap adds devnet USDC and SOL for fees.
+3. **Pick YES or NO,** set an amount and write your reasoning. The forecast is recorded with a hash and timestamp, and later updates never rewrite it.
+4. **Review and approve.** Sophia shows a plain summary of the exact, already simulated transaction, and you approve it in the wallet.
+5. **Check the result.** The commitment appears in the pool, in the activity list, under **My markets → Your positions**, and on Solana Explorer.
 
-### 1:40–2:15 — Open the event desk
+After funding closes, the creator (or the keeper, for the team's markets) launches trading on the pm-AMM. Anyone can then buy and sell YES and NO before the deadline.
 
-Show **Strategies**, **Exposure**, **Catalysts** and **Updates**. Explain that a strategy records a private plan; each market leg receives an independent quote and wallet-approved transaction. Exposure is tied to the connected wallet and reports its coverage. Catalyst entries retain their source and update history.
+## 4. Bets in the chat (60 seconds)
 
-### 2:15–2:45 — Explain conviction and settlement
+Add [@Sophiapredbot](https://t.me/Sophiapredbot) to a Telegram group, or use the Discord app, then:
 
-Show the prediction panel and explain that USDC is the only participation currency. Original reasoning is sealed until reveal, while the original commitment hash preserves the record. Later evidence can update a view without changing the first forecast or its score. On-chain pools and settlement remain governed by the protocol.
+```
+/bet Will Arsenal beat Chelsea on Saturday? | 3d
+```
 
-### 2:45–3:00 — Close with the thesis
+Sophia posts a card with **Join and pick a side**. Friends open it inside Telegram, connect Phantom or Solflare through the encrypted deep link (or use the instant test wallet), and back a side. The card redraws in place with who is in and how much.
 
-“Sophia makes the whole event tradable and inspectable as a network. It connects context, evidence, exposure and action while keeping every market's financial rules explicit.”
+## 5. Honest numbers (30 seconds)
 
-## Reviewer checklist
+Open **[/traction](https://www.sophiax402.dev/traction)**. It counts real people separately from the team's own test wallets, and counts volume only from confirmed, funded activity. The figures are also available as JSON at `/api/traction`.
 
-- Can the reviewer identify all four market dimensions without explanation?
-- Can they inspect what a proposed relationship means and what would invalidate it?
-- Is the difference between network structure and causal assertion clear?
-- Can they see that each market has its own USDC pool and lifecycle?
-- Does the strategy UI explain separate execution and wallet approval?
-- Are unknown provider or chain reads displayed as unavailable instead of fabricated?
-- Is the network usable at a mobile viewport and with keyboard navigation?
+## What to look for
 
-## Presentation discipline
+- All four market dimensions are clear without explanation.
+- Every market shows its own pool and real state; nothing unfunded looks tradable.
+- Every financial step is a reviewed transaction in the participant's own wallet.
+- A failure (no SOL for fees, a closed window, a declined signature) is explained in plain language and nothing is signed.
+- The layout works at phone width and inside Telegram.
 
-Use a pre-created review workspace with clear rules and a complete network. Explain whether a room is a local example, an unfunded setup, or a live launched market before discussing its activity. Do not describe test fixtures or illustrative cards as transactions, liquidity or users. If a wallet action is part of the review, let the participant inspect and approve each exact transaction themselves.
+## Videos
 
-Current live verification and any remaining operational acceptance are recorded in [validation](validation.md) and [source acceptance](pdf-acceptance.md). Keep those checks in the evidence appendix; the main demonstration should focus on the product and its working flows.
+- [Pitch (2:21)](../production/sophia-film/deliverables/sophia-pitch.mp4)
+- [Technical walkthrough (3:46)](../production/sophia-film/deliverables/sophia-tech.mp4)

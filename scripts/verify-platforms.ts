@@ -1,10 +1,10 @@
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
 
 const explicitOrigin = process.argv
   .find((argument) => argument.startsWith("--app-url="))
   ?.slice("--app-url=".length);
 const origin = new URL(
-  explicitOrigin || process.env.APP_URL || "https://sophia-prediction.vercel.app",
+  explicitOrigin || process.env.APP_URL || "https://www.sophiax402.dev",
 ).origin;
 if (new URL(origin).protocol !== "https:")
   throw Error("Platform verification requires the HTTPS production URL");
@@ -176,8 +176,9 @@ if (discordToken && applicationId && publicKey) {
   };
 } else report.discord = { ok: false, configured: false };
 
+mkdirSync(".data", { recursive: true });
 writeFileSync(
-  "docs/platform-verification.json",
+  ".data/platform-verification.json",
   JSON.stringify(report, null, 2) + "\n",
 );
 console.log(JSON.stringify(report, null, 2));

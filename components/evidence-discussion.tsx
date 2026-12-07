@@ -132,7 +132,7 @@ export function EvidenceDiscussion({
             </form>
           ) : (
             <p className="fine-print">
-              Join this arena to contribute to its evidence discussion.
+              Join this market to contribute to its evidence discussion.
             </p>
           )}
         </div>
