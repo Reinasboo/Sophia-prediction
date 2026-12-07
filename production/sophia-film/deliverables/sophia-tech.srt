@@ -1,0 +1,279 @@
+1
+00:00:01,600 --> 00:00:04,544
+This is the technical walkthrough of Sophia:
+
+2
+00:00:04,544 --> 00:00:07,856
+how one event becomes a network of USDC markets on
+
+3
+00:00:07,856 --> 00:00:11,291
+Solana, and how every step is checked along the way.
+
+4
+00:00:13,641 --> 00:00:16,789
+Sophia is a Next.js application on Vercel.
+
+5
+00:00:16,789 --> 00:00:20,278
+The web app, the Telegram mini app, the Discord
+
+6
+00:00:20,278 --> 00:00:24,042
+activity, both chat bots and a public developer API
+
+7
+00:00:24,042 --> 00:00:27,463
+all call the same permission-checked services.
+
+8
+00:00:27,463 --> 00:00:30,201
+State lives in Postgres on Supabase.
+
+9
+00:00:30,201 --> 00:00:33,964
+Money lives on Solana, in PREDICT's pm-AMM program.
+
+10
+00:00:35,914 --> 00:00:37,912
+The model has four dimensions:
+
+11
+00:00:37,912 --> 00:00:40,673
+event, action, consequence and combination.
+
+12
+00:00:40,673 --> 00:00:44,198
+Links between markets are attributed hypotheses, causal,
+
+13
+00:00:44,198 --> 00:00:47,547
+conditional, correlated, contradictory or sequential,
+
+14
+00:00:47,547 --> 00:00:50,250
+with evidence and invalidation conditions.
+
+15
+00:00:50,250 --> 00:00:53,129
+They never move funds or change a resolution.
+
+16
+00:00:54,629 --> 00:00:57,222
+Each market follows PREDICT's lifecycle.
+
+17
+00:00:57,222 --> 00:00:59,226
+A Bet Vault opens for funding.
+
+18
+00:00:59,226 --> 00:01:02,290
+Commitments must close within seven days and the
+
+19
+00:01:02,290 --> 00:01:05,119
+market within thirty, and Sophia checks that
+
+20
+00:01:05,119 --> 00:01:07,418
+schedule before anything is signed.
+
+21
+00:01:07,418 --> 00:01:10,305
+At launch, commitments set the opening price.
+
+22
+00:01:10,305 --> 00:01:13,782
+Trading runs on the pm-AMM until the deadline, then the
+
+23
+00:01:13,782 --> 00:01:16,493
+resolver settles, or the market is voided.
+
+24
+00:01:18,443 --> 00:01:20,816
+The pm-AMM scales liquidity with the
+
+25
+00:01:20,816 --> 00:01:23,070
+square root of the time remaining.
+
+26
+00:01:23,070 --> 00:01:26,094
+Liquidity providers face a uniform loss rate as
+
+27
+00:01:26,094 --> 00:01:29,534
+resolution approaches, instead of the growing losses a
+
+28
+00:01:29,534 --> 00:01:32,263
+constant-product pool suffers near expiry.
+
+29
+00:01:32,263 --> 00:01:35,110
+That is what makes long-tail markets viable.
+
+30
+00:01:36,610 --> 00:01:38,878
+Every financial action goes through
+
+31
+00:01:38,878 --> 00:01:40,391
+a transaction journal.
+
+32
+00:01:40,391 --> 00:01:42,660
+The server builds and simulates the
+
+33
+00:01:42,660 --> 00:01:45,336
+transaction, checks the wallet can pay its
+
+34
+00:01:45,336 --> 00:01:47,954
+fees, and binds it to an idempotency key.
+
+35
+00:01:47,954 --> 00:01:50,630
+The participant signs in their own wallet.
+
+36
+00:01:50,630 --> 00:01:54,121
+The server verifies the signature and the exact message,
+
+37
+00:01:54,121 --> 00:01:57,669
+submits it, and reconciles against confirmed chain state,
+
+38
+00:01:57,669 --> 00:02:00,694
+recovering safely when a broadcast is ambiguous.
+
+39
+00:02:02,644 --> 00:02:06,832
+Inside Telegram there is no Solana wallet, so Sophia talks to
+
+40
+00:02:06,832 --> 00:02:10,311
+Phantom and Solflare through encrypted deep links:
+
+41
+00:02:10,311 --> 00:02:12,501
+an X25519 key exchange, and an
+
+42
+00:02:12,501 --> 00:02:15,271
+authenticated box around every message.
+
+43
+00:02:15,271 --> 00:02:19,394
+For first-timers, an instant test wallet is generated in the
+
+44
+00:02:19,394 --> 00:02:23,452
+browser, never leaves it, and refuses to sign anything that
+
+45
+00:02:23,452 --> 00:02:26,416
+is not on devnet or not its own fee payer.
+
+46
+00:02:28,166 --> 00:02:30,222
+Chat bets reuse the same core.
+
+47
+00:02:30,222 --> 00:02:32,884
+/bet is parsed into a schedule that fits
+
+48
+00:02:32,884 --> 00:02:35,908
+PREDICT's limits, opens an invite-only market,
+
+49
+00:02:35,908 --> 00:02:38,569
+and posts a card rendered on the server.
+
+50
+00:02:38,569 --> 00:02:41,291
+Helius webhooks report pool activity, and
+
+51
+00:02:41,291 --> 00:02:43,892
+every change redraws the card in place.
+
+52
+00:02:45,392 --> 00:02:47,357
+A keeper runs on a schedule.
+
+53
+00:02:47,357 --> 00:02:50,858
+It launches pools the team owns, and settles or voids
+
+54
+00:02:50,858 --> 00:02:54,175
+markets through the steps PREDICT opens to anyone.
+
+55
+00:02:54,175 --> 00:02:56,140
+It never decides an outcome.
+
+56
+00:02:56,140 --> 00:02:58,535
+Reminders reach participants before
+
+57
+00:02:58,535 --> 00:03:00,255
+their commitments close.
+
+58
+00:03:01,755 --> 00:03:03,243
+Forecasts are sealed.
+
+59
+00:03:03,243 --> 00:03:06,041
+Sophia stores a salted commitment hash, can
+
+60
+00:03:06,041 --> 00:03:09,077
+anchor it on chain with a memo, and reveals the
+
+61
+00:03:09,077 --> 00:03:11,458
+reasoning only when the rules allow.
+
+62
+00:03:11,458 --> 00:03:13,839
+Later updates append to the history.
+
+63
+00:03:13,839 --> 00:03:16,279
+They never rewrite the original call.
+
+64
+00:03:17,779 --> 00:03:19,525
+Everything fails closed.
+
+65
+00:03:19,525 --> 00:03:23,080
+A missing price, an ambiguous signature or an unclear
+
+66
+00:03:23,080 --> 00:03:26,635
+transaction status stops the action and explains why.
+
+67
+00:03:26,635 --> 00:03:30,190
+Eighty-four service tests and forty-one browser tests
+
+68
+00:03:30,190 --> 00:03:33,557
+cover the failure paths as well as the happy ones.
+
+69
+00:03:35,057 --> 00:03:36,047
+Sophia.
+
+70
+00:03:36,047 --> 00:03:40,909
+Running on Solana devnet today, at sophiax402.dev.
