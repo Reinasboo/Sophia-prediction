@@ -56,11 +56,11 @@ if (tgToken && process.env.TELEGRAM_WEBHOOK_SECRET) {
     await jsonCall(base + "setMyName", { name: "Sophia" });
     await jsonCall(base + "setMyDescription", {
       description:
-        "Conviction, on record. Create a room, seal an independent forecast, compare your circle with the crowd, and predict what happens next. USDC predictions on Solana devnet and separate accuracy scores.",
+        "Sophia turns one news event into a network of connected prediction markets. Type /bet in any group to start a USDC bet with your friends: Sophia posts a live card that redraws as people pick sides. Connect Phantom or Solflare, or start with an instant test wallet. Solana devnet, test USDC.",
     });
     await jsonCall(base + "setMyShortDescription", {
       short_description:
-        "The collective forecasting arena. Independent minds. Shared perspective.",
+        "Bet with friends on what happens next. USDC prediction markets on Solana devnet.",
     });
     await jsonCall(base + "setMyCommands", { commands });
     await jsonCall(base + "setChatMenuButton", {
@@ -77,7 +77,7 @@ if (tgToken && process.env.TELEGRAM_WEBHOOK_SECRET) {
       drop_pending_updates: false,
       max_connections: 20,
     });
-    const browser = await chromium.launch();
+    const browser = await chromium.launch().catch(() => chromium.launch({ channel: "msedge" }));
     let photo: Buffer;
     try {
       const p = await browser.newPage({
@@ -147,7 +147,7 @@ if (dcToken && dcId) {
       "https://discord.com/api/v10/applications/@me",
       {
         description:
-          "Sophia — Conviction, on record. The collective forecasting arena. USDC predictions on Solana devnet; independent forecasts and separate reaction pools.",
+          "Sophia: one event, multiple connected markets. Use /prediction bet to start a USDC bet with your channel, and Sophia posts a live card that redraws as people pick sides. Built on Solana and PREDICT's pm-AMM. Devnet, test USDC.",
         icon,
         interactions_endpoint_url: app + "/api/platform/discord/interactions",
         install_params: {
@@ -168,7 +168,7 @@ if (dcToken && dcId) {
             },
           },
         },
-        tags: ["forecasting", "community", "prediction"],
+        tags: ["prediction markets", "betting", "solana", "community"],
       },
       headers,
       "PATCH",
